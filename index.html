@@ -3,8 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LinkShield BD — Check a link before you tap</title>
-<meta name="description" content="Free offline toolkit for students in Bangladesh: phishing link checker, password strength checker, password generator, and encode/decode tools.">
+<title>LinkShield BD — Check a link before you tap | লিংক যাচাই</title>
+<meta name="description" content="Free toolkit for students in Bangladesh: phishing link checker with Bangla explanations, QR code link checking, password strength checker and generator, and encode/decode tools. Runs fully on your device.">
+<meta name="keywords" content="phishing checker Bangladesh, fake bKash link, Nagad scam, QR code checker, password checker, Bangla, LinkShield BD">
+<meta name="author" content="Abu Sufian">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#ff2233">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LinkShield">
+<link rel="canonical" href="https://abusufian777.github.io/linkshield-bd/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20230%22%3E%3Cpath%20d%3D%22M100%206%20L182%2034%20V104%20C182%20162%20146%20202%20100%20224%20C54%20202%2018%20162%2018%20104%20V34%20Z%22%20fill%3D%22%23ff2233%22/%3E%3Cpath%20d%3D%22M64%20112%20L92%20140%20L140%2082%22%20fill%3D%22none%22%20stroke%3D%22%23fff5f2%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20230%22%3E%3Cpath%20d%3D%22M100%206%20L182%2034%20V104%20C182%20162%20146%20202%20100%20224%20C54%20202%2018%20162%2018%20104%20V34%20Z%22%20fill%3D%22%23ff2233%22/%3E%3Cpath%20d%3D%22M64%20112%20L92%20140%20L140%2082%22%20fill%3D%22none%22%20stroke%3D%22%23fff5f2%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,%7B%22name%22%3A%20%22LinkShield%20BD%22%2C%20%22short_name%22%3A%20%22LinkShield%22%2C%20%22description%22%3A%20%22Check%20a%20link%20before%20you%20tap.%20Phishing%2C%20password%2C%20QR%20and%20decode%20toolkit%20for%20Bangladesh%20students.%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22scope%22%3A%20%22.%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%230a0507%22%2C%20%22theme_color%22%3A%20%22%23ff2233%22%2C%20%22lang%22%3A%20%22en%22%2C%20%22categories%22%3A%20%5B%22utilities%22%2C%20%22education%22%5D%7D'>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LinkShield BD">
+<meta property="og:title" content="LinkShield BD — Check a link before you tap">
+<meta property="og:description" content="Fake bKash/Nagad link checker, QR checker, password lab and decode toolkit. Bangla + English, free, on-device.">
+<meta property="og:url" content="https://abusufian777.github.io/linkshield-bd/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="bn_BD">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="LinkShield BD — Check a link before you tap">
+<meta name="twitter:description" content="Phishing, QR, password and decode toolkit for Bangladesh students. Bangla + English.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LinkShield BD","url":"https://abusufian777.github.io/linkshield-bd/","applicationCategory":"SecurityApplication","operatingSystem":"Any","inLanguage":["en","bn"],"offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"author":{"@type":"Person","name":"Abu Sufian"}}</script>
 <style>
 /* LinkShield BD — editorial cyber poster style.
    All CSS lives in this file on purpose: the page must look right
@@ -178,6 +201,41 @@ footer{
 }
 footer b{color:var(--paper)}
 
+
+/* advanced edition */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:10;background:var(--red);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none;transition:top .2s}
+.skip:focus{top:14px}
+:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+#langBtn{padding:8px 18px;font-size:14px}
+.chips{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.chips .note{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.chip{padding:9px 16px;font-size:14px;background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--paper)}
+.chip:hover{border-color:var(--red2);box-shadow:0 8px 22px rgba(255,34,51,.3)}
+.verdict.bad b{color:#ff6b5e}.verdict.warn b{color:var(--warn)}.verdict.good b{color:var(--ok)}
+.riskfill{height:100%;border-radius:999px;transition:width .4s ease}
+.riskfill.bad{background:linear-gradient(90deg,#ff2233,#ff5a3c);box-shadow:0 0 18px rgba(255,34,51,.7)}
+.riskfill.warn{background:linear-gradient(90deg,#ff8a3c,#ffb02e)}
+.riskfill.good{background:linear-gradient(90deg,#12b981,#2ee6a8)}
+.qrrow{margin-top:20px;border-top:1px dashed var(--line);padding-top:18px}
+.qrrow input[type=file]{padding:11px 14px;font-size:14px}
+#qrResult{margin-top:10px;color:var(--warn);font-size:14.5px}
+.history{margin-top:22px;border-top:1px dashed var(--line);padding-top:16px}
+.history h3{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+#historyList{list-style:none;display:grid;gap:8px}
+.hist{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;border-radius:13px;background:rgba(10,5,7,.5);border:1px solid var(--line);box-shadow:none;font-weight:600;font-size:14.5px;color:var(--paper)}
+.hist:hover{border-color:var(--red2);transform:none;filter:none}
+.histScore{font-family:var(--mono);font-weight:800;min-width:38px;text-align:center;border-radius:9px;padding:3px 0;background:rgba(255,245,242,.1)}
+.histScore.bad{color:#ff6b5e}.histScore.warn{color:var(--warn)}.histScore.good{color:var(--ok)}
+.histUrl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smallbtn{padding:9px 18px;font-size:14px}
+label.field{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+input[type=range]{padding:0;accent-color:var(--red);height:34px}
+.lenrow{display:flex;gap:14px;align-items:center;margin-top:14px}
+.lenrow output{font-family:var(--mono);font-weight:800;color:var(--ok);min-width:26px;text-align:center}
+.pwrow{display:flex;gap:10px}.pwrow input{flex:1}
+#codecResult{white-space:pre-wrap;font-family:var(--mono);font-size:14.5px}
+@media(max-width:760px){.chips .chip{width:auto}.hist{width:100%}}
 @media(max-width:760px){
   .grid,.rules{grid-template-columns:1fr}
   .hero{padding-top:38px}
@@ -192,12 +250,14 @@ footer b{color:var(--paper)}
 </style>
 </head>
 <body>
+<a class="skip" href="#checker" data-i18n="skip">Skip to the link checker</a>
 <div class="wrap">
 
   <div class="meta">
-    <span><b>LinkShield BD</b> <span class="dot">●</span> Safety toolkit</span>
+    <span><b>LinkShield BD</b> <span class="dot">●</span> <span data-i18n="tagline">Safety toolkit</span></span>
     <span>Dhaka, Bangladesh</span>
     <span>Free · Offline · No tracking</span>
+    <button id="langBtn" type="button" aria-pressed="false" aria-label="Switch language / ভাষা বদলান">বাংলা</button>
   </div>
 
   <header class="hero">
@@ -216,17 +276,16 @@ footer b{color:var(--paper)}
       <path d="M100 24 L164 46 V104 C164 150 136 184 100 203 C64 184 36 150 36 104 V46 Z" fill="none" stroke="#fff5f2" stroke-opacity=".75" stroke-width="3"/>
       <path d="M64 112 L92 140 L140 82" fill="none" stroke="#fff5f2" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <p class="kicker">Phishing · Passwords · Encoding</p>
-    <h1>Check a link<br><span class="stroke">before</span> <span class="red">you tap.</span></h1>
-    <p class="lede">Made for students who keep getting <span class="serif">“free bonus”</span> and
-    <span class="serif">“scholarship”</span> links on Messenger and WhatsApp.
-    Paste the link here first — ten seconds can save your account.</p>
+    <p class="kicker" data-i18n="heroKicker">Phishing · Passwords · Encoding · QR</p>
+    <h1><span data-i18n="heroA">Check a link</span><br><span class="stroke" data-i18n="heroB">before</span> <span class="red" data-i18n="heroC">you tap.</span></h1>
+    <p class="lede" data-i18n="lede">Made for students who keep getting “free bonus” and “scholarship” links on Messenger and WhatsApp. Paste the link here first — ten seconds can save your account.</p>
     <div class="pills">
-      <span class="pill hot">3 tools · 1 page</span>
-      <span class="pill">Fake bKash / Nagad detector</span>
-      <span class="pill">Works offline</span>
+      <span class="pill hot" data-i18n="pill1">5 tools · 1 page</span>
+      <span class="pill" data-i18n="pill2">Fake bKash / Nagad detector</span>
+      <span class="pill" data-i18n="pill3">Bangla + English</span>
+      <span class="pill" data-i18n="pill4">Works offline</span>
     </div>
-    <p class="note">▸ Everything runs on your device. No data is sent anywhere.</p>
+    <p class="note" data-i18n="note">▸ Everything runs on your device. No data is sent anywhere.</p>
   </header>
 
   <div class="marquee" aria-hidden="true"><div>
@@ -237,39 +296,71 @@ footer b{color:var(--paper)}
   </div></div>
 
   <main class="grid">
-    <section class="card wide">
+    <section class="card wide" id="checker">
       <div class="num">01</div>
-      <p class="tag">Phishing checker</p>
-      <h2>Is this link safe?</h2>
-      <p>Paste a suspicious link. We look for fake brand names, shortened
-      links, raw IP addresses, and other common scam tricks.</p>
-      <input id="urlInput" type="text" placeholder="e.g. bkash-bonus-free.xyz/claim" autocomplete="off" spellcheck="false">
-      <div class="row"><button id="urlBtn">Check link →</button></div>
-      <div id="urlResult" class="result"></div>
+      <p class="tag" data-i18n="t1tag">Phishing checker</p>
+      <h2 data-i18n="t1h">Is this link safe?</h2>
+      <p data-i18n="t1p">Paste a suspicious link, try a scam example, or scan a QR code image. We look for fake brands, look-alike spellings, shortened links, app downloads and other scam tricks.</p>
+      <label class="field" for="urlInput" data-i18n="t1h">Is this link safe?</label>
+      <input id="urlInput" type="url" inputmode="url" data-i18n-ph="urlPh" placeholder="e.g. bkash-bonus-free.example/claim" autocomplete="off" spellcheck="false">
+      <div class="row"><button id="urlBtn" type="button" data-i18n="check">Check link →</button></div>
+      <div class="chips" role="group" aria-label="Scam examples">
+        <span class="note" data-i18n="examples">Try a scam example:</span>
+        <button type="button" class="chip" data-example="https://bkash-bonus-free.example/claim" data-i18n="ex1">Fake bKash bonus</button>
+        <button type="button" class="chip" data-example="https://uiu-scholarship-verify.example/login" data-i18n="ex2">Fake scholarship</button>
+        <button type="button" class="chip" data-example="https://bit.ly/3abcXYZ" data-i18n="ex3">Shortened link</button>
+        <button type="button" class="chip" data-example="https://www.bkash.com" data-i18n="ex4">Real bKash</button>
+      </div>
+      <div id="urlResult" class="result" aria-live="polite"></div>
+      <div class="row" id="reportRow" hidden>
+        <button id="copyReportBtn" type="button" class="ghostbtn" data-i18n="copyReport">Copy report</button>
+        <button id="shareReportBtn" type="button" class="ghostbtn" data-i18n="shareReport">Share report</button>
+      </div>
+      <div class="qrrow">
+        <label class="field" for="qrInput" data-i18n="qr">Check a QR code image</label>
+        <input id="qrInput" type="file" accept="image/*">
+        <p class="note" data-i18n="qrNote">Upload or paste a QR screenshot. The link inside is checked before you open it. (Chrome / Edge)</p>
+        <p id="qrResult" aria-live="polite"></p>
+      </div>
+      <div class="history">
+        <h3 data-i18n="history">Recent checks (only on this device)</h3>
+        <ul id="historyList"></ul>
+        <div class="row"><button id="clearHistory" type="button" class="ghostbtn smallbtn" data-i18n="clearHistory">Clear history</button></div>
+      </div>
     </section>
 
     <section class="card">
       <div class="num">02</div>
-      <p class="tag">Password lab</p>
-      <h2>Password strength</h2>
-      <p>Type a password to test it. It never leaves your device.</p>
-      <input id="pwInput" type="password" placeholder="Type a password" autocomplete="off">
-      <div class="bar"><div id="pwBar"></div></div>
-      <div id="pwResult" class="result"></div>
-      <div class="row"><button id="genBtn">Generate a strong password</button></div>
+      <p class="tag" data-i18n="t2tag">Password lab</p>
+      <h2 data-i18n="t2h">Password strength</h2>
+      <p data-i18n="t2p">Type a password to test it. It never leaves your device.</p>
+      <label class="field" for="pwInput" data-i18n="t2h">Password strength</label>
+      <div class="pwrow">
+        <input id="pwInput" type="password" data-i18n-ph="pwPh" placeholder="Type a password" autocomplete="off">
+        <button id="pwToggle" type="button" class="ghostbtn" data-i18n="show">Show</button>
+      </div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Password strength"><div id="pwBar"></div></div>
+      <div id="pwResult" class="result" aria-live="polite"></div>
+      <div class="lenrow">
+        <label class="field" for="genLen" style="margin:0" data-i18n="length">Length</label>
+        <input id="genLen" type="range" min="12" max="32" value="16" step="1">
+        <output id="genLenVal" for="genLen">16</output>
+      </div>
+      <div class="row"><button id="genBtn" type="button" data-i18n="gen">Generate a strong password</button></div>
       <div class="row">
-        <code id="genOut"></code>
-        <button id="copyBtn" class="ghostbtn">Copy</button>
+        <code id="genOut" aria-live="polite"></code>
+        <button id="copyBtn" type="button" class="ghostbtn" data-i18n="copy">Copy</button>
       </div>
     </section>
 
     <section class="card">
       <div class="num">03</div>
-      <p class="tag">Decode toolkit</p>
-      <h2>Encode / decode</h2>
-      <p>Base64, hex, URL and ROT13. Remember: encoding is <b>not</b>
-      encryption. Anyone can decode it.</p>
-      <textarea id="codecInput" rows="3" placeholder="Paste text here"></textarea>
+      <p class="tag" data-i18n="t3tag">Decode toolkit</p>
+      <h2 data-i18n="t3h">Encode / decode</h2>
+      <p data-i18n="t3p">Base64, hex, URL, ROT13, JWT and SHA-256. Remember: encoding is not encryption. Anyone can decode it.</p>
+      <label class="field" for="codecInput" data-i18n="t3h">Encode / decode</label>
+      <textarea id="codecInput" rows="3" data-i18n-ph="codecPh" placeholder="Paste text here"></textarea>
+      <label class="sr-only" for="codecMode">Mode</label>
       <select id="codecMode">
         <option value="base64Encode">Base64 encode</option>
         <option value="base64Decode">Base64 decode</option>
@@ -278,28 +369,31 @@ footer b{color:var(--paper)}
         <option value="urlEncode">URL encode</option>
         <option value="urlDecode">URL decode</option>
         <option value="rot13">ROT13</option>
+        <option value="jwtDecode">JWT decode (payload, not verified)</option>
+        <option value="sha256">SHA-256 hash</option>
       </select>
-      <div class="row"><button id="codecBtn">Run →</button></div>
+      <div class="row"><button id="codecBtn" type="button" data-i18n="run">Run →</button>
+        <button id="codecCopyBtn" type="button" class="ghostbtn" data-i18n="copyResult" hidden>Copy result</button></div>
       <p id="guess" class="note"></p>
-      <div id="codecResult" class="result"></div>
+      <div id="codecResult" class="result" aria-live="polite"></div>
     </section>
 
     <section class="card wide">
       <div class="num">04</div>
-      <p class="tag">Stay safe</p>
-      <h2>Quick safety rules</h2>
+      <p class="tag" data-i18n="t4tag">Stay safe</p>
+      <h2 data-i18n="t4h">Quick safety rules</h2>
       <ul class="rules">
-        <li><span class="rn">RULE / 01</span>Real <b>bKash / Nagad</b> never ask for your PIN or OTP by link or call.</li>
-        <li><span class="rn">RULE / 02</span>Check the <b>domain letter by letter</b> before logging in.</li>
-        <li><span class="rn">RULE / 03</span>Turn on <b>2-step verification</b> for Gmail and Facebook.</li>
-        <li><span class="rn">RULE / 04</span>Use a <b>different password</b> for every account.</li>
+        <li><span class="rn">RULE / 01</span><span data-i18n="r1">Real bKash / Nagad never ask for your PIN or OTP by link or call.</span></li>
+        <li><span class="rn">RULE / 02</span><span data-i18n="r2">Check the domain letter by letter before logging in.</span></li>
+        <li><span class="rn">RULE / 03</span><span data-i18n="r3">Turn on 2-step verification for Gmail and Facebook.</span></li>
+        <li><span class="rn">RULE / 04</span><span data-i18n="r4">Use a different password for every account.</span></li>
       </ul>
     </section>
   </main>
 
   <footer>
-    <span>Built by <b>Abu Sufian</b> · CSE, United International University, Dhaka</span>
-    <span>Open source · MIT license</span>
+    <span data-i18n="footerA">Built by Abu Sufian · CSE, United International University, Dhaka</span>
+    <span data-i18n="footerB">Open source · MIT license</span>
   </footer>
 </div>
 <script src="app.js"></script>
