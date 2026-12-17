@@ -3,73 +3,305 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LinkShield BD - check a link before you tap</title>
+<title>LinkShield BD — Check a link before you tap</title>
 <meta name="description" content="Free offline toolkit for students in Bangladesh: phishing link checker, password strength checker, password generator, and encode/decode tools.">
-<link rel="stylesheet" href="style.css">
+<style>
+/* LinkShield BD — editorial cyber poster style.
+   All CSS lives in this file on purpose: the page must look right
+   even if only index.html + app.js get uploaded. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0a0507; --paper:#fff5f2; --red:#ff2233; --red2:#ff5a3c;
+  --deep:#2b060d; --card:rgba(255,245,242,.06); --line:rgba(255,245,242,.16);
+  --muted:#d8b9b4; --ok:#2ee6a8; --warn:#ffb02e;
+  --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);color:var(--paper);line-height:1.55;overflow-x:hidden;
+  background:
+    radial-gradient(900px 520px at 85% -5%,rgba(255,34,51,.42),transparent 60%),
+    radial-gradient(760px 560px at -10% 30%,rgba(255,90,60,.22),transparent 60%),
+    radial-gradient(700px 700px at 110% 85%,rgba(255,34,51,.18),transparent 60%),
+    linear-gradient(160deg,#1a0409 0%,var(--ink) 45%,#160309 100%);
+  min-height:100vh;
+}
+/* halftone print dots + grain, fading down the page */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(255,245,242,.20) 1.1px,transparent 1.6px);
+  background-size:14px 14px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 62%);
+          mask-image:linear-gradient(180deg,#000 0%,transparent 62%);
+}
+body::after{ /* scanline sweep */
+  content:"";position:fixed;left:0;right:0;height:120px;top:-140px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,34,51,.10),transparent);
+  animation:sweep 9s linear infinite;
+}
+@keyframes sweep{to{transform:translateY(120vh)}}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px 64px}
+
+/* ---------- top metadata bar ---------- */
+.meta{
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);padding:18px 0 14px;border-bottom:1px solid var(--line);
+}
+.meta b{color:var(--paper)}
+.meta .dot{color:var(--red)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:56px 0 30px}
+.hero .ghost{ /* giant headline behind the shield */
+  position:absolute;inset:auto 0 auto 0;top:34px;z-index:0;pointer-events:none;
+  font-weight:900;letter-spacing:-.04em;line-height:.86;text-transform:uppercase;
+  font-size:clamp(64px,13.5vw,168px);color:transparent;
+  -webkit-text-stroke:1.5px rgba(255,245,242,.28);
+}
+.hero .ghost span{display:block;color:rgba(255,34,51,.16);-webkit-text-stroke:0}
+.shield{
+  position:relative;z-index:2;width:clamp(120px,22vw,210px);margin-left:auto;display:block;
+  filter:drop-shadow(0 18px 44px rgba(255,34,51,.55));
+  animation:float 5.5s ease-in-out infinite;
+}
+@keyframes float{50%{transform:translateY(-12px) rotate(-1.2deg)}}
+.kicker{
+  position:relative;z-index:2;font-family:var(--mono);font-size:12px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--red2);margin-top:8px;
+}
+h1{
+  position:relative;z-index:2;font-size:clamp(44px,8.5vw,96px);line-height:.95;
+  font-weight:900;letter-spacing:-.03em;text-transform:uppercase;margin:10px 0 6px;
+}
+h1 .stroke{color:transparent;-webkit-text-stroke:2px var(--paper)}
+h1 .red{background:linear-gradient(92deg,var(--red),var(--red2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{position:relative;z-index:2;max-width:620px;font-size:clamp(16px,2.4vw,20px);color:#f3ddd8}
+.lede .serif{font-family:var(--serif);font-style:italic;color:#fff}
+.pills{position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pill{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:rgba(10,5,7,.45);
+  backdrop-filter:blur(6px);
+}
+.pill.hot{border-color:var(--red);color:#ffd9d4;box-shadow:0 0 18px rgba(255,34,51,.35) inset}
+.note{color:var(--muted);font-size:14px}
+.hero .note{position:relative;z-index:2;margin-top:16px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+
+/* ---------- marquee ---------- */
+.marquee{
+  margin:34px -20px 8px;border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;
+  font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  padding:10px 0;background:rgba(10,5,7,.35);
+}
+.marquee div{display:inline-block;animation:slide 26s linear infinite}
+.marquee b{color:var(--red2);font-weight:700}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- tool cards ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+.card{
+  position:relative;border:1px solid var(--line);border-radius:22px;padding:28px 26px;
+  background:linear-gradient(165deg,rgba(255,245,242,.09),rgba(255,245,242,.03) 55%),var(--card);
+  backdrop-filter:blur(10px);overflow:hidden;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  animation:rise .7s cubic-bezier(.2,.8,.2,1) both;
+}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,90,60,.65);box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,34,51,.25),0 0 42px rgba(255,34,51,.18)}
+.card::before{ /* corner halftone burst */
+  content:"";position:absolute;top:-46px;right:-46px;width:150px;height:150px;border-radius:50%;
+  background-image:radial-gradient(rgba(255,90,60,.55) 1.6px,transparent 2.2px);background-size:11px 11px;
+  -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 68%);mask-image:radial-gradient(circle,#000 0%,transparent 68%);
+}
+.card.wide{grid-column:1/-1}
+.num{
+  font-family:var(--serif);font-style:italic;font-size:52px;line-height:1;font-weight:700;
+  background:linear-gradient(180deg,#fff,var(--red2));-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--red2);margin:14px 0 4px}
+h2{font-size:clamp(24px,3.4vw,34px);font-weight:900;letter-spacing:-.02em;line-height:1.08;text-transform:uppercase}
+.card p{color:#ecd3ce;margin:10px 0 18px;max-width:52ch}
+.card p b{color:#fff}
+
+input,textarea,select{
+  width:100%;padding:15px 16px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(10,5,7,.62);color:var(--paper);font:inherit;font-size:16px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+input::placeholder,textarea::placeholder{color:#9c7d78}
+input:focus,textarea:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,34,51,.28),0 0 26px rgba(255,34,51,.25)}
+textarea{resize:vertical}
+select{margin-top:12px;appearance:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button{
+  cursor:pointer;border:0;border-radius:999px;padding:14px 26px;font:inherit;font-weight:800;
+  letter-spacing:.02em;color:#fff;background:linear-gradient(92deg,var(--red),var(--red2));
+  box-shadow:0 10px 28px rgba(255,34,51,.42);transition:transform .15s,box-shadow .15s,filter .15s;
+}
+button:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.12);box-shadow:0 16px 36px rgba(255,34,51,.55)}
+button:active{transform:scale(.97)}
+button.ghostbtn{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--paper)}
+button.ghostbtn:hover{border-color:var(--red2)}
+code#genOut{
+  font-family:var(--mono);font-size:17px;letter-spacing:.04em;color:var(--ok);
+  background:rgba(10,5,7,.62);border:1px dashed rgba(46,230,168,.45);border-radius:12px;
+  padding:12px 16px;word-break:break-all;min-height:50px;flex:1;
+}
+.bar{height:12px;border-radius:999px;background:rgba(255,245,242,.12);overflow:hidden;margin-top:16px}
+#pwBar{height:100%;width:0;border-radius:999px;transition:width .35s ease;
+  background:linear-gradient(90deg,var(--red),var(--warn) 55%,var(--ok));box-shadow:0 0 18px rgba(255,176,46,.6)}
+.result{margin-top:16px;font-size:16px;word-break:break-word}
+.result:empty{display:none}
+.result b{font-size:20px;text-transform:uppercase;letter-spacing:.02em}
+.result ul{margin:10px 0 0 20px;color:#f0d8d3}
+.result li{margin:5px 0}
+#guess{margin-top:14px;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:var(--warn)}
+
+/* ---------- safety rules ---------- */
+.rules{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.rules li{
+  border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(10,5,7,.42);
+  font-size:16px;transition:border-color .2s,transform .2s;
+}
+.rules li:hover{border-color:rgba(255,90,60,.6);transform:translateY(-3px)}
+.rules .rn{font-family:var(--mono);color:var(--red2);font-size:12px;letter-spacing:.18em;display:block;margin-bottom:6px}
+.rules b{color:#fff}
+
+footer{
+  margin-top:44px;border-top:1px solid var(--line);padding-top:22px;
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;
+}
+footer b{color:var(--paper)}
+
+@media(max-width:760px){
+  .grid,.rules{grid-template-columns:1fr}
+  .hero{padding-top:38px}
+  .shield{width:118px}
+  .card{padding:24px 20px}
+  button{width:100%}
+  .row button{width:auto;flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-<header>
-  <h1>🛡️ LinkShield BD</h1>
-  <p>Check a link before you tap it. Made for students who keep getting
-  "free bonus" and "scholarship" links on Messenger and WhatsApp.</p>
-  <p class="note">Everything runs on your device. No data is sent anywhere.</p>
-</header>
+<div class="wrap">
 
-<main>
-  <section>
-    <h2>1. Is this link safe?</h2>
-    <p>Paste a suspicious link. We look for fake brand names, shortened
-    links, raw IP addresses, and other common scam tricks.</p>
-    <input id="urlInput" type="text" placeholder="e.g. bkash-bonus-free.xyz/claim">
-    <button id="urlBtn">Check link</button>
-    <div id="urlResult" class="result"></div>
-  </section>
+  <div class="meta">
+    <span><b>LinkShield BD</b> <span class="dot">●</span> Safety toolkit</span>
+    <span>Dhaka, Bangladesh</span>
+    <span>Free · Offline · No tracking</span>
+  </div>
 
-  <section>
-    <h2>2. Password strength</h2>
-    <p>Type a password to test it. It never leaves your device.</p>
-    <input id="pwInput" type="password" placeholder="Type a password">
-    <div class="bar"><div id="pwBar"></div></div>
-    <div id="pwResult" class="result"></div>
-    <button id="genBtn">Generate a strong password</button>
-    <code id="genOut"></code>
-    <button id="copyBtn">Copy</button>
-  </section>
+  <header class="hero">
+    <div class="ghost" aria-hidden="true">Link<span>Shield</span></div>
+    <svg class="shield" viewBox="0 0 200 230" role="img" aria-label="Red shield">
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#ff2233"/><stop offset="1" stop-color="#8f0f22"/>
+        </linearGradient>
+        <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M100 6 L182 34 V104 C182 162 146 202 100 224 C54 202 18 162 18 104 V34 Z" fill="url(#sg)"/>
+      <path d="M100 6 L182 34 V104 C182 162 146 202 100 224 C54 202 18 162 18 104 V34 Z" fill="url(#sheen)"/>
+      <path d="M100 24 L164 46 V104 C164 150 136 184 100 203 C64 184 36 150 36 104 V46 Z" fill="none" stroke="#fff5f2" stroke-opacity=".75" stroke-width="3"/>
+      <path d="M64 112 L92 140 L140 82" fill="none" stroke="#fff5f2" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p class="kicker">Phishing · Passwords · Encoding</p>
+    <h1>Check a link<br><span class="stroke">before</span> <span class="red">you tap.</span></h1>
+    <p class="lede">Made for students who keep getting <span class="serif">“free bonus”</span> and
+    <span class="serif">“scholarship”</span> links on Messenger and WhatsApp.
+    Paste the link here first — ten seconds can save your account.</p>
+    <div class="pills">
+      <span class="pill hot">3 tools · 1 page</span>
+      <span class="pill">Fake bKash / Nagad detector</span>
+      <span class="pill">Works offline</span>
+    </div>
+    <p class="note">▸ Everything runs on your device. No data is sent anywhere.</p>
+  </header>
 
-  <section>
-    <h2>3. Encode / decode</h2>
-    <p>Base64, hex, URL and ROT13. Remember: encoding is <b>not</b>
-    encryption. Anyone can decode it.</p>
-    <textarea id="codecInput" rows="3" placeholder="Paste text here"></textarea>
-    <select id="codecMode">
-      <option value="base64Encode">Base64 encode</option>
-      <option value="base64Decode">Base64 decode</option>
-      <option value="hexEncode">Hex encode</option>
-      <option value="hexDecode">Hex decode</option>
-      <option value="urlEncode">URL encode</option>
-      <option value="urlDecode">URL decode</option>
-      <option value="rot13">ROT13</option>
-    </select>
-    <button id="codecBtn">Run</button>
-    <p id="guess" class="note"></p>
-    <div id="codecResult" class="result"></div>
-  </section>
+  <div class="marquee" aria-hidden="true"><div>
+    Never share your PIN <b>✦</b> Never share your OTP <b>✦</b> Check the domain letter by letter <b>✦</b>
+    Encoding is not encryption <b>✦</b> Turn on 2-step verification <b>✦</b>
+    Never share your PIN <b>✦</b> Never share your OTP <b>✦</b> Check the domain letter by letter <b>✦</b>
+    Encoding is not encryption <b>✦</b> Turn on 2-step verification <b>✦</b>&nbsp;
+  </div></div>
 
-  <section>
-    <h2>Quick safety rules</h2>
-    <ul>
-      <li>Real bKash / Nagad never ask for your PIN or OTP by link or call.</li>
-      <li>Check the domain letter by letter before logging in.</li>
-      <li>Turn on 2-step verification for Gmail and Facebook.</li>
-      <li>Use a different password for every account.</li>
-    </ul>
-  </section>
-</main>
+  <main class="grid">
+    <section class="card wide">
+      <div class="num">01</div>
+      <p class="tag">Phishing checker</p>
+      <h2>Is this link safe?</h2>
+      <p>Paste a suspicious link. We look for fake brand names, shortened
+      links, raw IP addresses, and other common scam tricks.</p>
+      <input id="urlInput" type="text" placeholder="e.g. bkash-bonus-free.xyz/claim" autocomplete="off" spellcheck="false">
+      <div class="row"><button id="urlBtn">Check link →</button></div>
+      <div id="urlResult" class="result"></div>
+    </section>
 
-<footer>
-  <p>Built by Abu Sufian, CSE student at United International University, Dhaka.
-  Open source under the MIT license.</p>
-</footer>
+    <section class="card">
+      <div class="num">02</div>
+      <p class="tag">Password lab</p>
+      <h2>Password strength</h2>
+      <p>Type a password to test it. It never leaves your device.</p>
+      <input id="pwInput" type="password" placeholder="Type a password" autocomplete="off">
+      <div class="bar"><div id="pwBar"></div></div>
+      <div id="pwResult" class="result"></div>
+      <div class="row"><button id="genBtn">Generate a strong password</button></div>
+      <div class="row">
+        <code id="genOut"></code>
+        <button id="copyBtn" class="ghostbtn">Copy</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="num">03</div>
+      <p class="tag">Decode toolkit</p>
+      <h2>Encode / decode</h2>
+      <p>Base64, hex, URL and ROT13. Remember: encoding is <b>not</b>
+      encryption. Anyone can decode it.</p>
+      <textarea id="codecInput" rows="3" placeholder="Paste text here"></textarea>
+      <select id="codecMode">
+        <option value="base64Encode">Base64 encode</option>
+        <option value="base64Decode">Base64 decode</option>
+        <option value="hexEncode">Hex encode</option>
+        <option value="hexDecode">Hex decode</option>
+        <option value="urlEncode">URL encode</option>
+        <option value="urlDecode">URL decode</option>
+        <option value="rot13">ROT13</option>
+      </select>
+      <div class="row"><button id="codecBtn">Run →</button></div>
+      <p id="guess" class="note"></p>
+      <div id="codecResult" class="result"></div>
+    </section>
+
+    <section class="card wide">
+      <div class="num">04</div>
+      <p class="tag">Stay safe</p>
+      <h2>Quick safety rules</h2>
+      <ul class="rules">
+        <li><span class="rn">RULE / 01</span>Real <b>bKash / Nagad</b> never ask for your PIN or OTP by link or call.</li>
+        <li><span class="rn">RULE / 02</span>Check the <b>domain letter by letter</b> before logging in.</li>
+        <li><span class="rn">RULE / 03</span>Turn on <b>2-step verification</b> for Gmail and Facebook.</li>
+        <li><span class="rn">RULE / 04</span>Use a <b>different password</b> for every account.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built by <b>Abu Sufian</b> · CSE, United International University, Dhaka</span>
+    <span>Open source · MIT license</span>
+  </footer>
+</div>
 <script src="app.js"></script>
 </body>
 </html>
