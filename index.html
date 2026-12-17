@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkShield BD - check a link before you tap</title>
+<meta name="description" content="Free offline toolkit for students in Bangladesh: phishing link checker, password strength checker, password generator, and encode/decode tools.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🛡️ LinkShield BD</h1>
+  <p>Check a link before you tap it. Made for students who keep getting
+  "free bonus" and "scholarship" links on Messenger and WhatsApp.</p>
+  <p class="note">Everything runs on your device. No data is sent anywhere.</p>
+</header>
+
+<main>
+  <section>
+    <h2>1. Is this link safe?</h2>
+    <p>Paste a suspicious link. We look for fake brand names, shortened
+    links, raw IP addresses, and other common scam tricks.</p>
+    <input id="urlInput" type="text" placeholder="e.g. bkash-bonus-free.xyz/claim">
+    <button id="urlBtn">Check link</button>
+    <div id="urlResult" class="result"></div>
+  </section>
+
+  <section>
+    <h2>2. Password strength</h2>
+    <p>Type a password to test it. It never leaves your device.</p>
+    <input id="pwInput" type="password" placeholder="Type a password">
+    <div class="bar"><div id="pwBar"></div></div>
+    <div id="pwResult" class="result"></div>
+    <button id="genBtn">Generate a strong password</button>
+    <code id="genOut"></code>
+    <button id="copyBtn">Copy</button>
+  </section>
+
+  <section>
+    <h2>3. Encode / decode</h2>
+    <p>Base64, hex, URL and ROT13. Remember: encoding is <b>not</b>
+    encryption. Anyone can decode it.</p>
+    <textarea id="codecInput" rows="3" placeholder="Paste text here"></textarea>
+    <select id="codecMode">
+      <option value="base64Encode">Base64 encode</option>
+      <option value="base64Decode">Base64 decode</option>
+      <option value="hexEncode">Hex encode</option>
+      <option value="hexDecode">Hex decode</option>
+      <option value="urlEncode">URL encode</option>
+      <option value="urlDecode">URL decode</option>
+      <option value="rot13">ROT13</option>
+    </select>
+    <button id="codecBtn">Run</button>
+    <p id="guess" class="note"></p>
+    <div id="codecResult" class="result"></div>
+  </section>
+
+  <section>
+    <h2>Quick safety rules</h2>
+    <ul>
+      <li>Real bKash / Nagad never ask for your PIN or OTP by link or call.</li>
+      <li>Check the domain letter by letter before logging in.</li>
+      <li>Turn on 2-step verification for Gmail and Facebook.</li>
+      <li>Use a different password for every account.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Built by Abu Sufian, CSE student at United International University, Dhaka.
+  Open source under the MIT license.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
