@@ -1459,6 +1459,16 @@ if (typeof document !== "undefined") {
     document.body.classList.toggle("text-rtl", LANGS[lang].dir === "rtl");
     document.body.dataset.lang = lang;
     document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    if ($("nameNote")) $("nameNote").textContent = ({
+      en: "He feels more comfortable talking online than face to face. It is better not to message him. Kindly follow him on Facebook, or \u2b50 star one of your favourite projects on GitHub in his profile.",
+      bn: "তিনি সামনাসামনি কথা বলার চেয়ে অনলাইনে কথা বলতে বেশি স্বাচ্ছন্দ্যবোধ করেন। সবচেয়ে ভালো হয় তাকে মেসেজ না দেওয়া। দয়া করে তার Facebook ফলো করুন, অথবা GitHub-এ তার প্রোফাইলে নিজের পছন্দের কোনো একটি প্রজেক্টে \u2b50 Star দিন।",
+      hi: "वह आमने-सामने बात करने से ज़्यादा ऑनलाइन बात करने में सहज महसूस करते हैं। उन्हें संदेश न भेजना ही बेहतर है। कृपया उन्हें Facebook पर फ़ॉलो करें, या GitHub पर उनकी प्रोफ़ाइल में अपने पसंदीदा किसी प्रोजेक्ट को \u2b50 Star दें।",
+      ar: "يشعر براحة أكبر في التحدث عبر الإنترنت مقارنة بالحديث وجهًا لوجه. من الأفضل عدم مراسلته. تفضّل بمتابعته على Facebook، أو ضع \u2b50 نجمة لأحد مشاريعك المفضلة في ملفه على GitHub.",
+      zh: "他在线聊天比面对面交谈更自在。最好不要给他发消息。请在 Facebook 上关注他，或在他的 GitHub 主页为你喜欢的一个项目点 \u2b50 Star。",
+      ja: "対面で話すより、オンラインで話す方が気楽に感じています。メッセージを送らない方がよいでしょう。Facebook でフォローするか、GitHub のプロフィールでお気に入りのプロジェクトに \u2b50 Star を付けてください。",
+      ru: "Ему комфортнее общаться онлайн, чем лично. Лучше не писать ему сообщения. Подпишитесь на него в Facebook или поставьте \u2b50 звезду одному из ваших любимых проектов в его профиле на GitHub.",
+      fr: "Il se sent plus à l'aise pour discuter en ligne qu'en face à face. Il vaut mieux ne pas lui envoyer de message. Suivez-le gentiment sur Facebook, ou mettez une \u2b50 étoile à l'un de vos projets préférés sur son profil GitHub."
+    }[lang] || "");
     document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
     $("langSelect").value = lang;
     $("pwToggle").textContent = $("pwInput").type === "password" ? t("show") : t("hide");
