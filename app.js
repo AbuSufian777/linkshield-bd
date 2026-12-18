@@ -59,7 +59,8 @@ const SHORTENERS = [
   "shorturl.at", "rebrand.ly", "ow.ly", "buff.ly", "tiny.cc", "bl.ink",
   "short.io", "t.ly", "s.id", "v.gd", "qr.ae", "adf.ly", "bc.vc", "ouo.io",
   "shorte.st", "linktr.ee", "beacons.ai", "forms.gle", "discord.gg", "clck.ru",
-  "shorten.asia", "surl.li", "dub.sh", "kutt.it", "yourls.org"
+  "shorten.asia", "surl.li", "dub.sh", "kutt.it", "yourls.org",
+  "genqrco.de", "qrco.de", "qrfy.com", "me-qr.com", "qr.io", "qr1.be", "scan.page", "qr.page"
 ];
 // Free / user-content hosting: anyone can publish here in minutes, so a
 // brand or bait word on one of these deserves extra suspicion. On its own
