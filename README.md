@@ -179,6 +179,9 @@ exact layout to capture for the repo page.
 - [x] Scam SMS/message analyzer (paste the whole text)
 - [x] Bulk link check (up to 20), downloadable .txt reports
 - [x] Calm light theme + keyboard shortcuts
+- [x] Shield Assistant chatbot — floating chat, rule-based Bangla/English
+      answers about phishing, OTP/PIN, bKash and passwords; paste a link
+      in the chat and it is checked with the same detector (no external API)
 - [ ] Browser extension version
 
 ## Author

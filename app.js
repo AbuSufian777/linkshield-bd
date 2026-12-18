@@ -737,6 +737,86 @@ function buildMessageReport(text, r, lang) {
     bn ? "PIN বা OTP কাউকে দেবেন না।" : "Never share your PIN or OTP."].join("\n");
 }
 
+
+// ---- Shield Assistant chatbot (pure, rule-based, no external API) ----
+// Answers common safety questions in English/Bangla/Banglish, and any
+// link pasted into the chat is run through the same checker as the page.
+const CHAT_INTENTS = [
+  { re: /^(hi|hello|hey|assalamu|সালাম|হাই|হ্যালো)\b/i,
+    en: "Hello! Paste any suspicious link here and I will check it. You can also ask me about OTP, bKash scams or strong passwords.",
+    bn: "হ্যালো! সন্দেহজনক কোনো লিংক এখানে বসান, আমি যাচাই করে দেব। OTP, bKash প্রতারণা বা শক্তিশালী পাসওয়ার্ড নিয়েও জিজ্ঞেস করতে পারেন।" },
+  { re: /\b(otp|pin|passcode|cvv)\b|ওটিপি|পিন কোড/i,
+    en: "Never share your PIN or OTP with anyone — not by call, SMS or link. Real bKash, Nagad and banks never ask for them. If someone asks, it is a scam: hang up and do not tap the link.",
+    bn: "PIN বা OTP কাউকে দেবেন না — কল, SMS বা লিংক, কোনোভাবেই না। আসল bKash, Nagad বা ব্যাংক কখনো এগুলো চায় না। কেউ চাইলে সেটি প্রতারণা: কল কেটে দিন, লিংকে ট্যাপ করবেন না।" },
+  { re: /\b(bkash|nagad|rocket|upay)\b|বিকাশ|নগদ|রকেট/i,
+    en: "Official sites: bkash.com and nagad.com.bd — check the domain letter by letter. Bonus/prize links like bkash-bonus-free are fake. Paste the link here and I will score it for you.",
+    bn: "অফিসিয়াল সাইট: bkash.com ও nagad.com.bd — ডোমেইন অক্ষর ধরে ধরে যাচাই করুন। bkash-bonus-free ধরনের বোনাস/পুরস্কারের লিংক ভুয়া। লিংকটি এখানে বসান, আমি স্কোর করে দেব।" },
+  { re: /phishing|fake link|scam|প্রতারণা|ভুয়া|ফিশিং/i,
+    en: "Phishing = a fake page that copies a real brand to steal your PIN/password. Warning signs: misspelled domain, bonus/prize bait, urgency, shortened links, APK downloads. Paste the link here for a risk score.",
+    bn: "ফিশিং = আসল ব্র্যান্ডের নকল পেজ, যা আপনার PIN/পাসওয়ার্ড চুরি করে। লক্ষণ: ভুল বানানের ডোমেইন, বোনাস/পুরস্কারের লোভ, তাড়াহুড়া, ছোট লিংক, APK ডাউনলোড। ঝুঁকির স্কোর পেতে লিংকটি এখানে বসান।" },
+  { re: /password|পাসওয়ার্ড/i,
+    en: "Use a long, different password for every account (16+ characters), never your name, birthday or 123456. Try the Password Lab on this page to test and generate one — it never leaves your device.",
+    bn: "প্রতিটি অ্যাকাউন্টে লম্বা ও আলাদা পাসওয়ার্ড ব্যবহার করুন (১৬+ অক্ষর), নাম, জন্মতারিখ বা 123456 নয়। এই পেজের পাসওয়ার্ড ল্যাবে পরীক্ষা ও তৈরি করে দেখুন — এটি আপনার ডিভাইস ছেড়ে যায় না।" },
+  { re: /hack|compromis|stolen|হ্যাক|চুরি হয়ে/i,
+    en: "If your account may be hacked: 1) change the password from the official app/site, 2) turn on 2-step verification, 3) log out other sessions, 4) for bKash/bank call the official helpline from the app — never a number in an SMS.",
+    bn: "অ্যাকাউন্ট হ্যাক হয়েছে মনে হলে: ১) অফিসিয়াল অ্যাপ/সাইট থেকে পাসওয়ার্ড বদলান, ২) 2-step verification চালু করুন, ৩) অন্য সেশন লগ আউট করুন, ৪) bKash/ব্যাংকের জন্য অ্যাপের অফিসিয়াল হেল্পলাইনে কল করুন — SMS-এর নম্বরে নয়।" },
+  { re: /2.?step|two.?factor|2fa|verification on/i,
+    en: "Turn on 2-step verification for Gmail, Facebook and bKash. Even if someone steals your password, they still cannot log in without the second step.",
+    bn: "Gmail, Facebook ও bKash-এ 2-step verification চালু করুন। কেউ পাসওয়ার্ড চুরি করলেও দ্বিতীয় ধাপ ছাড়া লগইন করতে পারবে না।" },
+  { re: /\bqr\b|কিউআর/i,
+    en: "A QR code can hide a scam link. Use the QR checker on this page: upload or paste the QR screenshot and the link inside is checked before you open it. (Chrome / Edge)",
+    bn: "QR কোডে প্রতারণার লিংক লুকানো থাকতে পারে। এই পেজের QR যাচাই ব্যবহার করুন: QR স্ক্রিনশট আপলোড বা পেস্ট করলে ভেতরের লিংক খোলার আগেই যাচাই হবে। (Chrome / Edge)" },
+  { re: /scholarship|stipend|উপবৃত্তি|স্কলারশিপ/i,
+    en: "Real scholarships never ask for a fee or PIN through a random link. Check the official university/government domain letter by letter, and paste the link here — I will check it.",
+    bn: "আসল স্কলারশিপ কখনো অচেনা লিংকে ফি বা PIN চায় না। বিশ্ববিদ্যালয়/সরকারের অফিসিয়াল ডোমেইন অক্ষর ধরে যাচাই করুন, আর লিংকটি এখানে বসান — আমি যাচাই করে দেব।" },
+  { re: /apk|download.*app|install.*app|অ্যাপ ডাউনলোড/i,
+    en: "Never install an APK sent by SMS/chat — that is how phones get taken over. Install apps only from Google Play / App Store, and check the developer name.",
+    bn: "SMS/চ্যাটে পাঠানো APK কখনো ইনস্টল করবেন না — এভাবেই ফোন দখল হয়। অ্যাপ শুধু Google Play / App Store থেকে ইনস্টল করুন, ডেভেলপারের নাম যাচাই করুন।" },
+  { re: /report|block|complain|রিপোর্ট|ব্লক/i,
+    en: "Report the number/message in the app (Messenger/WhatsApp: long-press → Report), block the sender, and warn your family group. You can copy a LinkShield report from this page to share.",
+    bn: "অ্যাপে নম্বর/মেসেজ রিপোর্ট করুন (Messenger/WhatsApp: চেপে ধরে → Report), প্রেরককে ব্লক করুন, পরিবারের গ্রুপে সতর্ক করুন। এই পেজ থেকে LinkShield রিপোর্ট কপি করে শেয়ার করতে পারেন।" },
+  { re: /base64|decode|encode|ডিকোড/i,
+    en: "Use the Decode toolkit on this page for Base64, hex, URL, ROT13, JWT and SHA-256. Remember: encoding is not encryption — anyone can decode it.",
+    bn: "Base64, hex, URL, ROT13, JWT ও SHA-256-এর জন্য এই পেজের ডিকোড টুলকিট ব্যবহার করুন। মনে রাখুন: এনকোডিং মানে এনক্রিপশন নয় — যে কেউ ডিকোড করতে পারে।" },
+  { re: /who (made|built)|your name|কে বানিয়েছে|তোমার নাম/i,
+    en: "I am the Shield Assistant inside LinkShield BD, built by Abu Sufian (CSE, UIU). I run fully on your device — no data is sent anywhere.",
+    bn: "আমি LinkShield BD-এর শিল্ড সহকারী, তৈরি করেছেন Abu Sufian (CSE, UIU)। আমি পুরোপুরি আপনার ডিভাইসেই চলি — কোনো তথ্য কোথাও পাঠানো হয় না।" },
+  { re: /thank|ধন্যবাদ|shukriya/i,
+    en: "You are welcome. Stay safe — check a link before you tap.",
+    bn: "স্বাগতম। নিরাপদ থাকুন — ট্যাপ করার আগে লিংক যাচাই করুন।" },
+  { re: /help|what can you|কী করতে পারো|সাহায্য/i,
+    en: "I can: 1) check any link you paste, 2) explain OTP/PIN safety, 3) spot fake bKash/Nagad links, 4) help with passwords, QR codes and scholarship scams. Try pasting a link.",
+    bn: "আমি পারি: ১) বসানো যেকোনো লিংক যাচাই, ২) OTP/PIN নিরাপত্তা বোঝানো, ৩) ভুয়া bKash/Nagad লিংক ধরা, ৪) পাসওয়ার্ড, QR ও স্কলারশিপ প্রতারণায় সাহায্য। একটি লিংক বসিয়ে দেখুন।" }
+];
+
+function chatReply(text, lang) {
+  const bn = lang === "bn";
+  const input = String(text || "").trim();
+  if (!input) return bn ? "কিছু লিখুন, অথবা একটি লিংক বসান।" : "Type something, or paste a link.";
+  const links = extractUrls(input);
+  if (links.length) {
+    const lines = links.slice(0, 3).map(u => {
+      const r = checkUrl(u);
+      const top = (bn ? r.reasonsBn : r.reasons).slice(0, 2).map(x => "• " + x).join("\n");
+      return (bn ? "🔗 " : "🔗 ") + u + "\n" +
+        (bn ? r.levelBn : r.level) + " — " + r.score + "/100" + (top ? "\n" + top : "");
+    });
+    const worst = Math.max(...links.map(u => checkUrl(u).score));
+    const advice = worst >= 60
+      ? (bn ? "⛔ এই লিংক খুলবেন না, PIN/OTP দেবেন না।" : "⛔ Do not open this link and never enter your PIN/OTP.")
+      : worst >= 30
+        ? (bn ? "⚠️ সাবধান — অফিসিয়াল অ্যাপ/সাইট থেকে নিজে যাচাই করুন।" : "⚠️ Be careful — verify yourself from the official app/site.")
+        : (bn ? "✅ বড় কোনো ঝুঁকির লক্ষণ পাইনি, তবু প্রেরক যাচাই করুন।" : "✅ No big warning signs found, still verify the sender.");
+    return lines.join("\n\n") + "\n\n" + advice;
+  }
+  for (const intent of CHAT_INTENTS) {
+    if (intent.re.test(input)) return bn ? intent.bn : intent.en;
+  }
+  return bn
+    ? "ঠিক বুঝতে পারিনি। একটি লিংক বসালে আমি যাচাই করে দেব, অথবা OTP, bKash, পাসওয়ার্ড, QR নিয়ে জিজ্ঞেস করুন।"
+    : "I did not quite get that. Paste a link and I will check it, or ask me about OTP, bKash, passwords or QR codes.";
+}
+
 // ---- browser UI (skipped when running tests in Node) ----
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
@@ -790,7 +870,13 @@ if (typeof document !== "undefined") {
       bulkPh: "bkash-bonus-free.example/claim\nwww.bkash.com\nbit.ly/3abcXYZ",
       bulkBtn: "Check all links →", linksFound: "links found in the message",
       bulkSummary: "{n} links · high risk {h} · be careful {w} · looks okay {o}",
-      noLinks: "No links found. Paste one link per line." },
+      noLinks: "No links found. Paste one link per line.",
+      chatTitle: "Shield Assistant", chatSub: "Ask, or paste a link to check it",
+      chatPh: "Paste a link or ask a question…", chatSend: "Send",
+      chatOpen: "Chat with Shield Assistant", chatClose: "Close chat",
+      chatHello: "Hello! Paste any suspicious link here and I will check it. Or tap a question below.",
+      chipLink: "Check a link", chipOtp: "OTP safety", chipBkash: "Fake bKash?",
+      chipPw: "Strong password", chipQr: "QR safety" },
     bn: { langBtn: "English", tagline: "নিরাপত্তা টুলকিট", heroKicker: "ফিশিং · পাসওয়ার্ড · এনকোডিং · QR",
       heroA: "লিংক যাচাই করুন", heroB: "ট্যাপ করার", heroC: "আগেই।",
       lede: "Messenger আর WhatsApp-এ যারা বারবার “ফ্রি বোনাস” আর “স্কলারশিপ” লিংক পান, তাদের জন্য। আগে লিংকটি এখানে বসান — দশ সেকেন্ডেই অ্যাকাউন্ট বাঁচতে পারে।",
@@ -834,7 +920,13 @@ if (typeof document !== "undefined") {
       bulkPh: "bkash-bonus-free.example/claim\nwww.bkash.com\nbit.ly/3abcXYZ",
       bulkBtn: "সব লিংক যাচাই →", linksFound: "টি লিংক মেসেজে পাওয়া গেছে",
       bulkSummary: "{n}টি লিংক · বেশি ঝুঁকি {h} · সাবধান {w} · ঠিক আছে {o}",
-      noLinks: "কোনো লিংক পাওয়া যায়নি। প্রতি লাইনে একটি লিংক বসান।" }
+      noLinks: "কোনো লিংক পাওয়া যায়নি। প্রতি লাইনে একটি লিংক বসান।",
+      chatTitle: "শিল্ড সহকারী", chatSub: "জিজ্ঞেস করুন, অথবা যাচাই করতে লিংক বসান",
+      chatPh: "লিংক বসান বা প্রশ্ন লিখুন…", chatSend: "পাঠান",
+      chatOpen: "শিল্ড সহকারীর সাথে চ্যাট", chatClose: "চ্যাট বন্ধ করুন",
+      chatHello: "হ্যালো! সন্দেহজনক লিংক এখানে বসান, আমি যাচাই করে দেব। অথবা নিচের প্রশ্নে ট্যাপ করুন।",
+      chipLink: "লিংক যাচাই", chipOtp: "OTP নিরাপত্তা", chipBkash: "ভুয়া bKash?",
+      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা" }
   };
 
   let lang = store.get("linkshield-lang", "en") === "bn" ? "bn" : "en";
@@ -854,6 +946,7 @@ if (typeof document !== "undefined") {
     if (lastBulk) renderBulk();
     $("themeBtn").textContent = document.body.classList.contains("light") ? t("themeDark") : t("theme");
     renderHistory();
+    renderChatStatic();
   }
   $("langBtn").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("linkshield-lang", lang); applyLang(); };
 
@@ -1075,11 +1168,70 @@ if (typeof document !== "undefined") {
   };
   $("codecCopyBtn").onclick = e => copyText($("codecResult").textContent, e.currentTarget);
 
+
+  // ---- Shield Assistant chatbot UI (rule-based, on-device) ----
+  let chatOpened = false;
+  const CHAT_CHIPS = [
+    ["chipLink", "bkash-bonus-free.example/claim"],
+    ["chipOtp", "OTP safety"],
+    ["chipBkash", "Is this bKash link real?"],
+    ["chipPw", "How to make a strong password?"],
+    ["chipQr", "QR code safety"]
+  ];
+  function renderChatStatic() {
+    $("chatFab").setAttribute("aria-label", t("chatOpen"));
+    $("chatClose").setAttribute("aria-label", t("chatClose"));
+    $("chatChips").innerHTML = CHAT_CHIPS.map((c, i) =>
+      `<button type="button" class="chat-chip" data-chip="${i}">${esc(t(c[0]))}</button>`).join("");
+    $("chatChips").querySelectorAll(".chat-chip").forEach(b => {
+      b.onclick = () => sendChat(CHAT_CHIPS[Number(b.dataset.chip)][1]);
+    });
+  }
+  function addChatMsg(text, who) {
+    const div = document.createElement("div");
+    div.className = "chat-msg " + who;
+    div.innerHTML = esc(text).replace(/\n/g, "<br>");
+    $("chatMsgs").appendChild(div);
+    $("chatMsgs").scrollTop = $("chatMsgs").scrollHeight;
+    return div;
+  }
+  function sendChat(text) {
+    const msg = String(text || "").trim();
+    if (!msg) return;
+    addChatMsg(msg, "me");
+    $("chatInput").value = "";
+    const typing = addChatMsg("…", "bot typing");
+    setTimeout(() => {
+      typing.remove();
+      addChatMsg(chatReply(msg, lang), "bot");
+    }, 350);
+  }
+  function toggleChat(open) {
+    const panel = $("chatPanel");
+    panel.hidden = !open;
+    $("chatFab").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      if (!chatOpened) { chatOpened = true; addChatMsg(t("chatHello"), "bot"); }
+      $("chatInput").focus();
+    } else {
+      $("chatFab").focus();
+    }
+  }
+  $("chatFab").onclick = () => toggleChat($("chatPanel").hidden);
+  $("chatClose").onclick = () => toggleChat(false);
+  $("chatSend").onclick = () => sendChat($("chatInput").value);
+  $("chatInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); sendChat($("chatInput").value); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !$("chatPanel").hidden) toggleChat(false);
+  });
+
   applyLang();
 }
 
 if (typeof module !== "undefined") {
   module.exports = { checkUrl, checkPassword, makePassword, codecs, guessEncoding,
     buildReport, addHistory, entropyBits, editDistance, sha256Hex,
-    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport };
+    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply };
 }
