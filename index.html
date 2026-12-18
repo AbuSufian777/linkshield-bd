@@ -88,7 +88,9 @@ body::after{ /* scanline sweep */
   text-transform:uppercase;color:var(--paper);text-decoration:none;white-space:nowrap;
 }
 .topbar-brand svg{width:24px;height:28px;flex:0 0 auto;filter:drop-shadow(0 4px 12px rgba(255,34,51,.55))}
-.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
+.topbar-actions>*{height:40px;min-height:40px;margin:0!important;display:inline-flex;align-items:center;justify-content:center;text-align:center;vertical-align:middle}
+body.text-rtl .topbar-actions [data-i18n]{text-align:center}
 .topbar-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
   width:auto;flex:0 0 auto;padding:10px 16px;border-radius:999px;
@@ -361,15 +363,21 @@ body.light .footer-btn-primary{color:#fff}
 .skip{position:absolute;left:16px;top:-60px;z-index:10;background:var(--red);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none;transition:top .2s}
 .skip:focus{top:14px}
 :focus-visible{outline:3px solid var(--warn);outline-offset:3px}
-#langSelect{width:auto;flex:0 0 auto;padding:8px 10px;font-size:14px;line-height:1;border-radius:999px;border:1px solid var(--line);background:rgba(10,5,7,.55);color:var(--paper);font-weight:700;cursor:pointer}
+#langSelect{width:auto;flex:0 0 auto;height:40px;min-height:40px;margin:0;padding:0 14px;font-size:14px;line-height:1;border-radius:999px;border:1px solid var(--line);background:rgba(10,5,7,.55);color:var(--paper);font-weight:700;cursor:pointer;text-align:center}
 body.light #langSelect{background:#fff;color:#2b060d}
 /* iOS notch / home-indicator safe areas */
 .wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(64px,env(safe-area-inset-bottom))}
 .topbar{padding-top:max(10px,env(safe-area-inset-top))}
-/* Arabic RTL: mirror layout, keep URLs/code LTR */
-[dir="rtl"] .hist,[dir="rtl"] .bulkitem{text-align:right}
-[dir="rtl"] .histUrl,[dir="rtl"] input[type="text"],[dir="rtl"] .anatomy{direction:ltr;unicode-bidi:embed}
-[dir="rtl"] .skip{left:auto;right:16px}
+/* Arabic: text reads right-to-left, but layout/serial order stays
+   exactly like every other language (cards, top bar, numbers unflipped) */
+body.text-rtl{direction:ltr}
+body.text-rtl p,body.text-rtl h1,body.text-rtl h2,body.text-rtl h3,
+body.text-rtl li,body.text-rtl label,body.text-rtl .note,body.text-rtl .hist,
+body.text-rtl .bulkitem,body.text-rtl .verdict,body.text-rtl .chat-msgs,
+body.text-rtl [data-i18n]{direction:rtl;text-align:right;unicode-bidi:plaintext}
+body.text-rtl .histUrl,body.text-rtl input,body.text-rtl textarea,
+body.text-rtl .anatomy,body.text-rtl .kbd,body.text-rtl code,
+body.text-rtl .mono{direction:ltr;unicode-bidi:embed;text-align:left}
 .chips{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:18px}
 .chips .note{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
 .chip{padding:9px 16px;font-size:14px;background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--paper)}
@@ -383,9 +391,13 @@ body.light #langSelect{background:#fff;color:#2b060d}
 .qrrow input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .qrpick{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .qrpick button{width:auto}
-#qrPreview{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+#qrPreview{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+#qrPreview[hidden],#qrVideo[hidden],#qrCameraClose[hidden]{display:none!important}
 #qrFileName{font-size:14px;color:var(--muted);word-break:break-all}
-#qrResult{margin-top:10px;color:var(--warn);font-size:14.5px}
+#qrResult{display:block;min-height:1.4em;margin-top:10px;color:var(--warn);font-size:14.5px;font-weight:650}
+#qrVideo{display:block;width:min(100%,420px);aspect-ratio:4/3;object-fit:cover;margin-top:14px;border-radius:16px;border:1px solid var(--line);background:#000}
+.qrcamera{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.qrcamera button{width:auto}
 .history{margin-top:22px;border-top:1px dashed var(--line);padding-top:16px}
 .history h3{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 #historyList{list-style:none;display:grid;gap:8px}
@@ -421,9 +433,10 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
   .topbar{gap:8px;padding:9px 14px;margin:0 -20px}
   .topbar-brand{font-size:11px;letter-spacing:.1em}
   .topbar-brand span{display:none} /* shield icon only — room for the buttons */
-  .topbar-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .topbar-btn{width:auto;flex:0 0 auto;padding:9px 13px;font-size:13px}
-  .topbar #langSelect,.topbar #themeBtn{width:auto;flex:0 0 auto;padding:9px 13px;font-size:13px}
+  .topbar-actions{flex:1 1 auto;gap:6px;row-gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .topbar-actions>*{height:38px;min-height:38px}
+  .topbar-btn{width:auto;flex:0 0 auto;padding:0 13px;font-size:13px}
+  .topbar #langSelect,.topbar #themeBtn{width:auto;flex:0 0 auto;height:38px;min-height:38px;padding:0 13px;font-size:13px}
   .meta button{width:auto;flex:0 0 auto}
 }
 /* calm light theme */
@@ -445,7 +458,7 @@ body.light .bulkitem{background:rgba(255,255,255,.8);color:#2b060d}
 .bulkitem:hover{border-color:var(--red2);transform:none;filter:none}
 .summary{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px}
-#themeBtn{width:auto;flex:0 0 auto;padding:9px 16px;font-size:14px;line-height:1}
+#themeBtn{width:auto;flex:0 0 auto;height:40px;min-height:40px;margin:0;padding:0 16px;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -735,11 +748,14 @@ body.light .install-box b{color:#2b060d}
         <label class="field" for="qrInput" data-i18n="qr">Check a QR code image</label>
         <div class="qrpick">
           <button id="qrChooseBtn" type="button" data-i18n="qrChoose">📷 Choose QR image</button>
+          <button id="qrCameraBtn" type="button" data-i18n="qrCamera">📸 Scan with camera</button>
           <img id="qrPreview" alt="" hidden>
           <span id="qrFileName" aria-live="polite"></span>
         </div>
         <input id="qrInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp">
-        <p class="note" data-i18n="qrNote">Upload or paste a QR screenshot. The link inside is checked before you open it. (Chrome / Edge)</p>
+        <p class="note" data-i18n="qrNote">Upload or paste a QR screenshot, or scan directly with your camera. The link inside is checked before you open it. (Chrome / Edge)</p>
+        <video id="qrVideo" playsinline muted hidden></video>
+        <div class="qrcamera"><button id="qrCameraClose" type="button" data-i18n="qrCameraClose" hidden>✕ Close camera</button></div>
         <p id="qrResult" aria-live="polite"></p>
       </div>
       <div class="history">
@@ -855,7 +871,7 @@ body.light .install-box b{color:#2b060d}
     <span data-i18n="footerB">Open source · MIT license</span>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">LinkShield BD v2.0.1</span>
+      <span id="appVersion" class="app-version">LinkShield BD v2.1.0</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>
       <button id="downloadResetBtn" type="button" class="check-update" data-i18n="downloadAgain" hidden>APK did not download? Show button again</button>

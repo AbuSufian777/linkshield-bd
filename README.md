@@ -57,10 +57,14 @@ Every result can be copied or shared as a plain-text report — handy
 for warning a family group chat. Recent checks are kept in a small
 history **on your device only** (localStorage), with a clear button.
 
-**QR code checking.** Upload or paste a QR screenshot and the link
-inside is checked before you open it, using the browser's built-in
-`BarcodeDetector` — no library, nothing uploaded. (Chrome / Edge;
-other browsers say so honestly instead of failing silently.)
+**QR code checking.** Upload or paste a QR screenshot — or tap
+**📸 Scan with camera** and point your camera at the QR code — and the
+link inside is checked before you open it, using the browser's built-in
+`BarcodeDetector` — no library, nothing uploaded, camera frames never
+leave the device. Camera permission is asked only after you tap Scan;
+deny it (or use a browser without camera/BarcodeDetector support) and
+the page says so honestly and image upload still works. (Chrome / Edge
+for decoding; other browsers say so instead of failing silently.)
 
 Known official domains (bkash.com, nagad.com.bd, uiu.ac.bd, gov.bd,
 edu.bd…) are recognised, so real links do not get flagged by mistake.
@@ -106,8 +110,9 @@ encryption. Anyone can decode Base64.
 
 **8 languages.** The language menu (top bar) switches the whole
 page — buttons, explanations and every risk reason — between English,
-বাংলা, हिन्दी, العربية (right-to-left), 中文, 日本語, Русский and
-Français. The choice is remembered on the device. Detector reasons
+বাংলা, हिन्दी, العربية (text right-to-left, same layout order), 中文, 日本語, Русский and
+Français. English is the default for new visitors; the choice is
+remembered on the device. Detector reasons
 are translated by template with an English fallback, so nothing ever
 shows a raw key.
 
@@ -200,7 +205,7 @@ them).
 
 ## Updates — how a new version reaches your phone
 
-Current version: **v2.0.1** (shown at the bottom of the page).
+Current version: **v2.1.0** (shown at the bottom of the page).
 
 No app store, no reinstalling. When a new version is published:
 
@@ -224,7 +229,7 @@ new APK download needed for normal updates.
 
 ### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
 
-বর্তমান সংস্করণ: **v2.0.1** (পেজের একদম নিচে দেখা যায়)।
+বর্তমান সংস্করণ: **v2.1.0** (পেজের একদম নিচে দেখা যায়)।
 
 অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
 
@@ -309,7 +314,7 @@ exact layout to capture for the repo page.
 
 - [x] 8 languages (English, বাংলা, हिन्दी, العربية RTL, 中文, 日本語, Русский, Français) — full page, including reasons
 - [x] Telegram bot link intelligence — official bots, fake domains, OTP/seed-phrase bots
-- [x] QR code link checking (scan before you pay)
+- [x] QR code link checking — image upload/paste + direct camera scan (scan before you pay)
 - [x] Scam examples, shareable reports, on-device history
 - [x] Look-alike/typosquat and subdomain-trick detection
 - [x] Strengthened detector: 50+ brands, homographs, dangerous schemes,
