@@ -1182,6 +1182,11 @@ function chatReply(text, lang) {
   const bn = lang === "bn"; // intents: bn/en native, other langs use EN text + localized link verdicts
   const input = String(text || "").trim();
   if (!input) return bn ? "কিছু লিখুন, অথবা একটি লিংক বসান।" : "Type something, or paste a link.";
+  if (/abu\s*sufian/i.test(input)) {
+    return (bn
+      ? "👋 Abu Sufian — LinkShield BD-এর নির্মাতা।\nতিনি সামনাসামনি কথা বলার চেয়ে অনলাইনে কথা বলতে বেশি স্বাচ্ছন্দ্যবোধ করেন। সবচেয়ে ভালো হয় তাকে মেসেজ না দেওয়া — চাইলে তার Facebook ফলো করতে পারেন এবং GitHub-এ নিজের পছন্দের কোনো একটি প্রজেক্টে ⭐ Star দিতে পারেন।\n📘 Facebook: https://facebook.com/abu.sufian.0007\n💼 LinkedIn: https://www.linkedin.com/in/abu-sufian-cse\n🐙 GitHub: https://github.com/AbuSufian777"
+      : "👋 Abu Sufian — creator of LinkShield BD.\nHe feels more comfortable talking online than face to face. It is best not to message him — Kindly follow him on Facebook, or ⭐ star one of your favourite projects on GitHub in his profile.\n📘 Facebook: https://facebook.com/abu.sufian.0007\n💼 LinkedIn: https://www.linkedin.com/in/abu-sufian-cse\n🐙 GitHub: https://github.com/AbuSufian777");
+  }
   const links = extractUrls(input);
   if (links.length) {
     const lines = links.slice(0, 3).map(u => {
