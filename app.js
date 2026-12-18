@@ -622,6 +622,121 @@ function addHistory(list, item, cap) {
   return [item, ...rest].slice(0, cap || 20);
 }
 
+
+// ---- scam message + bulk analysis (pure, testable) ----
+// Pull links out of a pasted SMS/chat message, including bare domains
+// like bkash-bonus-free.example/claim that have no https:// in front.
+function extractUrls(text) {
+  const raw = String(text || "");
+  const found = [];
+  const seen = new Set();
+  const push = u => {
+    u = u.replace(/[)\]}>.,;:!?'"”’]+$/g, "");
+    const key = u.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
+    if (u && !seen.has(key)) { seen.add(key); found.push(u); }
+  };
+  for (const m of raw.matchAll(/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi)) push(m[0]);
+  for (const m of raw.matchAll(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|xyz|top|click|online|site|info|biz|io|co|me|live|pro|example|test|ly|at|gy|cc|app|dev|page|link|club|vip|today|world|life|fun|cc|tk|zip|mov|bd|ac\.bd|com\.bd|gov\.bd|edu\.bd)(?:\/[^\s<>"']*)?/gi)) {
+    // skip things that are really email addresses or plain sentences
+    const before = raw[m.index - 1] || "";
+    if (before !== "@") push(m[0]);
+  }
+  return found.slice(0, 20);
+}
+
+const MSG_SIGNALS = [
+  { score: 35, re: /\b(otp|pin|password|passcode|cvv)\b|পিন|ওটিপি|পাসওয়ার্ড/i,
+    en: "It mentions PIN / OTP / password. Real bKash, Nagad or banks never ask for these by message or link.",
+    bn: "এতে PIN / OTP / পাসওয়ার্ডের কথা আছে। আসল bKash, Nagad বা ব্যাংক কখনো মেসেজ বা লিংকে এগুলো চায় না।" },
+  { score: 20, re: /\b(urgent|immediately|right now|today only|last chance|hurry|expires?|within \d+ (?:minute|hour)s?|account (?:will be )?(?:blocked|suspended|closed|locked))\b|জরুরি|এখনই|আজই|শেষ সুযোগ|বন্ধ হয়ে যাবে|ekhoni|taratari/i,
+    en: "Pressure / urgency language - scammers rush you so you do not think.",
+    bn: "তাড়াহুড়া / জরুরি ভাষা — প্রতারকরা ভাবার সময় না দিতেই তাড়া দেয়।" },
+  { score: 20, re: /\b(congratulations|you (?:have )?won|winner|prize|lottery|free (?:bonus|money|taka|data|mb)|bonus|gift|cashback|reward)\b|অভিনন্দন|জিতেছেন|পুরস্কার|লটারি|ফ্রি|বোনাস|উপহার|jitechen|bonus/i,
+    en: "Prize / free-money bait. Unexpected winnings are almost always a trap.",
+    bn: "পুরস্কার / ফ্রি টাকার লোভ। অপ্রত্যাশিত জয় প্রায় সবসময়ই ফাঁদ।" },
+  { score: 15, re: /\b(verify|verification|kyc|update your account|confirm your|login|sign in|claim now|click (?:here|the link)|tap the link)\b|যাচাই|ক্লিক করুন|লিংকে|verify korun|click korun/i,
+    en: "It pushes you to verify / log in / claim through a link.",
+    bn: "লিংকের মাধ্যমে যাচাই / লগইন / দাবি করতে চাপ দিচ্ছে।" },
+  { score: 15, re: /\b(bkash|nagad|rocket|upay|dbbl|bank|uiu|scholarship|stipend|gov(?:ernment)?|police|army|customs)\b|বিকাশ|নগদ|ব্যাংক|উপবৃত্তি|স্কলারশিপ/i,
+    en: "It uses a trusted name (bank / mobile money / university / government). Check whether the sender and domain are really theirs.",
+    bn: "বিশ্বস্ত নাম (ব্যাংক / মোবাইল মানি / বিশ্ববিদ্যালয় / সরকার) ব্যবহার করেছে। প্রেরক ও ডোমেইন সত্যিই তাদের কিনা যাচাই করুন।" },
+  { score: 10, re: /\b(send money|pay (?:now|first)|processing fee|registration fee|advance|deposit)\b|টাকা পাঠান|ফি দিন|আগে টাকা/i,
+    en: "It asks for money / a fee first - a classic advance-fee scam pattern.",
+    bn: "আগে টাকা / ফি চাইছে — আগাম-ফি প্রতারণার চিরায়ত ধরন।" },
+  { score: 10, re: /(?:\+?880|0)1[3-9]\d{8}/,
+    en: "A personal mobile number is given for contact instead of an official helpline.",
+    bn: "অফিসিয়াল হেল্পলাইনের বদলে ব্যক্তিগত মোবাইল নম্বরে যোগাযোগ করতে বলা হয়েছে।" }
+];
+
+function analyzeMessage(text) {
+  const input = String(text || "").trim();
+  const found = [];
+  let score = 0;
+  for (const s of MSG_SIGNALS) {
+    if (s.re.test(input)) { score += s.score; found.push({ en: s.en, bn: s.bn }); }
+  }
+  const links = extractUrls(input).map(u => ({ url: u, result: checkUrl(u) }));
+  const worst = links.reduce((m, l) => Math.max(m, l.result.score), 0);
+  if (links.length) {
+    // the riskiest link drives most of the message score
+    score = Math.round(score * 0.6 + worst * 0.7);
+    if (worst >= 60) found.push({
+      en: "A link inside the message is high risk (" + worst + "/100). Do not open it.",
+      bn: "মেসেজের ভেতরের একটি লিংক বেশি ঝুঁকির (" + worst + "/100)। খুলবেন না।" });
+    else if (worst >= 30) found.push({
+      en: "A link inside the message needs caution (" + worst + "/100).",
+      bn: "মেসেজের ভেতরের একটি লিংকে সাবধানতা দরকার (" + worst + "/100)।" });
+  } else if (input) {
+    found.push({ en: "No link found in the message. Still verify the sender before acting.",
+                 bn: "মেসেজে কোনো লিংক পাওয়া যায়নি। তবু কাজ করার আগে প্রেরক যাচাই করুন।" });
+  }
+  if (!input) return { ok: false, score: 0, level: "Empty", levelBn: "খালি", links: [], reasons: [], reasonsBn: [] };
+  if (!found.length) found.push({ en: "No obvious scam patterns found. Still check the sender.",
+                                   bn: "স্পষ্ট প্রতারণার ধরন পাওয়া যায়নি। তবু প্রেরক যাচাই করুন।" });
+  score = Math.max(0, Math.min(100, score));
+  const level = score >= 60 ? "High risk" : score >= 30 ? "Be careful" : "Looks okay";
+  const levelBn = score >= 60 ? "বেশি ঝুঁকি" : score >= 30 ? "সাবধান" : "ঠিক আছে মনে হচ্ছে";
+  return { ok: true, score, level, levelBn, links,
+    reasons: found.map(r => r.en), reasonsBn: found.map(r => r.bn) };
+}
+
+// Bulk: one link per line (or any pasted text), max 20, riskiest first.
+function checkBulk(text) {
+  // each non-empty line that is a single token counts as a link, even
+  // with an unusual ending; otherwise fall back to extracting from text
+  const lines = String(text || "").split(/\n/).map(s => s.trim()).filter(Boolean);
+  const single = lines.filter(s => !/\s/.test(s) && s.includes("."));
+  const urls = (single.length ? [...new Set(single)] : extractUrls(lines.join(" "))).slice(0, 20);
+  const items = urls.map(u => ({ url: u, result: checkUrl(u) }))
+    .sort((x, y) => y.result.score - x.result.score);
+  return { items,
+    high: items.filter(i => i.result.score >= 60).length,
+    warn: items.filter(i => i.result.score >= 30 && i.result.score < 60).length,
+    ok: items.filter(i => i.result.score < 30).length };
+}
+
+function buildBulkReport(bulk, lang) {
+  const bn = lang === "bn";
+  const head = bn
+    ? ["🛡️ LinkShield BD বাল্ক রিপোর্ট",
+       "মোট " + bulk.items.length + "টি লিংক · বেশি ঝুঁকি " + bulk.high + " · সাবধান " + bulk.warn + " · ঠিক আছে " + bulk.ok]
+    : ["🛡️ LinkShield BD bulk report",
+       bulk.items.length + " links · high risk " + bulk.high + " · be careful " + bulk.warn + " · looks okay " + bulk.ok];
+  return [...head,
+    ...bulk.items.map(i => "- [" + i.result.score + "/100 " +
+      (bn ? i.result.levelBn : i.result.level) + "] " + i.url),
+    bn ? "PIN বা OTP কাউকে দেবেন না।" : "Never share your PIN or OTP."].join("\n");
+}
+
+function buildMessageReport(text, r, lang) {
+  const bn = lang === "bn";
+  return [bn ? "🛡️ LinkShield BD মেসেজ রিপোর্ট" : "🛡️ LinkShield BD message report",
+    (bn ? "ফলাফল: " : "Result: ") + (bn ? r.levelBn : r.level) + " - " + r.score + "/100",
+    ...(bn ? r.reasonsBn : r.reasons).map(x => "• " + x),
+    ...r.links.map(l => "- [" + l.result.score + "/100] " + l.url),
+    bn ? "PIN বা OTP কাউকে দেবেন না।" : "Never share your PIN or OTP."].join("\n");
+}
+
 // ---- browser UI (skipped when running tests in Node) ----
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
@@ -632,10 +747,10 @@ if (typeof document !== "undefined") {
   };
 
   const I18N = {
-    en: { langBtn: "বাংলা", tagline: "Safety toolkit", heroKicker: "Phishing · Passwords · Encoding · QR",
+    en: { langBtn: "বাংলা", tagline: "Safety toolkit", heroKicker: "Phishing · Scam SMS · Bulk check · Passwords · QR",
       heroA: "Check a link", heroB: "before", heroC: "you tap.",
       lede: "Made for students who keep getting “free bonus” and “scholarship” links on Messenger and WhatsApp. Paste the link here first — ten seconds can save your account.",
-      pill1: "5 tools · 1 page", pill2: "Fake bKash / Nagad detector", pill3: "Bangla + English", pill4: "Works offline",
+      pill1: "7 tools · 1 page", pill2: "Fake bKash / Nagad detector", pill3: "Bangla + English", pill4: "Works offline",
       note: "▸ Everything runs on your device. No data is sent anywhere.",
       t1tag: "Phishing checker", t1h: "Is this link safe?",
       t1p: "Paste a suspicious link, try a scam example, or scan a QR code image. We look for fake brands, look-alike spellings, shortened links, app downloads and other scam tricks.",
@@ -660,11 +775,23 @@ if (typeof document !== "undefined") {
       footerA: "Built by Abu Sufian · CSE, United International University, Dhaka",
       footerB: "Open source · MIT license", risk: "risk score", entropy: "about {n} bits of entropy",
       qrNone: "No QR code found in that image.", qrUnsupported: "This browser cannot read QR images. Try Chrome on Android.",
-      skip: "Skip to the link checker" },
+      skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
+      downloadReport: "Download .txt",
+      domainAgeNote: "Note: domain age and owner cannot be checked offline — a brand-new domain is a classic scam sign, so verify the sender too.",
+      shortcutHint: "Shortcuts:", shortcutCheck: "link box", shortcutMsg: "message analyzer", shortcutLang: "language",
+      tMsgTag: "Scam message + bulk check", tMsgH: "Paste the whole SMS",
+      tMsgP: "Got a suspicious SMS, Messenger or WhatsApp text? Paste the full message. We extract every link, check each one, and look for pressure tricks — urgency, prize bait, PIN/OTP requests and impersonation.",
+      msgPh: "e.g. Congratulations! You won 5000 taka bonus. Claim now: bkash-bonus-free.example/claim — enter your PIN",
+      analyzeMsg: "Analyze message →", msgExample: "Try a scam SMS",
+      bulkH: "Bulk link check (one link per line, up to 20)",
+      bulkPh: "bkash-bonus-free.example/claim\nwww.bkash.com\nbit.ly/3abcXYZ",
+      bulkBtn: "Check all links →", linksFound: "links found in the message",
+      bulkSummary: "{n} links · high risk {h} · be careful {w} · looks okay {o}",
+      noLinks: "No links found. Paste one link per line." },
     bn: { langBtn: "English", tagline: "নিরাপত্তা টুলকিট", heroKicker: "ফিশিং · পাসওয়ার্ড · এনকোডিং · QR",
       heroA: "লিংক যাচাই করুন", heroB: "ট্যাপ করার", heroC: "আগেই।",
       lede: "Messenger আর WhatsApp-এ যারা বারবার “ফ্রি বোনাস” আর “স্কলারশিপ” লিংক পান, তাদের জন্য। আগে লিংকটি এখানে বসান — দশ সেকেন্ডেই অ্যাকাউন্ট বাঁচতে পারে।",
-      pill1: "৫টি টুল · ১ পেজ", pill2: "ভুয়া bKash / Nagad শনাক্তকারী", pill3: "বাংলা + English", pill4: "অফলাইনে চলে",
+      pill1: "৭টি টুল · ১ পেজ", pill2: "ভুয়া bKash / Nagad শনাক্তকারী", pill3: "বাংলা + English", pill4: "অফলাইনে চলে",
       note: "▸ সবকিছু আপনার ডিভাইসেই চলে। কোনো তথ্য কোথাও পাঠানো হয় না।",
       t1tag: "ফিশিং যাচাই", t1h: "এই লিংক কি নিরাপদ?",
       t1p: "সন্দেহজনক লিংক বসান, প্রতারণার উদাহরণ দেখুন, অথবা QR কোডের ছবি যাচাই করুন। ভুয়া ব্র্যান্ড, নকল বানান, ছোট লিংক, অ্যাপ ডাউনলোডসহ নানা কৌশল খোঁজা হয়।",
@@ -689,11 +816,24 @@ if (typeof document !== "undefined") {
       footerA: "তৈরি করেছেন Abu Sufian · CSE, United International University, Dhaka",
       footerB: "ওপেন সোর্স · MIT লাইসেন্স", risk: "ঝুঁকির স্কোর", entropy: "প্রায় {n} বিট এনট্রপি",
       qrNone: "ওই ছবিতে QR কোড পাওয়া যায়নি।", qrUnsupported: "এই ব্রাউজার QR ছবি পড়তে পারে না। Android-এ Chrome ব্যবহার করুন।",
-      skip: "লিংক যাচাইয়ে যান" }
+      skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
+      downloadReport: ".txt ডাউনলোড",
+      domainAgeNote: "নোট: ডোমেইনের বয়স ও মালিক অফলাইনে যাচাই করা যায় না — একদম নতুন ডোমেইন প্রতারণার চিরায়ত লক্ষণ, তাই প্রেরকও যাচাই করুন।",
+      shortcutHint: "শর্টকাট:", shortcutCheck: "লিংক বক্স", shortcutMsg: "মেসেজ বিশ্লেষণ", shortcutLang: "ভাষা",
+      tMsgTag: "প্রতারণার মেসেজ + বাল্ক যাচাই", tMsgH: "পুরো SMS বসান",
+      tMsgP: "সন্দেহজনক SMS, Messenger বা WhatsApp মেসেজ পেয়েছেন? পুরো মেসেজ বসান। সব লিংক বের করে প্রতিটি যাচাই করা হবে, আর তাড়াহুড়া, পুরস্কারের লোভ, PIN/OTP চাওয়া ও ভুয়া পরিচয়ের কৌশল খোঁজা হবে।",
+      msgPh: "যেমন অভিনন্দন! আপনি ৫০০০ টাকা বোনাস জিতেছেন। এখনই দাবি করুন: bkash-bonus-free.example/claim — PIN দিন",
+      analyzeMsg: "মেসেজ বিশ্লেষণ →", msgExample: "প্রতারণার SMS দেখুন",
+      bulkH: "বাল্ক লিংক যাচাই (প্রতি লাইনে একটি, সর্বোচ্চ ২০টি)",
+      bulkPh: "bkash-bonus-free.example/claim\nwww.bkash.com\nbit.ly/3abcXYZ",
+      bulkBtn: "সব লিংক যাচাই →", linksFound: "টি লিংক মেসেজে পাওয়া গেছে",
+      bulkSummary: "{n}টি লিংক · বেশি ঝুঁকি {h} · সাবধান {w} · ঠিক আছে {o}",
+      noLinks: "কোনো লিংক পাওয়া যায়নি। প্রতি লাইনে একটি লিংক বসান।" }
   };
 
   let lang = store.get("linkshield-lang", "en") === "bn" ? "bn" : "en";
   let lastCheck = null; // {input, result}
+  let lastMsg = null, lastBulk = null;
   const t = k => (I18N[lang][k] || I18N.en[k] || k);
 
   function applyLang() {
@@ -704,6 +844,9 @@ if (typeof document !== "undefined") {
     $("langBtn").setAttribute("aria-pressed", lang === "bn" ? "true" : "false");
     $("pwToggle").textContent = $("pwInput").type === "password" ? t("show") : t("hide");
     if (lastCheck) renderResult(lastCheck.input, lastCheck.result);
+    if (lastMsg) renderMsg();
+    if (lastBulk) renderBulk();
+    $("themeBtn").textContent = document.body.classList.contains("light") ? t("themeDark") : t("theme");
     renderHistory();
   }
   $("langBtn").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("linkshield-lang", lang); applyLang(); };
@@ -771,6 +914,86 @@ if (typeof document !== "undefined") {
     else copyText(text, e.currentTarget);
   };
 
+  function downloadText(name, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("downloadReportBtn").onclick = () => lastCheck &&
+    downloadText("linkshield-report.txt", buildReport(lastCheck.input, lastCheck.result, lang));
+
+  // ---- scam message analyzer + bulk check ----
+  function verdictHtml(score, level, levelBn, reasons, reasonsBn) {
+    const bn = lang === "bn";
+    const cls = score >= 60 ? "bad" : score >= 30 ? "warn" : "good";
+    return `<p class="verdict ${cls}"><b>${esc(bn ? levelBn : level)}</b> - ${esc(t("risk"))} ${score}/100</p>` +
+      `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}">` +
+      `<div class="riskfill ${cls}" style="width:${score}%"></div></div>` +
+      "<ul>" + (bn ? reasonsBn : reasons).map(x => `<li>${esc(x)}</li>`).join("") + "</ul>";
+  }
+  function linkListHtml(items) {
+    return `<ul class="bulklist">` + items.map(i =>
+      `<li><button type="button" class="bulkitem" data-url="${esc(i.url)}">` +
+      `<span class="histScore ${i.result.score >= 60 ? "bad" : i.result.score >= 30 ? "warn" : "good"}">${i.result.score}</span>` +
+      `<span class="histUrl">${esc(i.url)}</span></button></li>`).join("") + "</ul>";
+  }
+  function wireLinkList(box) {
+    box.querySelectorAll(".bulkitem").forEach(b => b.onclick = () => {
+      $("urlInput").value = b.dataset.url; runCheck();
+      $("checker").scrollIntoView({ behavior: "smooth" });
+    });
+  }
+  function renderMsg() {
+    const r = lastMsg.result;
+    $("msgResult").innerHTML = verdictHtml(r.score, r.level, r.levelBn, r.reasons, r.reasonsBn) +
+      (r.links.length ? `<p class="note" style="margin-top:12px">${r.links.length} ${esc(t("linksFound"))}</p>` + linkListHtml(r.links) : "");
+    wireLinkList($("msgResult"));
+    $("downloadMsgBtn").hidden = false;
+  }
+  function runMsg() {
+    const text = $("msgInput").value.trim();
+    if (!text) { $("msgInput").focus(); return; }
+    lastMsg = { text, result: analyzeMessage(text) };
+    renderMsg();
+  }
+  $("msgBtn").onclick = runMsg;
+  $("msgExampleBtn").onclick = () => {
+    $("msgInput").value = "Congratulations! You won 5000 taka bKash bonus. Claim now, today only: bkash-bonus-free.example/claim and enter your PIN to verify.";
+    runMsg();
+  };
+  $("downloadMsgBtn").onclick = () => lastMsg &&
+    downloadText("linkshield-message-report.txt", buildMessageReport(lastMsg.text, lastMsg.result, lang));
+
+  function renderBulk() {
+    const b = lastBulk;
+    $("bulkResult").innerHTML = b.items.length
+      ? `<p class="note">${esc(t("bulkSummary").replace("{n}", b.items.length)
+          .replace("{h}", b.high).replace("{w}", b.warn).replace("{o}", b.ok))}</p>` + linkListHtml(b.items)
+      : `<p class="note">${esc(t("noLinks"))}</p>`;
+    wireLinkList($("bulkResult"));
+    $("downloadBulkBtn").hidden = !b.items.length;
+  }
+  $("bulkBtn").onclick = () => { lastBulk = checkBulk($("bulkInput").value); renderBulk(); };
+  $("downloadBulkBtn").onclick = () => lastBulk &&
+    downloadText("linkshield-bulk-report.txt", buildBulkReport(lastBulk, lang));
+
+  // ---- theme + keyboard shortcuts ----
+  if (store.get("linkshield-theme", "dark") === "light") document.body.classList.add("light");
+  $("themeBtn").onclick = () => {
+    const light = document.body.classList.toggle("light");
+    store.set("linkshield-theme", light ? "light" : "dark");
+    $("themeBtn").setAttribute("aria-pressed", light ? "true" : "false");
+    $("themeBtn").textContent = light ? t("themeDark") : t("theme");
+  };
+  document.addEventListener("keydown", e => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (e.key === "/" && !typing) { e.preventDefault(); $("urlInput").focus(); $("checker").scrollIntoView({ behavior: "smooth" }); }
+    else if (e.altKey && e.key.toLowerCase() === "m") { e.preventDefault(); $("msgInput").focus(); $("messageCard").scrollIntoView({ behavior: "smooth" }); }
+    else if (e.altKey && e.key.toLowerCase() === "l") { e.preventDefault(); $("langBtn").click(); }
+    else if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && document.activeElement === $("msgInput")) runMsg();
+    else if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && document.activeElement === $("bulkInput")) $("bulkBtn").click();
+  });
+
   // QR image check: native BarcodeDetector, no library, nothing uploaded.
   async function checkQrImage(file) {
     if (!("BarcodeDetector" in window)) { $("qrResult").textContent = t("qrUnsupported"); return; }
@@ -830,5 +1053,6 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = { checkUrl, checkPassword, makePassword, codecs, guessEncoding,
-    buildReport, addHistory, entropyBits, editDistance, sha256Hex };
+    buildReport, addHistory, entropyBits, editDistance, sha256Hex,
+    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport };
 }

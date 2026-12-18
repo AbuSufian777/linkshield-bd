@@ -65,7 +65,31 @@ other browsers say so honestly instead of failing silently.)
 Known official domains (bkash.com, nagad.com.bd, uiu.ac.bd, gov.bd,
 edu.bd…) are recognised, so real links do not get flagged by mistake.
 
-**2. Password strength checker + generator**
+**2. Scam message analyzer + bulk link check**
+Paste the whole suspicious SMS / Messenger / WhatsApp text — not just
+the link. LinkShield pulls out every link inside (including bare
+domains with no `https://`), checks each one, and scores the message
+itself for pressure tricks: urgency ("today only", "account will be
+blocked"), prize/free-money bait, PIN/OTP/password requests,
+verify/login/claim pushes, trusted-name impersonation (bKash, bank,
+university, government — English, Bangla and Banglish), advance-fee
+asks, and personal mobile numbers instead of an official helpline.
+The riskiest link drives most of the score, so a sweet message with a
+nasty link still comes out red.
+
+**Bulk check** takes up to 20 links (one per line), sorts them
+riskiest-first with a high / careful / okay summary, and every result
+is one tap away from the full single-link report. Single, message and
+bulk reports can all be **downloaded as a .txt file**, copied, or
+shared — ready to warn a family group chat.
+
+Small quality-of-life bits: a calm **light theme** next to the dark
+poster look (remembered on the device), keyboard shortcuts
+(`/` link box, `Alt+M` message analyzer, `Alt+L` language,
+`Ctrl+Enter` to run), and an honest note that domain age/owner
+cannot be checked offline.
+
+**3. Password strength checker + generator**
 Scores a password, estimates its entropy in bits, and tells you
 exactly what to fix. Common words like `dhaka`, `bangladesh` or
 `123456` are capped as weak, because attackers try those first, and a
@@ -73,7 +97,7 @@ birth year in the password gets called out. Show/hide toggle included.
 The generator (12–32 characters, your choice) uses the browser's
 secure random source (`crypto.getRandomValues`), not `Math.random`.
 
-**3. Encode / decode toolkit**
+**4. Encode / decode toolkit**
 Base64, hex, URL encoding, ROT13, JWT payload reading (with a clear
 "signature NOT verified" warning) and SHA-256 hashing, with a guesser
 that tells you what a mystery string probably is and one-tap copy. It
@@ -115,7 +139,10 @@ detector suite adds a 40-link official-domain false-positive check
 schemes, homograph and zero-width tricks, obfuscated IPs, brand fakes
 across Bangladeshi and global brands, free-hosting combinations,
 encoded/script redirects, double-extension downloads and
-random-looking domains.
+random-looking domains. The message/bulk suite adds scam SMS in
+English and Bangla, a normal class message that must stay low risk,
+link extraction from chat text (bare domains, de-duplication, emails
+are not links), and bulk counts / sorting / the 20-link cap.
 
 ## How it works
 
@@ -149,6 +176,9 @@ exact layout to capture for the repo page.
       false-positive test suite
 - [ ] Check where a shortened link really goes (needs a server, so it
       would break the nothing-leaves-your-device rule — still thinking)
+- [x] Scam SMS/message analyzer (paste the whole text)
+- [x] Bulk link check (up to 20), downloadable .txt reports
+- [x] Calm light theme + keyboard shortcuts
 - [ ] Browser extension version
 
 ## Author

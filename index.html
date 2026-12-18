@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LinkShield BD — Check a link before you tap | লিংক যাচাই</title>
-<meta name="description" content="Free toolkit for students in Bangladesh: phishing link checker with Bangla explanations, QR code link checking, password strength checker and generator, and encode/decode tools. Runs fully on your device.">
+<meta name="description" content="Free toolkit for students in Bangladesh: phishing link checker, bulk link check, scam SMS analyzer, QR checking, password lab and encode/decode tools with Bangla explanations. Runs fully on your device.">
 <meta name="keywords" content="phishing checker Bangladesh, fake bKash link, Nagad scam, QR code checker, password checker, Bangla, LinkShield BD">
 <meta name="author" content="Abu Sufian">
 <meta name="robots" content="index,follow">
@@ -250,6 +250,26 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
   .pwrow #pwToggle,#copyBtn{width:auto;flex:0 0 auto}
   .row #copyBtn{flex:0 0 auto}
 }
+/* calm light theme */
+body.light{background:linear-gradient(160deg,#fff8f5,#ffe9e4 55%,#fff3ee);color:#2b060d}
+body.light .card{background:linear-gradient(165deg,rgba(255,255,255,.92),rgba(255,245,242,.75));border-color:rgba(143,15,34,.22);box-shadow:0 18px 42px rgba(143,15,34,.12)}
+body.light .card p,body.light .lede,body.light .result ul{color:#5c2a30}
+body.light h1 .stroke{-webkit-text-stroke-color:#2b060d}
+body.light .hero .ghost{-webkit-text-stroke-color:rgba(143,15,34,.25)}
+body.light input,body.light textarea,body.light select{background:#fff;color:#2b060d;border-color:rgba(143,15,34,.28)}
+body.light .meta,body.light footer,body.light .note,body.light label.field,body.light .history h3{color:#7a454d}
+body.light .meta b,body.light footer b,body.light .card p b{color:#2b060d}
+body.light .rules li,body.light .hist{background:rgba(255,255,255,.75);color:#2b060d}
+body.light button.ghostbtn,body.light .chip{color:#2b060d;border-color:rgba(143,15,34,.35)}
+body.light .pill{background:rgba(255,255,255,.7)}
+body.light .marquee{background:rgba(255,255,255,.55);color:#7a454d}
+.bulklist{list-style:none;display:grid;gap:9px;margin-top:14px}
+.bulkitem{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 14px;border-radius:13px;background:rgba(10,5,7,.5);border:1px solid var(--line);box-shadow:none;color:var(--paper);font-weight:600}
+body.light .bulkitem{background:rgba(255,255,255,.8);color:#2b060d}
+.bulkitem:hover{border-color:var(--red2);transform:none;filter:none}
+.summary{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px}
+#themeBtn{padding:8px 18px;font-size:14px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -263,6 +283,7 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
     <span><b>LinkShield BD</b> <span class="dot">●</span> <span data-i18n="tagline">Safety toolkit</span></span>
     <span>Dhaka, Bangladesh</span>
     <span>Free · Offline · No tracking</span>
+    <button id="themeBtn" type="button" class="ghostbtn" aria-pressed="false" data-i18n="theme">☀ Calm</button>
     <button id="langBtn" type="button" aria-pressed="false" aria-label="Switch language / ভাষা বদলান">বাংলা</button>
   </div>
 
@@ -282,11 +303,11 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
       <path d="M100 24 L164 46 V104 C164 150 136 184 100 203 C64 184 36 150 36 104 V46 Z" fill="none" stroke="#fff5f2" stroke-opacity=".75" stroke-width="3"/>
       <path d="M64 112 L92 140 L140 82" fill="none" stroke="#fff5f2" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <p class="kicker" data-i18n="heroKicker">Phishing · Passwords · Encoding · QR</p>
+    <p class="kicker" data-i18n="heroKicker">Phishing · Scam SMS · Bulk check · Passwords · QR</p>
     <h1><span data-i18n="heroA">Check a link</span><br><span class="stroke" data-i18n="heroB">before</span> <span class="red" data-i18n="heroC">you tap.</span></h1>
     <p class="lede" data-i18n="lede">Made for students who keep getting “free bonus” and “scholarship” links on Messenger and WhatsApp. Paste the link here first — ten seconds can save your account.</p>
     <div class="pills">
-      <span class="pill hot" data-i18n="pill1">5 tools · 1 page</span>
+      <span class="pill hot" data-i18n="pill1">7 tools · 1 page</span>
       <span class="pill" data-i18n="pill2">Fake bKash / Nagad detector</span>
       <span class="pill" data-i18n="pill3">Bangla + English</span>
       <span class="pill" data-i18n="pill4">Works offline</span>
@@ -321,7 +342,10 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
       <div class="row" id="reportRow" hidden>
         <button id="copyReportBtn" type="button" class="ghostbtn" data-i18n="copyReport">Copy report</button>
         <button id="shareReportBtn" type="button" class="ghostbtn" data-i18n="shareReport">Share report</button>
+        <button id="downloadReportBtn" type="button" class="ghostbtn" data-i18n="downloadReport">Download .txt</button>
       </div>
+      <p class="note" data-i18n="domainAgeNote">Note: domain age and owner cannot be checked offline — a brand-new domain is a classic scam sign, so verify the sender too.</p>
+      <p class="note"><span data-i18n="shortcutHint">Shortcuts:</span> <span class="kbd">/</span> <span data-i18n="shortcutCheck">link box</span> · <span class="kbd">Alt+M</span> <span data-i18n="shortcutMsg">message analyzer</span> · <span class="kbd">Alt+L</span> <span data-i18n="shortcutLang">language</span></p>
       <div class="qrrow">
         <label class="field" for="qrInput" data-i18n="qr">Check a QR code image</label>
         <input id="qrInput" type="file" accept="image/*">
@@ -335,8 +359,32 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
       </div>
     </section>
 
-    <section class="card">
+    <section class="card wide" id="messageCard">
       <div class="num">02</div>
+      <p class="tag" data-i18n="tMsgTag">Scam message + bulk check</p>
+      <h2 data-i18n="tMsgH">Paste the whole SMS</h2>
+      <p data-i18n="tMsgP">Got a suspicious SMS, Messenger or WhatsApp text? Paste the full message. We extract every link, check each one, and look for pressure tricks — urgency, prize bait, PIN/OTP requests and impersonation.</p>
+      <label class="field" for="msgInput" data-i18n="tMsgH">Paste the whole SMS</label>
+      <textarea id="msgInput" rows="4" data-i18n-ph="msgPh" placeholder="e.g. Congratulations! You won 5000 taka bonus. Claim now: bkash-bonus-free.example/claim — enter your PIN"></textarea>
+      <div class="row">
+        <button id="msgBtn" type="button" data-i18n="analyzeMsg">Analyze message →</button>
+        <button id="msgExampleBtn" type="button" class="chip" data-i18n="msgExample">Try a scam SMS</button>
+        <button id="downloadMsgBtn" type="button" class="ghostbtn" data-i18n="downloadReport" hidden>Download .txt</button>
+      </div>
+      <div id="msgResult" class="result" aria-live="polite"></div>
+      <div class="qrrow">
+        <label class="field" for="bulkInput" data-i18n="bulkH">Bulk link check (one link per line, up to 20)</label>
+        <textarea id="bulkInput" rows="4" data-i18n-ph="bulkPh" placeholder="bkash-bonus-free.example/claim&#10;www.bkash.com&#10;bit.ly/3abcXYZ"></textarea>
+        <div class="row">
+          <button id="bulkBtn" type="button" data-i18n="bulkBtn">Check all links →</button>
+          <button id="downloadBulkBtn" type="button" class="ghostbtn" data-i18n="downloadReport" hidden>Download .txt</button>
+        </div>
+        <div id="bulkResult" class="result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="num">03</div>
       <p class="tag" data-i18n="t2tag">Password lab</p>
       <h2 data-i18n="t2h">Password strength</h2>
       <p data-i18n="t2p">Type a password to test it. It never leaves your device.</p>
@@ -360,7 +408,7 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
     </section>
 
     <section class="card">
-      <div class="num">03</div>
+      <div class="num">04</div>
       <p class="tag" data-i18n="t3tag">Decode toolkit</p>
       <h2 data-i18n="t3h">Encode / decode</h2>
       <p data-i18n="t3p">Base64, hex, URL, ROT13, JWT and SHA-256. Remember: encoding is not encryption. Anyone can decode it.</p>
@@ -385,7 +433,7 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
     </section>
 
     <section class="card wide">
-      <div class="num">04</div>
+      <div class="num">05</div>
       <p class="tag" data-i18n="t4tag">Stay safe</p>
       <h2 data-i18n="t4h">Quick safety rules</h2>
       <ul class="rules">
