@@ -108,31 +108,51 @@ encryption. Anyone can decode Base64.
 explanations and every risk reason — between English and বাংলা. The
 choice is remembered on the device.
 
-## Install it (Android · iPhone · Windows · Mac · Linux)
+## Install it (Android APK · iPhone · Windows · Mac · Linux)
 
 Live: https://abusufian777.github.io/linkshield-bd/
 
-- **Android:** open the live link in Chrome → tap **Install** at the
-  top (or Chrome menu ⋮ → *Install app / Add to Home screen*).
-- **iPhone / iPad:** open in **Safari** → **Share** → *Add to Home
-  Screen* → *Add*. (Apple does not allow the one-tap install prompt,
-  so the in-app Install button shows these steps.)
-- **Windows / Mac / Linux:** open in Chrome or Edge → click the
-  install icon in the address bar (or menu → *Install LinkShield BD*).
-- **Offline single file (no install):** tap **⬇ Download app**. It
-  saves **one** `LinkShield-BD.html` file — not a zip. Open it in any
-  browser (double-tap on phone, double-click on computer) and every
-  tool works with no internet. Handy for sharing on WhatsApp.
+There is **one download button at the top** — and once you have
+downloaded/installed, it disappears, so nobody downloads twice.
 
-Once installed/opened once, the service worker keeps the app working
-offline. Everything still runs on-device; nothing is sent anywhere.
-After installing, the top button changes to **✓ Open app** in the
-browser (and disappears inside the installed app) — no need to
-install twice; just tap the LinkShield icon on your home screen.
+- **Android (parents/murubbi-friendly):** tap **⬇ Download APK** at
+  the top. It downloads the real app file
+  ([LinkShield-BD.apk](https://github.com/AbuSufian777/linkshield-bd/releases/latest/download/LinkShield-BD.apk)
+  from the GitHub Release). Open the downloaded file and allow
+  *install from this source* once — after that it is a normal app icon,
+  no browser needed. The app checks for new versions in the
+  background on open and updates itself; no reinstalling.
+- **iPhone / iPad:** the same top button shows the steps — open in
+  **Safari** → **Share** → *Add to Home Screen* → *Add*. (Apple does
+  not allow APK/sideload installs.)
+- **Windows / Mac / Linux:** the same top button installs the web app
+  in Chrome/Edge (or use the address-bar install icon).
+
+Once downloaded or installed, the top button hides itself (the page
+detects the installed app / APK and remembers the download on that
+device). If a download was cancelled, a small *"APK did not download?
+Show button again"* link at the very bottom brings it back.
+Links and passwords still run only on-device and are never sent
+anywhere; the only exception is the anonymous public totals below.
+
+## Public totals — total users, opens and time (anonymous)
+
+The bottom card shows three totals **everyone can see**: approximate
+total users, total opens, and total time used. Counting uses the free
+[Abacus](https://abacus.jasoncameron.dev/) counter API — just "+1"
+requests, with **no name, account, device ID, fingerprint, link or
+password** ever sent. "Users" means first-time browsers/devices, so it
+is approximate, and because the counters are public anyone could in
+principle inflate them — treat them as a friendly community number,
+not exact analytics. The counter service necessarily sees the request
+IP address, like any website. Tap **"Don't count me"** in the card to
+opt out on that device; Do Not Track / Global Privacy Control are also
+respected. Opting out stops future counting (past anonymous +1s cannot
+be removed, because nothing identifies them).
 
 ## Updates — how a new version reaches your phone
 
-Current version: **v1.6.0** (shown at the bottom of the page).
+Current version: **v1.8.0** (shown at the bottom of the page).
 
 No app store, no reinstalling. When a new version is published:
 
@@ -150,14 +170,13 @@ No app store, no reinstalling. When a new version is published:
 5. Offline? The old version keeps working fully. The update simply
    waits until you are online again.
 
-The one exception is the downloaded `LinkShield-BD.html` single file:
-a saved file cannot update itself, so open the live site and tap
-**⬇ Download app** again to get the newest file. Its **Check for
-updates** button reminds you of exactly that.
+The Android APK also updates itself in the background: it checks the
+live version on open/resume and reloads with the newest release — no
+new APK download needed for normal updates.
 
 ### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
 
-বর্তমান সংস্করণ: **v1.6.0** (পেজের একদম নিচে দেখা যায়)।
+বর্তমান সংস্করণ: **v1.8.0** (পেজের একদম নিচে দেখা যায়)।
 
 অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
 
@@ -175,10 +194,10 @@ updates** button reminds you of exactly that.
 5. অফলাইন থাকলে পুরনো সংস্করণ পুরোপুরি চলতে থাকে। অনলাইনে ফিরলেই
    আপডেটটি পেয়ে যাবেন।
 
-একমাত্র ব্যতিক্রম ডাউনলোড করা `LinkShield-BD.html` একক ফাইল: সেভ করা
-ফাইল নিজে আপডেট হতে পারে না, তাই লাইভ সাইট খুলে আবার
-**⬇ অ্যাপ ডাউনলোড** চাপলেই নতুন ফাইল পাবেন। ওই ফাইলের
-**আপডেট যাচাই করুন** বোতাম ঠিক এটাই মনে করিয়ে দেয়।
+Android APK-ও background-এ নিজে update হয়: খোলার সময় live version
+যাচাই করে নতুন release reload করে — সাধারণ update-এর জন্য আবার
+APK ডাউনলোড লাগবে না। উপরে একটাই **⬇ APK ডাউনলোড** বোতাম থাকে;
+ডাউনলোড/ইনস্টল হয়ে গেলে সেটি নিজে চলে যায়।
 
 
 ## Try it
@@ -255,7 +274,7 @@ exact layout to capture for the repo page.
 - [x] Shield Assistant chatbot — floating chat, rule-based Bangla/English
       answers about phishing, OTP/PIN, bKash and passwords; paste a link
       in the chat and it is checked with the same detector (no external API)
-- [x] Installable PWA + single-file offline download (Android/iPhone/Windows/Mac/Linux)
+- [x] One top download button — Android APK from GitHub Release (hides after download/install) + PWA install on iPhone/desktop
 - [x] In-app updates — update banner, version display, check-for-updates button (Bangla/English)
 - [ ] Browser extension version
 

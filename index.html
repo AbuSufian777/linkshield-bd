@@ -95,6 +95,7 @@ body::after{ /* scanline sweep */
   color:#fff;background:linear-gradient(92deg,var(--red),var(--red2));
   box-shadow:0 8px 24px rgba(255,34,51,.45);
 }
+.topbar-download[hidden]{display:none}
 .topbar-install{
   color:var(--paper);background:rgba(255,245,242,.08);
   border:1px solid rgba(255,90,60,.65);cursor:pointer;
@@ -143,6 +144,15 @@ body.light .app-version{color:#2b060d}
 .check-update:disabled{opacity:.55;cursor:wait}
 body.light .check-update{color:#2b060d;background:rgba(255,255,255,.75)}
 .update-status{text-transform:none;letter-spacing:.02em;font-size:13px}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 8px}
+.stat-box{border:1px solid var(--line);border-radius:18px;padding:18px 14px;text-align:center;background:rgba(255,245,242,.05)}
+.stat-num{font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1;color:var(--paper)}
+.stat-label{margin-top:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+body.light .stat-box{background:rgba(255,255,255,.65)}
+body.light .stat-num{color:#2b060d}
+@media(max-width:640px){.stats-grid{grid-template-columns:1fr}}
 
 /* ---------- top metadata bar ---------- */
 .meta{
@@ -492,8 +502,7 @@ body.light .install-box b{color:#2b060d}
       <span>LinkShield<span class="brand-long"> BD</span></span>
     </a>
     <nav class="topbar-actions" aria-label="Download and display options">
-      <button id="downloadAppBtn" type="button" class="topbar-btn topbar-download" data-i18n="downloadApp">⬇ Download app</button>
-      <button id="installAppBtn" type="button" class="topbar-btn topbar-install" data-i18n="installApp">Install</button>
+      <a id="downloadAppBtn" class="topbar-btn topbar-download" href="https://github.com/AbuSufian777/linkshield-bd/releases/latest/download/LinkShield-BD.apk" data-i18n="downloadApp">⬇ Download APK</a>
       <button id="themeBtn" type="button" class="ghostbtn" aria-pressed="false" data-i18n="theme">☀ Calm</button>
       <button id="langBtn" type="button" aria-pressed="false" aria-label="Switch language / ভাষা বদলান">বাংলা</button>
     </nav>
@@ -789,6 +798,22 @@ body.light .install-box b{color:#2b060d}
         <li><span class="rn">RULE / 04</span><span data-i18n="r4">Use a different password for every account.</span></li>
       </ul>
     </section>
+
+    <section class="card wide" aria-labelledby="statsH">
+      <div class="num">06</div>
+      <p class="tag" data-i18n="statsTag">Community totals · public</p>
+      <h2 id="statsH" data-i18n="statsH">Used by people like you</h2>
+      <p data-i18n="statsP">Everyone sees the same three totals. No name, account, device ID or fingerprint is sent — just +1 counts. “Users” means first-time browsers/devices, so it is approximate.</p>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="statUsers">—</div><div class="stat-label" data-i18n="statsUsers">total users (approx.)</div></div>
+        <div class="stat-box"><div class="stat-num" id="statOpens">—</div><div class="stat-label" data-i18n="statsOpens">total opens</div></div>
+        <div class="stat-box"><div class="stat-num" id="statHours">—</div><div class="stat-label" data-i18n="statsHours">total time used</div></div>
+      </div>
+      <div class="stats-actions">
+        <button id="statsOptBtn" type="button" class="check-update" aria-pressed="false">Don’t count me</button>
+        <span id="statsStatus" class="update-status" aria-live="polite"></span>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -796,9 +821,10 @@ body.light .install-box b{color:#2b060d}
     <span data-i18n="footerB">Open source · MIT license</span>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">LinkShield BD v1.6.0</span>
+      <span id="appVersion" class="app-version">LinkShield BD v1.8.0</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>
+      <button id="downloadResetBtn" type="button" class="check-update" data-i18n="downloadAgain" hidden>APK did not download? Show button again</button>
     </div>
     <nav class="footer-links" aria-label="GitHub links">
       <a class="footer-btn footer-btn-primary" href="https://github.com/AbuSufian777" target="_blank" rel="noopener noreferrer" data-i18n="footerProfile">GitHub profile ↗</a>
@@ -812,10 +838,10 @@ body.light .install-box b{color:#2b060d}
     <h2 id="installTitle" data-i18n="installTitle">Install LinkShield BD</h2>
     <p id="installIntro" data-i18n="installIntro">Works on Android, iPhone, Windows, Mac and Linux. No app store, no zip file.</p>
     <ul id="installSteps">
-      <li><b>Android:</b> <span data-i18n="installAndroid">Tap Install here, or Chrome menu ⋮ → Install app / Add to Home screen.</span></li>
+      <li><b>Android:</b> <span data-i18n="installAndroid">Tap ⬇ Download APK at the top, open the downloaded file, and allow install from this source once.</span></li>
       <li><b>iPhone / iPad:</b> <span data-i18n="installIos">Open in Safari → Share → Add to Home Screen → Add.</span></li>
       <li><b>Windows / Mac / Linux:</b> <span data-i18n="installDesktop">In Chrome or Edge, click the install icon in the address bar, or menu → Install LinkShield BD.</span></li>
-      <li><b data-i18n="installOfflineB">Offline file:</b> <span data-i18n="installOffline">Tap Download app to save one LinkShield-BD.html file. Open it in any browser — double-tap on phone, double-click on computer. It works without internet.</span></li>
+      <li><b data-i18n="installOfflineB">After download:</b> <span data-i18n="installOffline">Once the APK is downloaded or the app is installed, the top download button disappears — no need to download twice.</span></li>
     </ul>
     <button id="installClose" type="button" class="install-close" data-i18n="installClose">Got it</button>
     <button id="installReset" type="button" class="install-close ghostbtn" data-i18n="installReset" hidden>Not installed? Show Install again</button>

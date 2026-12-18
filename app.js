@@ -1,9 +1,10 @@
 // LinkShield BD - safety toolkit for students in Bangladesh.
-// Everything runs in the browser. Nothing is sent to a server.
+// Tools run in the browser. Links/passwords never leave the device;
+// only anonymous public usage totals are counted (opt-out in the app).
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.8.0";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -820,6 +821,33 @@ function chatReply(text, lang) {
     : "I did not quite get that. Paste a link and I will check it, or ask me about OTP, bKash, passwords or QR codes.";
 }
 
+// ---- Public anonymous usage totals (pure helpers, tested in Node) ----
+// Counters live on Abacus (free, no key): anyone can read the totals,
+// which is the point — they are shown to every visitor. We send NO
+// name, account, device id, fingerprint, link or password: each request
+// is just "+1" for opens / first-time browsers / active minutes.
+// Honest limits: "users" = first-time browsers/devices (approx. people),
+// counters are public so anyone could inflate them, and the counter
+// service necessarily sees the request IP like any website does.
+const STATS_NS = "abusufian777-linkshield-bd-2026";
+const STATS_KEYS = { users: "users", opens: "opens", minutes: "minutes" };
+function statsUrl(action, key) {
+  return "https://abacus.jasoncameron.dev/" + action + "/" +
+    encodeURIComponent(STATS_NS) + "/" + encodeURIComponent(key);
+}
+function shouldCountStats(o) {
+  o = o || {};
+  if (o.optedOut || o.doNotTrack || o.globalPrivacyControl) return false;
+  return o.protocol === "https:" || o.protocol === "http:";
+}
+function formatUsageHours(minutes) {
+  const m = Math.max(0, Number(minutes) || 0);
+  if (m < 60) return (Math.round(m * 10) / 10).toString().replace(/\.0$/, "") + " min";
+  const h = m / 60;
+  return (h >= 100 ? Math.round(h) : Math.round(h * 10) / 10)
+    .toString().replace(/\.0$/, "") + " h";
+}
+
 // ---- browser UI (skipped when running tests in Node) ----
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
@@ -835,7 +863,7 @@ if (typeof document !== "undefined") {
       heroA: "Check a link", heroB: "before", heroC: "you tap.",
       lede: "Made for students who keep getting “free bonus” and “scholarship” links on Messenger and WhatsApp. Paste the link here first — ten seconds can save your account.",
       pill1: "7 tools · 1 page", pill2: "Fake bKash / Nagad detector", pill3: "Bangla + English", pill4: "Works offline",
-      note: "▸ Everything runs on your device. No data is sent anywhere.",
+      note: "▸ Links and passwords never leave your device. Only anonymous totals are counted — opt out below.",
       t1tag: "Phishing checker", t1h: "Is this link safe?",
       t1p: "Paste a suspicious link, try a scam example, or scan a QR code image. We look for fake brands, look-alike spellings, shortened links, app downloads and other scam tricks.",
       urlPh: "e.g. bkash-bonus-free.example/claim", check: "Check link →",
@@ -862,24 +890,24 @@ if (typeof document !== "undefined") {
       footerB: "Open source · MIT license", risk: "risk score", entropy: "about {n} bits of entropy",
       qrNone: "No QR code found in that image.", qrUnsupported: "This browser cannot read QR images. Try Chrome on Android.",
       skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
-      downloadApp: "⬇ Download app", installApp: "Install", openApp: "✓ Open app",
+      downloadApp: "⬇ Download APK", installApp: "⬇ Install app", openApp: "✓ Open app", downloadAgain: "APK did not download? Show button again",
       installedTitle: "Already installed ✓",
       installedIntro: "LinkShield BD is already installed on this device — no need to install again. Tap the LinkShield icon on your home screen or in your app list to open it.",
-      installReset: "Not installed? Show Install again",
+      installReset: "Not installed? Show the button again",
       installTitle: "Install LinkShield BD",
       installIntro: "Works on Android, iPhone, Windows, Mac and Linux. No app store, no zip file.",
-      installAndroid: "Tap Install here, or Chrome menu ⋮ → Install app / Add to Home screen.",
+      installAndroid: "Tap ⬇ Download APK at the top, open the downloaded file, and allow install from this source once.",
       installIos: "Open in Safari → Share → Add to Home Screen → Add.",
       installDesktop: "In Chrome or Edge, click the install icon in the address bar, or menu → Install LinkShield BD.",
-      installOfflineB: "Offline file:",
-      installOffline: "Tap Download app to save one LinkShield-BD.html file. Open it in any browser — double-tap on phone, double-click on computer. It works without internet.",
+      installOfflineB: "After download:",
+      installOffline: "Once the APK is downloaded or the app is installed, the top download button disappears — no need to download twice.",
       installClose: "Got it", downloading: "Preparing…",
       updateReady: "✨ A new version of LinkShield BD is ready.", updateNow: "Update now", updateLater: "Later",
       checkUpdate: "↻ Check for updates", checkingUpdate: "Checking…",
       updateLatest: "✓ You are on the latest version (v{v}).",
       updateFound: "✨ New version found — tap Update now.",
       updateNoNet: "No internet — connect and try again. The app still works offline.",
-      updateFileNote: "This is the offline file (v{v}). For the newest version, open the live site and tap Download app again.",
+      updateFileNote: "This is an older offline copy (v{v}). For the newest version, open the live site or the installed app.",
       updateUnsupported: "Updates need the live site in a browser. You are on v{v}.",
       downloadReport: "Download .txt",
       domainAgeNote: "Note: domain age and owner cannot be checked offline — a brand-new domain is a classic scam sign, so verify the sender too.",
@@ -898,12 +926,18 @@ if (typeof document !== "undefined") {
       chatOpen: "Chat with Shield Assistant", chatClose: "Close chat",
       chatHello: "Hello! Paste any suspicious link here and I will check it. Or tap a question below.",
       chipLink: "Check a link", chipOtp: "OTP safety", chipBkash: "Fake bKash?",
-      chipPw: "Strong password", chipQr: "QR safety" },
+      chipPw: "Strong password", chipQr: "QR safety",
+      statsTag: "Community totals · public", statsH: "Used by people like you",
+      statsP: "Everyone sees the same three totals. No name, account, device ID or fingerprint is sent — just +1 counts. \u201CUsers\u201D means first-time browsers/devices, so it is approximate.",
+      statsUsers: "total users (approx.)", statsOpens: "total opens", statsHours: "total time used",
+      statsLoading: "Loading totals\u2026", statsOffline: "Totals need internet — the tools still work offline.",
+      statsOptOut: "Don\u2019t count me", statsOptIn: "Count me again",
+      statsOptedOut: "You are not being counted on this device." },
     bn: { langBtn: "English", tagline: "নিরাপত্তা টুলকিট", heroKicker: "ফিশিং · পাসওয়ার্ড · এনকোডিং · QR",
       heroA: "লিংক যাচাই করুন", heroB: "ট্যাপ করার", heroC: "আগেই।",
       lede: "Messenger আর WhatsApp-এ যারা বারবার “ফ্রি বোনাস” আর “স্কলারশিপ” লিংক পান, তাদের জন্য। আগে লিংকটি এখানে বসান — দশ সেকেন্ডেই অ্যাকাউন্ট বাঁচতে পারে।",
       pill1: "৭টি টুল · ১ পেজ", pill2: "ভুয়া bKash / Nagad শনাক্তকারী", pill3: "বাংলা + English", pill4: "অফলাইনে চলে",
-      note: "▸ সবকিছু আপনার ডিভাইসেই চলে। কোনো তথ্য কোথাও পাঠানো হয় না।",
+      note: "▸ লিংক ও পাসওয়ার্ড আপনার ডিভাইস ছেড়ে যায় না। শুধু নামহীন মোট সংখ্যা গোনা হয় — নিচে বন্ধ করতে পারবেন।",
       t1tag: "ফিশিং যাচাই", t1h: "এই লিংক কি নিরাপদ?",
       t1p: "সন্দেহজনক লিংক বসান, প্রতারণার উদাহরণ দেখুন, অথবা QR কোডের ছবি যাচাই করুন। ভুয়া ব্র্যান্ড, নকল বানান, ছোট লিংক, অ্যাপ ডাউনলোডসহ নানা কৌশল খোঁজা হয়।",
       urlPh: "যেমন bkash-bonus-free.example/claim", check: "লিংক যাচাই →",
@@ -930,24 +964,24 @@ if (typeof document !== "undefined") {
       footerB: "ওপেন সোর্স · MIT লাইসেন্স", risk: "ঝুঁকির স্কোর", entropy: "প্রায় {n} বিট এনট্রপি",
       qrNone: "ওই ছবিতে QR কোড পাওয়া যায়নি।", qrUnsupported: "এই ব্রাউজার QR ছবি পড়তে পারে না। Android-এ Chrome ব্যবহার করুন।",
       skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
-      downloadApp: "⬇ অ্যাপ ডাউনলোড", installApp: "ইনস্টল", openApp: "✓ অ্যাপ খুলুন",
+      downloadApp: "⬇ APK ডাউনলোড", installApp: "⬇ অ্যাপ ইনস্টল", openApp: "✓ অ্যাপ খুলুন", downloadAgain: "APK ডাউনলোড হয়নি? বোতাম আবার দেখান",
       installedTitle: "ইতিমধ্যে ইনস্টল করা আছে ✓",
       installedIntro: "LinkShield BD এই ডিভাইসে ইতিমধ্যে ইনস্টল করা আছে — আবার ইনস্টল করার দরকার নেই। হোম স্ক্রিন বা অ্যাপের তালিকায় LinkShield আইকনে ট্যাপ করে খুলুন।",
-      installReset: "ইনস্টল করা নেই? আবার ইনস্টল দেখান",
+      installReset: "ইনস্টল করা নেই? বোতাম আবার দেখান",
       installTitle: "LinkShield BD ইনস্টল করুন",
       installIntro: "Android, iPhone, Windows, Mac ও Linux — সবখানে চলে। অ্যাপ স্টোর লাগবে না, zip ফাইলও না।",
-      installAndroid: "এখানে ইনস্টল চাপুন, অথবা Chrome মেনু ⋮ → Install app / Add to Home screen।",
+      installAndroid: "উপরে ⬇ APK ডাউনলোড চাপুন, ডাউনলোড হওয়া ফাইল খুলুন, একবার এই source থেকে install allow করুন।",
       installIos: "Safari-তে খুলুন → Share → Add to Home Screen → Add।",
       installDesktop: "Chrome বা Edge-এ address bar-এর install আইকনে ক্লিক করুন, অথবা menu → Install LinkShield BD।",
-      installOfflineB: "অফলাইন ফাইল:",
-      installOffline: "অ্যাপ ডাউনলোড চাপলে একটি LinkShield-BD.html ফাইল সেভ হবে। যেকোনো ব্রাউজারে খুলুন — ফোনে double-tap, কম্পিউটারে double-click। ইন্টারনেট ছাড়াই চলবে।",
+      installOfflineB: "ডাউনলোডের পর:",
+      installOffline: "APK ডাউনলোড বা অ্যাপ ইনস্টল হয়ে গেলে উপরের ডাউনলোড বোতাম চলে যাবে — দুইবার ডাউনলোড লাগবে না।",
       installClose: "বুঝেছি", downloading: "তৈরি হচ্ছে…",
       updateReady: "✨ LinkShield BD-এর নতুন সংস্করণ তৈরি।", updateNow: "এখন আপডেট করুন", updateLater: "পরে",
       checkUpdate: "↻ আপডেট যাচাই করুন", checkingUpdate: "যাচাই হচ্ছে…",
       updateLatest: "✓ আপনি সর্বশেষ সংস্করণেই আছেন (v{v})।",
       updateFound: "✨ নতুন সংস্করণ পাওয়া গেছে — এখন আপডেট করুন চাপুন।",
       updateNoNet: "ইন্টারনেট নেই — সংযোগ দিয়ে আবার চেষ্টা করুন। অ্যাপ অফলাইনেও চলবে।",
-      updateFileNote: "এটি অফলাইন ফাইল (v{v})। নতুন সংস্করণের জন্য লাইভ সাইট খুলে আবার অ্যাপ ডাউনলোড চাপুন।",
+      updateFileNote: "এটি পুরনো অফলাইন কপি (v{v})। নতুন সংস্করণের জন্য লাইভ সাইট বা ইনস্টল করা অ্যাপ খুলুন।",
       updateUnsupported: "আপডেটের জন্য ব্রাউজারে লাইভ সাইট লাগবে। আপনার সংস্করণ v{v}।",
       downloadReport: ".txt ডাউনলোড",
       domainAgeNote: "নোট: ডোমেইনের বয়স ও মালিক অফলাইনে যাচাই করা যায় না — একদম নতুন ডোমেইন প্রতারণার চিরায়ত লক্ষণ, তাই প্রেরকও যাচাই করুন।",
@@ -966,7 +1000,13 @@ if (typeof document !== "undefined") {
       chatOpen: "শিল্ড সহকারীর সাথে চ্যাট", chatClose: "চ্যাট বন্ধ করুন",
       chatHello: "হ্যালো! সন্দেহজনক লিংক এখানে বসান, আমি যাচাই করে দেব। অথবা নিচের প্রশ্নে ট্যাপ করুন।",
       chipLink: "লিংক যাচাই", chipOtp: "OTP নিরাপত্তা", chipBkash: "ভুয়া bKash?",
-      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা" }
+      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা",
+      statsTag: "সবার মোট ব্যবহার · প্রকাশ্য", statsH: "আপনার মতো মানুষের ব্যবহার",
+      statsP: "সবাই একই তিনটি মোট সংখ্যা দেখেন। নাম, অ্যাকাউন্ট, ডিভাইস আইডি বা ফিঙ্গারপ্রিন্ট পাঠানো হয় না — শুধু +১ গোনা হয়। \u201Cব্যবহারকারী\u201D মানে প্রথমবারের ব্রাউজার/ডিভাইস, তাই সংখ্যাটি আনুমানিক।",
+      statsUsers: "মোট ব্যবহারকারী (আনুমানিক)", statsOpens: "মোট খোলা হয়েছে", statsHours: "মোট ব্যবহারের সময়",
+      statsLoading: "মোট সংখ্যা লোড হচ্ছে\u2026", statsOffline: "মোট সংখ্যার জন্য ইন্টারনেট লাগবে — টুল অফলাইনেও চলবে।",
+      statsOptOut: "আমাকে গুনবেন না", statsOptIn: "আবার গুনুন",
+      statsOptedOut: "এই ডিভাইসে আপনাকে গোনা হচ্ছে না।" }
   };
 
   let lang = store.get("linkshield-lang", "en") === "bn" ? "bn" : "en";
@@ -989,6 +1029,7 @@ if (typeof document !== "undefined") {
     renderChatStatic();
     if (typeof renderInstallBtn === "function") renderInstallBtn();
     if (typeof renderUpdateUI === "function") renderUpdateUI();
+    if (typeof renderStats === "function") renderStats();
   }
   $("langBtn").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("linkshield-lang", lang); applyLang(); };
 
@@ -1091,38 +1132,58 @@ if (typeof document !== "undefined") {
   $("checkUpdateBtn").onclick = () => checkForUpdates(true);
   renderUpdateUI();
   let installPrompt = null;
-  // Once installed, the button must stop offering Install: in a browser
-  // tab it becomes "✓ Open app", and inside the installed app it hides.
-  // Remembered on-device, because a browser tab cannot always tell.
+  // ONE top download option only. Android gets the real APK from the
+  // GitHub Release; iPhone/desktop get the PWA install flow from the
+  // same single button. Once downloaded or installed, it disappears:
+  // detected via standalone display-mode, the APK WebView user agent,
+  // appinstalled / getInstalledRelatedApps, and localStorage memory
+  // (a browser tab cannot otherwise know the APK finished downloading).
+  const APK_URL = "https://github.com/AbuSufian777/linkshield-bd/releases/latest/download/LinkShield-BD.apk";
   let appInstalled = store.get("linkshield-installed", false) === true;
+  let apkDownloaded = store.get("linkshield-apk-downloaded", false) === true;
+  const ua = navigator.userAgent || "";
   const standaloneMq = window.matchMedia ? window.matchMedia("(display-mode: standalone)") : null;
   function isStandalone() {
     return !!((standaloneMq && standaloneMq.matches) ||
       (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) ||
       navigator.standalone === true); // iPhone home-screen app
   }
-  function renderInstallBtn() {
-    const btn = $("installAppBtn");
-    if (!btn) return;
-    if (isStandalone()) { btn.hidden = true; return; } // already inside the app
-    btn.hidden = false;
-    btn.textContent = appInstalled ? t("openApp") : t("installApp");
-    btn.classList.toggle("is-installed", appInstalled);
-    btn.setAttribute("aria-label", appInstalled ? t("installedTitle") : t("installApp"));
+  function isAndroidApp() {
+    // Our APK sets a LinkShieldBD-Android UA suffix; older APKs are
+    // still recognisable as an Android WebView ("; wv)").
+    return /LinkShieldBD-Android|com\.abusufian\.linkshield/i.test(ua) ||
+      (/Android/i.test(ua) && /;\s*wv\)/i.test(ua));
   }
+  function isAndroid() { return /Android/i.test(ua); }
+  function shouldHideDownload() {
+    return isStandalone() || isAndroidApp() || appInstalled || apkDownloaded;
+  }
+  function renderDownloadBtn() {
+    const btn = $("downloadAppBtn");
+    if (!btn) return;
+    btn.hidden = shouldHideDownload();
+    if (!btn.hidden) {
+      btn.textContent = isAndroid() ? t("downloadApp") : t("installApp");
+      btn.href = isAndroid() ? APK_URL : "#install";
+      btn.setAttribute("aria-label", btn.textContent);
+    }
+    // Tiny footer recovery only (not a second top option): if the
+    // download was cancelled/failed, parents can bring the button back.
+    const reset = $("downloadResetBtn");
+    if (reset) reset.hidden = !(apkDownloaded && !isStandalone() && !isAndroidApp());
+  }
+  function renderInstallBtn() { renderDownloadBtn(); } // language switch hook
   function markInstalled() {
     appInstalled = true;
     store.set("linkshield-installed", true);
-    renderInstallBtn();
+    renderDownloadBtn();
   }
   function clearInstalled() {
     appInstalled = false;
     store.remove("linkshield-installed");
-    renderInstallBtn();
+    renderDownloadBtn();
   }
   async function checkInstalledRelated() {
-    // Chrome can confirm an installed related web app; a positive answer
-    // is trusted, an empty one is not (many platforms return [] anyway).
     if (!navigator.getInstalledRelatedApps) return;
     try {
       const apps = await navigator.getInstalledRelatedApps();
@@ -1132,10 +1193,10 @@ if (typeof document !== "undefined") {
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     installPrompt = e;
-    // The browser only offers install when the app is NOT installed
-    // (e.g. it was uninstalled), so any remembered flag is stale.
+    // Browser offers install only when NOT installed: flag may be stale.
+    // (The APK-downloaded flag is separate and stays.)
     if (appInstalled && !isStandalone()) clearInstalled();
-    else renderInstallBtn();
+    else renderDownloadBtn();
   });
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
@@ -1144,19 +1205,16 @@ if (typeof document !== "undefined") {
     if (d && d.open && d.close) d.close();
   });
   if (standaloneMq) {
-    const onMode = () => { if (isStandalone()) markInstalled(); else renderInstallBtn(); };
+    const onMode = () => { if (isStandalone()) markInstalled(); else renderDownloadBtn(); };
     if (standaloneMq.addEventListener) standaloneMq.addEventListener("change", onMode);
     else if (standaloneMq.addListener) standaloneMq.addListener(onMode);
   }
-  // Installed via the browser menu while this tab was open? Re-check
-  // when the user comes back to the tab.
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) { renderInstallBtn(); checkInstalledRelated(); }
+    if (!document.hidden) { renderDownloadBtn(); checkInstalledRelated(); }
   });
-  window.addEventListener("pageshow", () => { renderInstallBtn(); checkInstalledRelated(); });
+  window.addEventListener("pageshow", () => { renderDownloadBtn(); checkInstalledRelated(); });
   function showInstallHelp() {
     const dlg = $("installDialog");
-    // Same dialog, two states: install steps, or "already installed".
     $("installTitle").textContent = appInstalled ? t("installedTitle") : t("installTitle");
     $("installIntro").textContent = appInstalled ? t("installedIntro") : t("installIntro");
     $("installSteps").hidden = appInstalled;
@@ -1166,66 +1224,38 @@ if (typeof document !== "undefined") {
   }
   $("installClose").onclick = () => { const d = $("installDialog"); if (d.close) d.close(); else d.removeAttribute("open"); };
   $("installReset").onclick = () => {
-    clearInstalled(); // stale flag (app was removed): offer Install again
+    clearInstalled();
     const d = $("installDialog");
     if (d.close) d.close(); else d.removeAttribute("open");
   };
-  $("installAppBtn").onclick = async () => {
-    if (appInstalled) { showInstallHelp(); return; } // ✓ Open app: explain, never reinstall
+  $("downloadResetBtn").onclick = () => {
+    apkDownloaded = false;
+    store.remove("linkshield-apk-downloaded");
+    renderDownloadBtn();
+  };
+  $("downloadAppBtn").onclick = async e => {
+    if (isAndroid()) {
+      // Let the anchor download the APK from the Release, remember it,
+      // then hide the top option so it is never offered twice.
+      apkDownloaded = true;
+      store.set("linkshield-apk-downloaded", true);
+      setTimeout(renderDownloadBtn, 700);
+      return;
+    }
+    e.preventDefault(); // iPhone/desktop: same one button installs the PWA
     if (installPrompt) {
       installPrompt.prompt();
       let choice = null;
-      try { choice = await installPrompt.userChoice; } catch (e) {}
+      try { choice = await installPrompt.userChoice; } catch (e2) {}
       installPrompt = null;
       if (choice && choice.outcome === "accepted") markInstalled();
-      else renderInstallBtn();
+      else renderDownloadBtn();
     } else {
-      // iPhone Safari and some desktop browsers never fire the prompt:
-      // show the exact steps for that device instead of doing nothing.
       showInstallHelp();
     }
   };
-  if (isStandalone()) markInstalled(); else renderInstallBtn();
+  if (isStandalone() || isAndroidApp()) markInstalled(); else renderDownloadBtn();
   checkInstalledRelated();
-
-  // Download = ONE self-contained LinkShield-BD.html (not a zip).
-  // CSS is already inline; we inline app.js into a copy of this page,
-  // so the saved file opens and works offline on phone or computer.
-  async function downloadOfflineApp() {
-    const btn = $("downloadAppBtn");
-    const label = btn.textContent;
-    btn.disabled = true; btn.textContent = t("downloading");
-    try {
-      let js = "";
-      try {
-        const res = await fetch("app.js", { cache: "no-cache" });
-        if (res.ok) js = await res.text();
-      } catch (e) { /* file:// or offline: fall through */ }
-      const clone = document.documentElement.cloneNode(true);
-      clone.querySelectorAll("dialog").forEach(d => d.removeAttribute("open"));
-      const ub = clone.querySelector("#updateBanner");
-      if (ub) ub.hidden = true;
-      const us = clone.querySelector("#updateStatus");
-      if (us) us.textContent = "";
-      const manifest = clone.querySelector('link[rel="manifest"]');
-      if (manifest) manifest.remove();
-      const ext = clone.querySelector('script[src="app.js"]');
-      if (js && ext) {
-        const inline = document.createElement("script");
-        inline.textContent = js.replace(/<\/script/gi, "<\\/script");
-        ext.replaceWith(inline);
-      }
-      const html = "<!DOCTYPE html>\n" + clone.outerHTML;
-      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-      const a = document.createElement("a");
-      a.href = url; a.download = "LinkShield-BD.html";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    } finally {
-      btn.disabled = false; btn.textContent = label;
-    }
-  }
-  $("downloadAppBtn").onclick = downloadOfflineApp;
 
   function renderResult(input, r) {
     const bn = lang === "bn";
@@ -1483,11 +1513,99 @@ if (typeof document !== "undefined") {
     if (e.key === "Escape" && !$("chatPanel").hidden) toggleChat(false);
   });
 
+
+  // ---- Public anonymous totals ----
+  // Opens: +1 once per tab session. Users: +1 only the first time this
+  // browser/device ever opens it (a local flag, never an ID sent out).
+  // Time: +1 minute for each minute the app is actually visible.
+  // Opt-out + Do Not Track + Global Privacy Control all stop counting.
+  let statsTotals = store.get("linkshield-stats-cache", null);
+  let statsOptedOut = store.get("linkshield-stats-optout", false) === true;
+  let statsStatusKey = null;
+  function statsAllowed() {
+    return shouldCountStats({ optedOut: statsOptedOut,
+      doNotTrack: navigator.doNotTrack === "1" || window.doNotTrack === "1",
+      globalPrivacyControl: navigator.globalPrivacyControl === true,
+      protocol: location.protocol });
+  }
+  function renderStats() {
+    const fmt = n => (typeof n === "number" && isFinite(n))
+      ? n.toLocaleString(lang === "bn" ? "bn-BD" : "en-US") : "—";
+    if ($("statUsers")) $("statUsers").textContent = statsTotals ? fmt(statsTotals.users) : "—";
+    if ($("statOpens")) $("statOpens").textContent = statsTotals ? fmt(statsTotals.opens) : "—";
+    if ($("statHours")) $("statHours").textContent = statsTotals ? formatUsageHours(statsTotals.minutes) : "—";
+    if ($("statsStatus")) $("statsStatus").textContent =
+      statsOptedOut ? t("statsOptedOut") : (statsStatusKey ? t(statsStatusKey) : "");
+    const btn = $("statsOptBtn");
+    if (btn) { btn.textContent = statsOptedOut ? t("statsOptIn") : t("statsOptOut");
+      btn.setAttribute("aria-pressed", statsOptedOut ? "true" : "false"); }
+  }
+  async function statsFetch(action, key) {
+    const res = await fetch(statsUrl(action, key),
+      { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+    if (res.status === 404) return 0; // counter not created yet
+    if (!res.ok) throw new Error("stats " + res.status);
+    const data = await res.json();
+    return typeof data.value === "number" ? data.value : 0;
+  }
+  async function refreshStats() {
+    if (!statsAllowed() && statsOptedOut) { renderStats(); return; }
+    if (!/^https?:$/.test(location.protocol) || navigator.onLine === false) {
+      statsStatusKey = statsTotals ? null : "statsOffline"; renderStats(); return;
+    }
+    try {
+      const [users, opens, minutes] = await Promise.all([
+        statsFetch("get", STATS_KEYS.users), statsFetch("get", STATS_KEYS.opens),
+        statsFetch("get", STATS_KEYS.minutes)]);
+      statsTotals = { users, opens, minutes };
+      store.set("linkshield-stats-cache", statsTotals);
+      statsStatusKey = null;
+    } catch (e) { statsStatusKey = statsTotals ? null : "statsOffline"; }
+    renderStats();
+  }
+  async function countStatsOpen() {
+    if (!statsAllowed()) { refreshStats(); return; }
+    try {
+      const jobs = [];
+      let countedOpen = false;
+      try { countedOpen = sessionStorage.getItem("linkshield-open-counted") === "1"; } catch (e) {}
+      if (!countedOpen) {
+        jobs.push(statsFetch("hit", STATS_KEYS.opens));
+        try { sessionStorage.setItem("linkshield-open-counted", "1"); } catch (e) {}
+      }
+      if (store.get("linkshield-counted-user", false) !== true) {
+        jobs.push(statsFetch("hit", STATS_KEYS.users).then(v => {
+          store.set("linkshield-counted-user", true); return v;
+        }));
+      }
+      if (jobs.length) await Promise.all(jobs);
+    } catch (e) { /* totals are a nice-to-have, never block the tools */ }
+    refreshStats();
+  }
+  // One active minute at a time, only while visible. No heartbeat ID,
+  // no timestamps sent — the counter just goes up by one.
+  setInterval(() => {
+    if (document.hidden || !statsAllowed() || navigator.onLine === false) return;
+    statsFetch("hit", STATS_KEYS.minutes).then(v => {
+      if (statsTotals) { statsTotals.minutes = v;
+        store.set("linkshield-stats-cache", statsTotals); renderStats(); }
+    }).catch(() => {});
+  }, 60 * 1000);
+  if ($("statsOptBtn")) $("statsOptBtn").onclick = () => {
+    statsOptedOut = !statsOptedOut;
+    store.set("linkshield-stats-optout", statsOptedOut);
+    statsStatusKey = null; renderStats();
+    if (!statsOptedOut) countStatsOpen(); else refreshStats();
+  };
+  renderStats();
+  countStatsOpen();
+
   applyLang();
 }
 
 if (typeof module !== "undefined") {
   module.exports = { checkUrl, checkPassword, makePassword, codecs, guessEncoding,
     buildReport, addHistory, APP_VERSION, entropyBits, editDistance, sha256Hex,
-    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply };
+    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply,
+    statsUrl, shouldCountStats, formatUsageHours, STATS_NS, STATS_KEYS };
 }
