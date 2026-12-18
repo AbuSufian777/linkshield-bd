@@ -2184,7 +2184,9 @@ if (typeof document !== "undefined") {
   function addChatMsg(text, who) {
     const div = document.createElement("div");
     div.className = "chat-msg " + who;
-    div.innerHTML = esc(text).replace(/\n/g, "<br>");
+    div.innerHTML = esc(text)
+      .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#ffd166;text-decoration:underline;word-break:break-all">$1</a>')
+      .replace(/\n/g, "<br>");
     $("chatMsgs").appendChild(div);
     $("chatMsgs").scrollTop = $("chatMsgs").scrollHeight;
     return div;
