@@ -772,10 +772,13 @@ if (typeof document !== "undefined") {
       r2: "Check the domain letter by letter before logging in.",
       r3: "Turn on 2-step verification for Gmail and Facebook.",
       r4: "Use a different password for every account.",
-      footerA: "Built by Abu Sufian · CSE, United International University, Dhaka",
+      footerA: "Built by",
+      footerC: "· CSE, United International University, Dhaka",
+      footerProfile: "GitHub profile ↗", footerRepo: "Project repository ↗",
       footerB: "Open source · MIT license", risk: "risk score", entropy: "about {n} bits of entropy",
       qrNone: "No QR code found in that image.", qrUnsupported: "This browser cannot read QR images. Try Chrome on Android.",
       skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
+      downloadApp: "⬇ Download app", installApp: "Install",
       downloadReport: "Download .txt",
       domainAgeNote: "Note: domain age and owner cannot be checked offline — a brand-new domain is a classic scam sign, so verify the sender too.",
       shortcutHint: "Shortcuts:", shortcutCheck: "link box", shortcutMsg: "message analyzer", shortcutLang: "language",
@@ -813,10 +816,13 @@ if (typeof document !== "undefined") {
       r2: "লগইনের আগে ডোমেইন অক্ষর ধরে ধরে যাচাই করুন।",
       r3: "Gmail ও Facebook-এ 2-step verification চালু করুন।",
       r4: "প্রতিটি অ্যাকাউন্টে আলাদা পাসওয়ার্ড ব্যবহার করুন।",
-      footerA: "তৈরি করেছেন Abu Sufian · CSE, United International University, Dhaka",
+      footerA: "তৈরি করেছেন",
+      footerC: "· CSE, United International University, Dhaka",
+      footerProfile: "GitHub প্রোফাইল ↗", footerRepo: "প্রজেক্ট রিপোজিটরি ↗",
       footerB: "ওপেন সোর্স · MIT লাইসেন্স", risk: "ঝুঁকির স্কোর", entropy: "প্রায় {n} বিট এনট্রপি",
       qrNone: "ওই ছবিতে QR কোড পাওয়া যায়নি।", qrUnsupported: "এই ব্রাউজার QR ছবি পড়তে পারে না। Android-এ Chrome ব্যবহার করুন।",
       skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
+      downloadApp: "⬇ অ্যাপ ডাউনলোড", installApp: "ইনস্টল",
       downloadReport: ".txt ডাউনলোড",
       domainAgeNote: "নোট: ডোমেইনের বয়স ও মালিক অফলাইনে যাচাই করা যায় না — একদম নতুন ডোমেইন প্রতারণার চিরায়ত লক্ষণ, তাই প্রেরকও যাচাই করুন।",
       shortcutHint: "শর্টকাট:", shortcutCheck: "লিংক বক্স", shortcutMsg: "মেসেজ বিশ্লেষণ", shortcutLang: "ভাষা",
@@ -850,6 +856,27 @@ if (typeof document !== "undefined") {
     renderHistory();
   }
   $("langBtn").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("linkshield-lang", lang); applyLang(); };
+
+  // Install prompt: the Install button only appears when the browser
+  // actually offers installation (beforeinstallprompt). The Download
+  // button above it always works — it fetches the GitHub zip.
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    installPrompt = e;
+    $("installAppBtn").hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    $("installAppBtn").hidden = true;
+  });
+  $("installAppBtn").onclick = async () => {
+    if (!installPrompt) { $("installAppBtn").hidden = true; return; }
+    installPrompt.prompt();
+    try { await installPrompt.userChoice; } catch (e) {}
+    installPrompt = null;
+    $("installAppBtn").hidden = true;
+  };
 
   function renderResult(input, r) {
     const bn = lang === "bn";

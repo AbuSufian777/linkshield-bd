@@ -67,6 +67,43 @@ body::after{ /* scanline sweep */
 @keyframes sweep{to{transform:translateY(120vh)}}
 .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px 64px}
 
+/* ---------- top download / install bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:0 -20px;padding:10px 20px;
+  background:rgba(16,3,8,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,90,60,.45);
+  box-shadow:0 12px 34px rgba(0,0,0,.38);
+}
+.topbar-brand{
+  display:inline-flex;align-items:center;gap:9px;margin-right:auto;
+  font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--paper);text-decoration:none;white-space:nowrap;
+}
+.topbar-brand svg{width:24px;height:28px;flex:0 0 auto;filter:drop-shadow(0 4px 12px rgba(255,34,51,.55))}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  width:auto;flex:0 0 auto;padding:10px 16px;border-radius:999px;
+  font:inherit;font-size:14px;font-weight:800;line-height:1;text-decoration:none;
+  white-space:nowrap;transition:transform .15s,filter .15s,box-shadow .15s,border-color .15s;
+}
+.topbar-btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.topbar-btn:active{transform:scale(.97)}
+.topbar-download{
+  color:#fff;background:linear-gradient(92deg,var(--red),var(--red2));
+  box-shadow:0 8px 24px rgba(255,34,51,.45);
+}
+.topbar-install{
+  color:var(--paper);background:rgba(255,245,242,.08);
+  border:1px solid rgba(255,90,60,.65);cursor:pointer;
+}
+.topbar-install[hidden]{display:none}
+.topbar .ghostbtn{width:auto;flex:0 0 auto}
+body.light .topbar{background:rgba(255,248,245,.88);border-bottom-color:rgba(143,15,34,.28);box-shadow:0 12px 30px rgba(143,15,34,.14)}
+body.light .topbar-brand{color:#2b060d}
+body.light .topbar-install{color:#2b060d;background:rgba(255,255,255,.75)}
+
 /* ---------- top metadata bar ---------- */
 .meta{
   display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
@@ -195,11 +232,39 @@ code#genOut{
 .rules b{color:#fff}
 
 footer{
-  margin-top:44px;border-top:1px solid var(--line);padding-top:22px;
-  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:44px;border-top:1px solid var(--line);padding:22px 0 8px;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
   font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;
 }
 footer b{color:var(--paper)}
+.footer-name{
+  color:var(--paper);font-weight:800;text-decoration:underline;
+  text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px;
+  transition:color .2s;
+}
+.footer-name:hover{color:var(--red2)}
+.footer-links{
+  flex:1 1 100%;display:flex;gap:10px;flex-wrap:wrap;
+  margin-top:8px;padding-top:18px;border-top:1px dashed var(--line);
+}
+.footer-btn{
+  display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;
+  border:1px solid var(--line);color:var(--paper);font-weight:800;text-decoration:none;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.footer-btn:hover{transform:translateY(-2px);border-color:var(--red2);box-shadow:0 10px 26px rgba(255,34,51,.32)}
+.footer-btn-primary{
+  background:linear-gradient(90deg,var(--red),var(--red2));border-color:transparent;color:#fff;
+  box-shadow:0 10px 28px rgba(255,34,51,.35);
+}
+body.light .footer-name{color:#2b060d}
+body.light .footer-name:hover{color:var(--red)}
+body.light .footer-btn{color:#2b060d;border-color:rgba(143,15,34,.35)}
+body.light .footer-btn-primary{color:#fff}
+@media(max-width:760px){
+  .footer-links{flex-direction:column}
+  .footer-btn{justify-content:center;width:100%}
+}
 
 
 /* advanced edition */
@@ -207,7 +272,7 @@ footer b{color:var(--paper)}
 .skip{position:absolute;left:16px;top:-60px;z-index:10;background:var(--red);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none;transition:top .2s}
 .skip:focus{top:14px}
 :focus-visible{outline:3px solid var(--warn);outline-offset:3px}
-#langBtn{padding:8px 18px;font-size:14px}
+#langBtn{width:auto;flex:0 0 auto;padding:9px 16px;font-size:14px;line-height:1}
 .chips{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:18px}
 .chips .note{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
 .chip{padding:9px 16px;font-size:14px;background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--paper)}
@@ -249,6 +314,14 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
   .row button{width:auto;flex:1}
   .pwrow #pwToggle,#copyBtn{width:auto;flex:0 0 auto}
   .row #copyBtn{flex:0 0 auto}
+  /* top bar stays one compact row on phones — never full-width buttons */
+  .topbar{gap:8px;padding:9px 14px;margin:0 -20px}
+  .topbar-brand{font-size:11px;letter-spacing:.1em}
+  .topbar-brand span{display:none} /* shield icon only — room for the buttons */
+  .topbar-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .topbar-btn{width:auto;flex:0 0 auto;padding:9px 13px;font-size:13px}
+  .topbar #langBtn,.topbar #themeBtn{width:auto;flex:0 0 auto;padding:9px 13px;font-size:13px}
+  .meta button{width:auto;flex:0 0 auto}
 }
 /* calm light theme */
 body.light{background:linear-gradient(160deg,#fff8f5,#ffe9e4 55%,#fff3ee);color:#2b060d}
@@ -269,7 +342,7 @@ body.light .bulkitem{background:rgba(255,255,255,.8);color:#2b060d}
 .bulkitem:hover{border-color:var(--red2);transform:none;filter:none}
 .summary{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px}
-#themeBtn{padding:8px 18px;font-size:14px}
+#themeBtn{width:auto;flex:0 0 auto;padding:9px 16px;font-size:14px;line-height:1}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -279,12 +352,23 @@ body.light .bulkitem{background:rgba(255,255,255,.8);color:#2b060d}
 <a class="skip" href="#checker" data-i18n="skip">Skip to the link checker</a>
 <div class="wrap">
 
+  <div class="topbar">
+    <a class="topbar-brand" href="./" aria-label="LinkShield BD home">
+      <svg viewBox="0 0 200 230" aria-hidden="true"><path d="M100 6 L182 34 V104 C182 162 146 202 100 224 C54 202 18 162 18 104 V34 Z" fill="#ff2233"/><path d="M64 112 L92 140 L140 82" fill="none" stroke="#fff5f2" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>LinkShield<span class="brand-long"> BD</span></span>
+    </a>
+    <nav class="topbar-actions" aria-label="Download and display options">
+      <a id="downloadAppBtn" class="topbar-btn topbar-download" href="https://github.com/AbuSufian777/linkshield-bd/archive/refs/heads/main.zip" download data-i18n="downloadApp">⬇ Download app</a>
+      <button id="installAppBtn" type="button" class="topbar-btn topbar-install" data-i18n="installApp" hidden>Install</button>
+      <button id="themeBtn" type="button" class="ghostbtn" aria-pressed="false" data-i18n="theme">☀ Calm</button>
+      <button id="langBtn" type="button" aria-pressed="false" aria-label="Switch language / ভাষা বদলান">বাংলা</button>
+    </nav>
+  </div>
+
   <div class="meta">
     <span><b>LinkShield BD</b> <span class="dot">●</span> <span data-i18n="tagline">Safety toolkit</span></span>
     <span>Dhaka, Bangladesh</span>
     <span>Free · Offline · No tracking</span>
-    <button id="themeBtn" type="button" class="ghostbtn" aria-pressed="false" data-i18n="theme">☀ Calm</button>
-    <button id="langBtn" type="button" aria-pressed="false" aria-label="Switch language / ভাষা বদলান">বাংলা</button>
   </div>
 
   <header class="hero">
@@ -446,8 +530,12 @@ body.light .bulkitem{background:rgba(255,255,255,.8);color:#2b060d}
   </main>
 
   <footer>
-    <span data-i18n="footerA">Built by Abu Sufian · CSE, United International University, Dhaka</span>
+    <span><span data-i18n="footerA">Built by</span> <a class="footer-name" href="https://github.com/AbuSufian777" target="_blank" rel="noopener noreferrer" aria-label="Abu Sufian on GitHub">Abu Sufian</a> <span data-i18n="footerC">· CSE, United International University, Dhaka</span></span>
     <span data-i18n="footerB">Open source · MIT license</span>
+    <nav class="footer-links" aria-label="GitHub links">
+      <a class="footer-btn footer-btn-primary" href="https://github.com/AbuSufian777" target="_blank" rel="noopener noreferrer" data-i18n="footerProfile">GitHub profile ↗</a>
+      <a class="footer-btn" href="https://github.com/AbuSufian777/linkshield-bd" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">Project repository ↗</a>
+    </nav>
   </footer>
 </div>
 <script src="app.js"></script>
