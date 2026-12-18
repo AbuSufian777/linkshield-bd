@@ -1078,6 +1078,24 @@ function generalChatReply(input, bn) {
   return null;
 }
 
+// Opt-in improvement sharing: ONLY the anonymous category of a chat
+// question is counted (+1), never the words, links or name. Default
+// OFF; the toggle in the chat panel explains this before enabling.
+function chatCategory(text) {
+  const t = String(text || "");
+  if (extractUrls(t).length) return "link";
+  if (evalMath(t)) return "maths";
+  if (/\bqr\b|কিউআর/i.test(t)) return "qr";
+  if (/otp|pin|ওটিপি/i.test(t)) return "otp";
+  if (/bkash|nagad|বিকাশ|নগদ/i.test(t)) return "bkash";
+  if (/password|পাসওয়ার্ড/i.test(t)) return "password";
+  if (/telegram|টেলিগ্রাম/i.test(t)) return "telegram";
+  if (/scholarship|stipend|উপবৃত্তি/i.test(t)) return "scholarship";
+  if (/hack|হ্যাক/i.test(t)) return "hacked";
+  if (/joke|কৌতুক/i.test(t)) return "joke";
+  return "other";
+}
+
 function chatReply(text, lang) {
   const bn = lang === "bn"; // intents: bn/en native, other langs use EN text + localized link verdicts
   const input = String(text || "").trim();
@@ -1226,6 +1244,8 @@ if (typeof document !== "undefined") {
       chatPh: "Paste a link or ask a question…", chatSend: "Send",
       chatOpen: "Chat with Shield Assistant", chatClose: "Close chat",
       chatHello: "Hello! Paste any suspicious link here and I will check it. Or tap a question below.",
+      chatPrivacy: "\uD83D\uDD12 Your words stay on your device \u2014 the developer cannot see this conversation. Only if you turn on sharing below will the developer see anonymous question categories, never your words or links.",
+      chatShareNote: "Help improve Shield Assistant: share only the anonymous category of your question (e.g. \u201cQR\u201d, \u201cmaths\u201d) \u2014 never your words, links or name. Off unless you turn it on.", chatShareOn: "On \u2713", chatShareOff: "Off",
       chipLink: "Check a link", chipOtp: "OTP safety", chipBkash: "Fake bKash?",
       chipPw: "Strong password", chipQr: "QR safety", chipMath: "🧮 12 × 8 = ?", chipJoke: "😄 Tell a joke",
       statsTag: "Community totals · public", statsH: "Used by people like you",
@@ -1313,6 +1333,8 @@ if (typeof document !== "undefined") {
       chatPh: "লিংক বসান বা প্রশ্ন লিখুন…", chatSend: "পাঠান",
       chatOpen: "শিল্ড সহকারীর সাথে চ্যাট", chatClose: "চ্যাট বন্ধ করুন",
       chatHello: "হ্যালো! সন্দেহজনক লিংক এখানে বসান, আমি যাচাই করে দেব। অথবা নিচের প্রশ্নে ট্যাপ করুন।",
+      chatPrivacy: "\uD83D\uDD12 আপনার লেখা আপনার ডিভাইসেই থাকে \u2014 developer এই কথোপকথন দেখতে পারে না। নিচে sharing চালু করলেই কেবল developer বেনামি প্রশ্নের ধরন দেখতে পাবে, আপনার লেখা বা লিংক কখনো নয়।",
+      chatShareNote: "Shield Assistant উন্নত করতে সাহায্য করুন: শুধু আপনার প্রশ্নের বেনামি ধরন (যেমন \u201cQR\u201d, \u201cগণিত\u201d) শেয়ার হবে \u2014 আপনার লেখা, লিংক বা নাম কখনো নয়। আপনি চালু না করলে বন্ধই থাকবে।", chatShareOn: "চালু \u2713", chatShareOff: "বন্ধ",
       chipLink: "লিংক যাচাই", chipOtp: "OTP নিরাপত্তা", chipBkash: "ভুয়া bKash?",
       chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা", chipMath: "🧮 ১২ × ৮ = ?", chipJoke: "😄 কৌতুক বলো",
       statsTag: "সবার মোট ব্যবহার · প্রকাশ্য", statsH: "আপনার মতো মানুষের ব্যবহার",
@@ -2022,9 +2044,25 @@ if (typeof document !== "undefined") {
     $("chatClose").setAttribute("aria-label", t("chatClose"));
     $("chatChips").innerHTML = CHAT_CHIPS.map((c, i) =>
       `<button type="button" class="chat-chip" data-chip="${i}">${esc(t(c[0]))}</button>`).join("");
+    if (typeof renderChatShare === "function") renderChatShare();
     $("chatChips").querySelectorAll(".chat-chip").forEach(b => {
       b.onclick = () => sendChat(CHAT_CHIPS[Number(b.dataset.chip)][1]);
     });
+  }
+  let chatShare = store.get("linkshield-chat-share", false) === true;
+  function renderChatShare() {
+    const b = $("chatShareBtn"); if (!b) return;
+    b.textContent = chatShare ? t("chatShareOn") : t("chatShareOff");
+    b.setAttribute("aria-pressed", String(chatShare));
+  }
+  if ($("chatShareBtn")) $("chatShareBtn").onclick = () => {
+    chatShare = !chatShare;
+    store.set("linkshield-chat-share", chatShare);
+    renderChatShare();
+  };
+  function countChatCategory(msg) {
+    if (!chatShare || !/^https?:$/.test(location.protocol)) return;
+    try { fetch(statsUrl("hit", "chat-" + chatCategory(msg)), { mode: "no-cors" }).catch(() => {}); } catch (e) {}
   }
   function addChatMsg(text, who) {
     const div = document.createElement("div");
@@ -2038,6 +2076,7 @@ if (typeof document !== "undefined") {
     const msg = String(text || "").trim();
     if (!msg) return;
     addChatMsg(msg, "me");
+    countChatCategory(msg);
     $("chatInput").value = "";
     const typing = addChatMsg("…", "bot typing");
     setTimeout(() => {
@@ -2151,7 +2190,7 @@ if (typeof document !== "undefined") {
 if (typeof module !== "undefined") {
   module.exports = { checkUrl, checkPassword, makePassword, codecs, guessEncoding,
     buildReport, addHistory, APP_VERSION, entropyBits, editDistance, sha256Hex,
-    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply, evalMath,
+    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply, evalMath, chatCategory,
     statsUrl, shouldCountStats, formatUsageHours, STATS_NS, STATS_KEYS,
     SITE_URL, buildSharePayload, defangUrl, urlAnatomy, confidenceFor,
     LANGS, LANG_ORDER, EXTRA_I18N, localizeLevel, localizeReason, localizeReasons, localizeTips };
