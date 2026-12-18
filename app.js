@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.1.1";
+const APP_VERSION = "2.1.2";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -1113,6 +1113,7 @@ if (typeof document !== "undefined") {
       qrSafe: "✅ QR destination looks genuine — risk {n}/100. Still confirm the name and amount before paying.",
       qrWarn: "⚠️ Caution: this QR may not be genuine — risk {n}/100. Verify the sender/merchant before opening or paying.",
       qrBad: "🚨 Likely fake/scam QR — risk {n}/100. Do not open it, log in, or pay.",
+      qrOpenSettings: "⚙️ Open app settings & allow camera",
       qrText: "⚠️ This QR does not contain a website link, so its owner cannot be proved here. Read the decoded content above and confirm the merchant name, account, and amount in the official app before paying.",
       skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
       downloadApp: "⬇ Download APK", installApp: "⬇ Install app", openApp: "✓ Open app", downloadAgain: "APK did not download? Show button again",
@@ -1198,6 +1199,7 @@ if (typeof document !== "undefined") {
       qrSafe: "✅ QR-এর গন্তব্য আসল মনে হচ্ছে — ঝুঁকি {n}/100। তবু পেমেন্টের আগে নাম ও টাকার পরিমাণ মিলিয়ে নিন।",
       qrWarn: "⚠️ সাবধান: এই QR আসল নাও হতে পারে — ঝুঁকি {n}/100। খোলা বা পেমেন্টের আগে পাঠানো ব্যক্তি/দোকান যাচাই করুন।",
       qrBad: "🚨 সম্ভবত নকল/জালিয়াতি QR — ঝুঁকি {n}/100। এটি খুলবেন না, লগইন করবেন না, পেমেন্টও করবেন না।",
+      qrOpenSettings: "⚙️ অ্যাপ settings খুলে camera allow করুন",
       qrText: "⚠️ এই QR-এ ওয়েবসাইটের লিংক নেই, তাই এখান থেকে মালিক আসল কি না প্রমাণ করা যায় না। উপরে ডিকোড করা লেখা পড়ুন এবং পেমেন্টের আগে অফিসিয়াল অ্যাপে দোকানের নাম, অ্যাকাউন্ট ও টাকার পরিমাণ মিলিয়ে নিন।",
       skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
       downloadApp: "⬇ APK ডাউনলোড", installApp: "⬇ অ্যাপ ইনস্টল", openApp: "✓ অ্যাপ খুলুন", downloadAgain: "APK ডাউনলোড হয়নি? বোতাম আবার দেখান",
@@ -1722,6 +1724,7 @@ if (typeof document !== "undefined") {
     if (v) { v.pause(); v.srcObject = null; v.hidden = true; }
     $("qrCameraClose").hidden = true;
     $("qrCameraBtn").disabled = false;
+    if ($("qrSettingsBtn")) $("qrSettingsBtn").hidden = true;
     if (statusKey) $("qrResult").textContent = t(statusKey);
   }
   async function scanQrFrame() {
@@ -1744,7 +1747,30 @@ if (typeof document !== "undefined") {
       $("qrResult").textContent = t("qrCameraUnsupported"); return;
     }
     $("qrCameraBtn").disabled = true;
+    if ($("qrSettingsBtn")) $("qrSettingsBtn").hidden = true;
     $("qrResult").textContent = t("qrCameraStarting");
+    // Android APK: bring Android's own bottom permission sheet up first.
+    // Only if the user permanently blocked it do we show the settings button.
+    const bridge = window.LinkShieldAndroid;
+    if (bridge && bridge.requestCameraPermission &&
+        !(bridge.hasCameraPermission && bridge.hasCameraPermission())) {
+      const permission = await new Promise(resolve => {
+        let done = false;
+        window.__linkshieldCameraPermission = (granted, canAskAgain) => {
+          if (!done) { done = true; resolve({ granted, canAskAgain }); }
+        };
+        try { bridge.requestCameraPermission(); }
+        catch (e) { if (!done) { done = true; resolve({ granted: false, canAskAgain: true }); } }
+        setTimeout(() => { if (!done) { done = true; resolve({ granted: false, canAskAgain: true }); } }, 120000);
+      });
+      if (!permission.granted) {
+        $("qrCameraBtn").disabled = false;
+        $("qrResult").textContent = t("qrCameraDenied");
+        if (!permission.canAskAgain && $("qrSettingsBtn"))
+          $("qrSettingsBtn").hidden = false;
+        return;
+      }
+    }
     try {
       qrStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" } }, audio: false
@@ -1752,6 +1778,9 @@ if (typeof document !== "undefined") {
     } catch (e) {
       $("qrCameraBtn").disabled = false;
       const name = e && e.name;
+      if ((name === "NotAllowedError" || name === "SecurityError") &&
+          window.LinkShieldAndroid && $("qrSettingsBtn"))
+        $("qrSettingsBtn").hidden = false;
       $("qrResult").textContent = t(
         name === "NotAllowedError" || name === "SecurityError" ? "qrCameraDenied" :
         name === "NotFoundError" || name === "OverconstrainedError" ||
@@ -1772,6 +1801,10 @@ if (typeof document !== "undefined") {
     } catch (e) { stopQrCamera("qrCameraUnsupported"); }
   }
   $("qrCameraBtn").addEventListener("click", startQrCamera);
+  if ($("qrSettingsBtn")) $("qrSettingsBtn").addEventListener("click", () => {
+    if (window.LinkShieldAndroid && window.LinkShieldAndroid.openAppSettings)
+      window.LinkShieldAndroid.openAppSettings();
+  });
   $("qrCameraClose").addEventListener("click", () => stopQrCamera(""));
   document.addEventListener("visibilitychange", () => { if (document.hidden) stopQrCamera(""); });
   window.addEventListener("pagehide", () => stopQrCamera(""));
@@ -1968,3 +2001,9 @@ if (typeof module !== "undefined") {
     SITE_URL, buildSharePayload, defangUrl, urlAnatomy, confidenceFor,
     LANGS, LANG_ORDER, EXTRA_I18N, localizeLevel, localizeReason, localizeReasons, localizeTips };
 }
+Object.assign(EXTRA_I18N.hi,{qrOpenSettings:"⚙️ ऐप सेटिंग खोलकर कैमरा Allow करें"});
+Object.assign(EXTRA_I18N.ar,{qrOpenSettings:"⚙️ افتح إعدادات التطبيق واسمح بالكاميرا"});
+Object.assign(EXTRA_I18N.zh,{qrOpenSettings:"⚙️ 打开应用设置并允许相机"});
+Object.assign(EXTRA_I18N.ja,{qrOpenSettings:"⚙️ アプリ設定を開いてカメラを許可"});
+Object.assign(EXTRA_I18N.ru,{qrOpenSettings:"⚙️ Открыть настройки приложения и разрешить камеру"});
+Object.assign(EXTRA_I18N.fr,{qrOpenSettings:"⚙️ Ouvrir les réglages de l’app et autoriser la caméra"});

@@ -392,7 +392,7 @@ body.text-rtl .mono{direction:ltr;unicode-bidi:embed;text-align:left}
 .qrpick{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .qrpick button{width:auto}
 #qrPreview{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
-#qrPreview[hidden],#qrVideo[hidden],#qrCameraClose[hidden]{display:none!important}
+#qrPreview[hidden],#qrVideo[hidden],#qrCameraClose[hidden],#qrSettingsBtn[hidden]{display:none!important}
 #qrFileName{font-size:14px;color:var(--muted);word-break:break-all}
 #qrResult{display:block;min-height:1.4em;margin-top:10px;color:var(--warn);font-size:14.5px;font-weight:650}
 #qrVideo{display:block;width:min(100%,420px);aspect-ratio:4/3;object-fit:cover;margin-top:14px;border-radius:16px;border:1px solid var(--line);background:#000}
@@ -755,7 +755,7 @@ body.light .install-box b{color:#2b060d}
         <input id="qrInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp">
         <p class="note" data-i18n="qrNote">Open the camera and point it at the QR, or upload its photo. We reveal and check where it leads before you open, log in, or pay. A QR can look genuine while hiding a fake site, so check the result first.</p>
         <video id="qrVideo" playsinline muted hidden></video>
-        <div class="qrcamera"><button id="qrCameraClose" type="button" data-i18n="qrCameraClose" hidden>✕ Close camera</button></div>
+        <div class="qrcamera"><button id="qrCameraClose" type="button" data-i18n="qrCameraClose" hidden>✕ Close camera</button><button id="qrSettingsBtn" type="button" data-i18n="qrOpenSettings" hidden>⚙️ Open app settings &amp; allow camera</button></div>
         <p id="qrResult" aria-live="polite"></p>
       </div>
       <div class="history">
@@ -871,7 +871,7 @@ body.light .install-box b{color:#2b060d}
     <span data-i18n="footerB">Open source · MIT license</span>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">LinkShield BD v2.1.1</span>
+      <span id="appVersion" class="app-version">LinkShield BD v2.1.2</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>
       <button id="downloadResetBtn" type="button" class="check-update" data-i18n="downloadAgain" hidden>APK did not download? Show button again</button>
