@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.1.7";
+const APP_VERSION = "2.1.8";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -1017,7 +1017,7 @@ function evalMath(raw) {
     .replace(/×/g, "*").replace(/÷/g, "/").replace(/,/g, "")
     .toLowerCase()
     .replace(/what is|calculate|how much is|equals?|কত হয়|কত|হিসাব করো|যোগফল/g, " ")
-    .replace(/\?/g, " ").trim();
+    .replace(/[=?]/g, " ").trim();
   const pct = t.match(/^(-?[\d.]+)\s*%\s*(of|এর)\s*(-?[\d.]+)$/);
   if (pct) return { expr: pct[1] + "% of " + pct[3], value: parseFloat(pct[1]) / 100 * parseFloat(pct[3]) };
   t = t.replace(/(\d)\s*x\s*(\d)/g, "$1*$2").replace(/\s+/g, "");
@@ -1244,10 +1244,10 @@ if (typeof document !== "undefined") {
       chatPh: "Paste a link or ask a question…", chatSend: "Send",
       chatOpen: "Chat with Shield Assistant", chatClose: "Close chat",
       chatHello: "Hello! Paste any suspicious link here and I will check it. Or tap a question below.",
-      chatPrivacy: "\uD83D\uDD12 Your words stay on your device \u2014 the developer cannot see this conversation. Only if you turn on sharing below will the developer see anonymous question categories, never your words or links.",
+      chatPrivacy: "\uD83D\uDD12 আপনার লেখা আপনার ডিভাইসেই থাকে। নিচের sharing বন্ধই আছে, আপনি চালু করলেই কেবল বেনামি প্রশ্নের ধরন count হবে \u2014 লেখা বা লিংক কখনো নয়।",
       chatShareNote: "Help improve Shield Assistant: share only the anonymous category of your question (e.g. \u201cQR\u201d, \u201cmaths\u201d) \u2014 never your words, links or name. Off unless you turn it on.", chatShareOn: "On \u2713", chatShareOff: "Off",
       chipLink: "Check a link", chipOtp: "OTP safety", chipBkash: "Fake bKash?",
-      chipPw: "Strong password", chipQr: "QR safety", chipMath: "🧮 12 × 8 = ?", chipJoke: "😄 Tell a joke",
+      chipPw: "Strong password", chipQr: "QR safety", chipMath: "🧮 Random maths", chipJoke: "😄 Tell a joke",
       statsTag: "Community totals · public", statsH: "Used by people like you",
       statsP: "Everyone sees the same three totals. No name, account, device ID or fingerprint is sent — just +1 counts. \u201CUsers\u201D means first-time browsers/devices, so it is approximate.",
       statsUsers: "total users (approx.)", statsOpens: "total opens", statsHours: "total time used",
@@ -1336,7 +1336,7 @@ if (typeof document !== "undefined") {
       chatPrivacy: "\uD83D\uDD12 আপনার লেখা আপনার ডিভাইসেই থাকে \u2014 developer এই কথোপকথন দেখতে পারে না। নিচে sharing চালু করলেই কেবল developer বেনামি প্রশ্নের ধরন দেখতে পাবে, আপনার লেখা বা লিংক কখনো নয়।",
       chatShareNote: "Shield Assistant উন্নত করতে সাহায্য করুন: শুধু আপনার প্রশ্নের বেনামি ধরন (যেমন \u201cQR\u201d, \u201cগণিত\u201d) শেয়ার হবে \u2014 আপনার লেখা, লিংক বা নাম কখনো নয়। আপনি চালু না করলে বন্ধই থাকবে।", chatShareOn: "চালু \u2713", chatShareOff: "বন্ধ",
       chipLink: "লিংক যাচাই", chipOtp: "OTP নিরাপত্তা", chipBkash: "ভুয়া bKash?",
-      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা", chipMath: "🧮 ১২ × ৮ = ?", chipJoke: "😄 কৌতুক বলো",
+      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা", chipMath: "🧮 এলোমেলো গণিত", chipJoke: "😄 কৌতুক বলো",
       statsTag: "সবার মোট ব্যবহার · প্রকাশ্য", statsH: "আপনার মতো মানুষের ব্যবহার",
       statsP: "সবাই একই তিনটি মোট সংখ্যা দেখেন। নাম, অ্যাকাউন্ট, ডিভাইস আইডি বা ফিঙ্গারপ্রিন্ট পাঠানো হয় না — শুধু +১ গোনা হয়। \u201Cব্যবহারকারী\u201D মানে প্রথমবারের ব্রাউজার/ডিভাইস, তাই সংখ্যাটি আনুমানিক।",
       statsUsers: "মোট ব্যবহারকারী (আনুমানিক)", statsOpens: "মোট খোলা হয়েছে", statsHours: "মোট ব্যবহারের সময়",
@@ -2036,7 +2036,7 @@ if (typeof document !== "undefined") {
     ["chipBkash", "Is this bKash link real?"],
     ["chipPw", "How to make a strong password?"],
     ["chipQr", "QR code safety"],
-    ["chipMath", "12 × 8 = ?"],
+    ["chipMath", "random-maths"],
     ["chipJoke", "Tell me a joke"]
   ];
   function renderChatStatic() {
@@ -2046,7 +2046,33 @@ if (typeof document !== "undefined") {
       `<button type="button" class="chat-chip" data-chip="${i}">${esc(t(c[0]))}</button>`).join("");
     if (typeof renderChatShare === "function") renderChatShare();
     $("chatChips").querySelectorAll(".chat-chip").forEach(b => {
-      b.onclick = () => sendChat(CHAT_CHIPS[Number(b.dataset.chip)][1]);
+      b.onclick = () => {
+        let q = CHAT_CHIPS[Number(b.dataset.chip)][1];
+        if (q === "random-maths") { // a different sum every tap: easy, decimal, percent, hard formula
+          const ri = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+          const pick = Math.random();
+          if (pick < 0.35) { // simple + - × ÷
+            const ops = ["+", "-", "×", "÷"];
+            const op = ops[ri(0, 3)];
+            let a = ri(3, 95), c = ri(2, 32);
+            if (op === "÷") a = c * ri(2, 14);
+            if (op === "-" && c > a) { const tmp = a; a = c; c = tmp; }
+            q = a + " " + op + " " + c + " = ?";
+          } else if (pick < 0.55) { // decimal × ÷
+            const d = (ri(11, 99) / 10).toFixed(1);
+            q = Math.random() < 0.5 ? d + " × " + ri(3, 25) + " = ?"
+              : (ri(2, 30) * 5 / 10).toFixed(1) + " ÷ " + (ri(2, 9) / 10).toFixed(1) + " = ?";
+          } else if (pick < 0.7) { // percent
+            q = ri(5, 90) + "% of " + ri(2, 40) * 10 + " = ?";
+          } else if (pick < 0.85) { // bracket formula
+            q = "(" + ri(12, 89) + " + " + ri(7, 60) + ") × " + ri(3, 12) + " - " + ri(2, 12) * ri(2, 9) + " ÷ " + ri(2, 9) + " = ?";
+          } else { // hard mixed formula
+            const e = ri(2, 9);
+            q = ri(15, 99) + " × " + ri(6, 19) + " + " + (e * ri(3, 15)) + " ÷ " + e + " - " + ri(5, 60) + " = ?";
+          }
+        }
+        sendChat(q);
+      };
     });
   }
   let chatShare = store.get("linkshield-chat-share", false) === true;
@@ -2087,6 +2113,7 @@ if (typeof document !== "undefined") {
   function toggleChat(open) {
     const panel = $("chatPanel");
     panel.hidden = !open;
+    document.body.classList.toggle("chat-open", open); // stop background scrolling behind the panel
     $("chatFab").setAttribute("aria-expanded", open ? "true" : "false");
     if (open) {
       if (!chatOpened) { chatOpened = true; addChatMsg(t("chatHello"), "bot"); }
