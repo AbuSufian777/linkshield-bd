@@ -327,7 +327,7 @@ footer{
   font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;
 }
 footer b{color:var(--paper)}
-.footer-name{
+.footer-name{background:none;border:0;font:inherit;cursor:pointer;padding:0;
   color:var(--paper);font-weight:800;text-decoration:underline;
   text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px;
   transition:color .2s;
@@ -504,7 +504,7 @@ body.light .chat-privacy{color:#7a454d}
 .chat-msg.me{align-self:flex-end;color:#fff;border-bottom-right-radius:5px;
   background:linear-gradient(92deg,var(--red),var(--red2));box-shadow:0 8px 22px rgba(255,34,51,.4)}
 .chat-msg.typing{opacity:.65;letter-spacing:.2em}
-.chat-chips{flex:0 1 auto;overflow-y:auto;display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px;max-height:96px}
+.chat-chips{flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
 .chat-chip{width:auto;flex:0 0 auto;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;
   background:transparent;border:1px solid rgba(255,90,60,.6);color:var(--paper);box-shadow:none}
 .chat-chip:hover{background:rgba(255,34,51,.18)}
@@ -570,7 +570,6 @@ body.light .install-box b{color:#2b060d}
     </a>
     <nav class="topbar-actions" aria-label="Download and display options">
       <a id="downloadAppBtn" class="topbar-btn topbar-download" href="https://github.com/AbuSufian777/linkshield-bd/releases/latest/download/LinkShield-BD.apk" data-i18n="downloadApp">⬇ Download APK</a>
-      <button id="shareAppBtnTop" type="button" class="topbar-btn topbar-share" data-i18n="shareApp">↗ Share</button>
       <button id="themeBtn" type="button" class="ghostbtn" aria-pressed="false" data-i18n="theme">☀ Calm</button>
       <select id="langSelect" aria-label="Language / ভাষা / भाषा / اللغة">
         <option value="en">English</option><option value="bn">বাংলা</option>
@@ -897,11 +896,20 @@ body.light .install-box b{color:#2b060d}
   </main>
 
   <footer>
-    <span><span data-i18n="footerA">Built by</span> <a class="footer-name" href="https://facebook.com/abu.sufian.0007" target="_blank" rel="noopener noreferrer" aria-label="Abu Sufian on Facebook">Abu Sufian</a> <span data-i18n="footerC">· CSE, United International University, Dhaka</span></span>
+    <span><span data-i18n="footerA">Built by</span> <button id="footerNameBtn" type="button" class="footer-name" aria-expanded="false" aria-controls="socialRow">Abu Sufian ▾</button> <span data-i18n="footerC">· CSE, United International University, Dhaka</span></span>
     <span data-i18n="footerB">Open source · MIT license</span>
+    <nav id="socialRow" class="footer-links" aria-label="Abu Sufian on social media" hidden>
+      <a class="footer-btn" href="https://facebook.com/abu.sufian.0007" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+      <a class="footer-btn" href="https://www.instagram.com/abu.sufian.0007" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      <a class="footer-btn" href="https://www.linkedin.com/in/abu-sufian-cse" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <a class="footer-btn" href="https://github.com/AbuSufian777" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a class="footer-btn" href="https://x.com/_Abu_Sufian" target="_blank" rel="noopener noreferrer">X ↗</a>
+      <a class="footer-btn" href="https://www.reddit.com/user/Which_Chapter3737" target="_blank" rel="noopener noreferrer">Reddit ↗</a>
+      <a class="footer-btn" href="https://huggingface.co/Abu-Sufian" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a>
+    </nav>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">LinkShield BD v2.1.9</span>
+      <span id="appVersion" class="app-version">LinkShield BD v2.2.0</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
       <button id="notifyBtn" type="button" class="check-update" data-i18n="notifyBtn">🔔 Enable update notifications</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>

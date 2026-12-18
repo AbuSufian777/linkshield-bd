@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.1.9";
+const APP_VERSION = "2.2.0";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -1078,7 +1078,35 @@ function generalChatReply(input, bn) {
       "😄 কীবোর্ড কেন ঘুমাতে পারল না? তার অনেকগুলো শিফট ছিল!",
       "😄 স্ক্যামার কেন গণিতে দুর্বল? সে শুধু অন্যের টাকা গুনতে জানে!",
       "😄 রাউটার আর কম্পিউটারের ঝগড়া কেন? কানেকশন ছিল না!",
-      "😄 অ্যান্টিভাইরাস কেন এত জনপ্রিয়? সে সবাইকে বাঁচায়!"
+      "😄 অ্যান্টিভাইরাস কেন এত জনপ্রিয়? সে সবাইকে বাঁচায়!",
+      "😄 স্ক্যামার বলল, 'অভিনন্দন! আপনি ১০ লাখ টাকা জিতেছেন!' আমি বললাম, 'ভাই, আগে ১০ টাকা বিকাশ করে প্রমাণ দেন!'",
+      "😄 আমার পাসওয়ার্ড 'incorrect' — ভুলে গেলে সাইট নিজেই বলে দেয়: Your password is incorrect!",
+      "😄 OTP চাইতে আসা স্ক্যামারকে বললাম, 'আমার OTP হলো ৪২০' — সে এখনো হিসাব মেলাচ্ছে!",
+      "😄 ফ্রি iPhone-এর লিংকে ক্লিক করে দেখি — ফ্রি শুধু আফসোসটা!",
+      "😄 হ্যাকার আমার অ্যাকাউন্টে ঢুকে নিজেই লগ আউট করে গেছে — পাসওয়ার্ড এতই কঠিন, সে-ই ভুলে গেছে!",
+      "😄 Wi-Fi পাঁচ মিনিট বন্ধ ছিল, পরিবারের সাথে কথা বলতে হলো — ওরা তো বেশ ভালো মানুষ!",
+      "😄 আমার মস্তিষ্কে অনেকগুলো tab খোলা, কোনটায় গান বাজছে বুঝতেছি না!",
+      "😄 ব্যাটারি ১% আমাকে আশা সম্পর্কে বইয়ের চেয়ে বেশি শিখিয়েছে!",
+      "😄 প্রিন্টার শুধু তখনই কাজ করে যখন কেউ দেখে না — বড্ড লাজুক!",
+      "😄 আমি অলস না, আমি sleep mode-এ আছি!",
+      "😄 রাউটার restart দিলাম, এখন পুরো পরিবার ভাবছে আমি genius!",
+      "😄 Ctrl+Z হলো আমাদের বানানো সবচেয়ে কাছের time travel!",
+      "😄 আমার password শক্তিশালী, কিন্তু আমার স্মৃতি না!",
+      "😄 কফি আগে, troubleshooting পরে!",
+      "😄 ল্যাপটপের fan-এর শব্দ শুনে মনে হয় এখনই উড়াল দেবে — আমিও ready!",
+      "😄 Terms and Conditions: সবচেয়ে লম্বা লেখা, কেউ পড়ে না, সবাই agree করে!",
+      "😄 মাউস সারাদিন কাজ করে, তবু সবাই তাকে টেনে নিয়ে যায়!",
+      "😄 USB কেন এত insecure? কোন দিকে ঢুকবে সে নিজেও জানে না!",
+      "😄 ফোন ঘুমায় না কেন? আরো একটা notification বাকি থাকে!",
+      "😄 আমার code-এ bug নাই, ওগুলো random feature!",
+      "😄 স্ক্যামার: 'আপনি জিতেছেন!' আমি: 'ভাই, আগে নিজে জিতেন, তারপর আমাকে দিয়েন!'",
+      "😄 ফ্রি অফার দেখলেই মন বলে — এটা ফ্রি না, এটা ফাঁদ!",
+      "😄 লিংকে ক্লিক করার আগে তিনবার ভাবো — একবার মাথা, একবার মন, একবার Shield Assistant!",
+      "😄 OTP শেয়ার করা মানে নিজের ঘরের চাবি অপরিচিতকে দেওয়া — তারপর বলা, চোর কেমনে ঢুকলো!",
+      "😄 'শুধু আজকের জন্য অফার' — স্ক্যামারের আজ কখনো শেষ হয় না!",
+      "😄 পাসওয়ার্ড 123456 দিলে হ্যাকারও হেসে বলে — ধন্যবাদ ভাই!",
+      "😄 অজানা নম্বর থেকে 'আমি ব্যাংক থেকে বলছি' — ব্যাংক কখনো OTP চায় না, স্ক্যামার চায়!",
+      "😄 QR স্ক্যানের আগে দেখো কোথায় যাচ্ছে — টাকা যাওয়ার পর আফসোস ফ্রি!"
     ] : [
       "😄 Why do phishing links always rush you? Because they know you would spot them if you stopped to think!",
       "😄 Why did the computer go to the doctor? It caught a virus!",
@@ -1089,7 +1117,35 @@ function generalChatReply(input, bn) {
       "😄 Why could the keyboard not sleep? It had too many shifts!",
       "😄 Why are scammers bad at maths? They only count other people's money!",
       "😄 Why did the router fight with the computer? There was no connection!",
-      "😄 Why is antivirus so popular? It saves everyone!"
+      "😄 Why is antivirus so popular? It saves everyone!",
+      "😄 A scammer said, 'You won 10 lakh taka!' I said, 'Bro, first send me 10 taka as proof!'",
+      "😄 My password is 'incorrect' — when I forget it, the site itself tells me: Your password is incorrect!",
+      "😄 The OTP scammer asked for my code. I said 420 — he is still doing the maths!",
+      "😄 I clicked the free iPhone link. The only free thing was the regret!",
+      "😄 A hacker got into my account and logged himself out — my password was so hard, even he forgot it!",
+      "😄 Wi-Fi went down for five minutes, so I talked to my family. They seem nice!",
+      "😄 My brain has too many tabs open and one of them is playing music!",
+      "😄 One percent battery taught me more about hope than any book!",
+      "😄 The printer only works when nobody is watching. It is shy!",
+      "😄 I am not lazy, I am just in sleep mode!",
+      "😄 I restarted the router and now the whole family thinks I am a genius!",
+      "😄 Ctrl+Z is the closest thing to time travel we have built!",
+      "😄 My password is strong. My memory is not!",
+      "😄 Coffee first, troubleshooting second!",
+      "😄 My laptop fan sounds ready for takeoff — honestly, same!",
+      "😄 Terms and conditions: the longest document nobody read and everybody agreed to!",
+      "😄 Why is the mouse always tired? It works all day and still gets dragged around!",
+      "😄 Why is the USB stick so insecure? It never knows which way to go in!",
+      "😄 Why does the smartphone never sleep? One more notification to finish!",
+      "😄 My code has no bugs, it just develops random features!",
+      "😄 Scammer: 'You won!' Me: 'Bro, win something yourself first, then give me!'",
+      "😄 Every free offer whispers — this is not free, this is a trap!",
+      "😄 Think three times before clicking — head, heart, and Shield Assistant!",
+      "😄 Sharing your OTP is giving your house key to a stranger, then asking how the thief got in!",
+      "😄 'Offer valid only today' — a scammer's today never ends!",
+      "😄 Password 123456 makes even the hacker smile and say thanks!",
+      "😄 'I am calling from the bank' — banks never ask for OTP, scammers do!",
+      "😄 Check where a QR goes before scanning — regret after paying is free!"
     ];
     let i = Math.floor(Math.random() * jokes.length);
     if (jokes.length > 1 && i === chatReply._lastJoke) i = (i + 1) % jokes.length;
@@ -1735,8 +1791,11 @@ if (typeof document !== "undefined") {
     }
     copyText(payload.text + "\n" + payload.url, btn, "linkCopied");
   }
-  $("shareAppBtnTop").onclick = e => shareApp(e.currentTarget);
   $("shareAppBtnFooter").onclick = e => shareApp(e.currentTarget);
+  if ($("footerNameBtn")) $("footerNameBtn").onclick = () => {
+    const row = $("socialRow"); row.hidden = !row.hidden;
+    $("footerNameBtn").setAttribute("aria-expanded", String(!row.hidden));
+  };
   $("shareReportBtn").onclick = async e => {
     if (!lastCheck) return;
     const text = buildReport(lastCheck.input, lastCheck.result, lang);
@@ -2108,7 +2167,7 @@ if (typeof document !== "undefined") {
   function quizScore() { try { return Number(localStorage.getItem("ls-quiz-score")) || 0; } catch (e) { return 0; } }
   function newQuizQuestion() {
     const ri = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-    const hard = Math.random() < 0.45; // hard ones come often
+    const hard = Math.random() < 1/3; // about 1 hard question in every 3
     let expr;
     if (!hard) {
       const ops = ["+", "-", "×", "÷"], op = ops[ri(0, 3)];
@@ -2123,7 +2182,7 @@ if (typeof document !== "undefined") {
       else if (kind === 2) expr = "(" + ri(12, 89) + " + " + ri(7, 60) + ") × " + ri(3, 12) + " - " + (e * ri(2, 12)) + " ÷ " + e;
       else expr = ri(15, 99) + " × " + ri(6, 19) + " + " + (e * ri(3, 15)) + " ÷ " + e + " - " + ri(5, 60);
     }
-    quiz = { answer: evalMath(expr), points: hard ? 1 : 0.5, expr };
+    quiz = { answer: (evalMath(expr) || {}).value, points: hard ? 1 : 0.5, expr };
     const bn = lang === "bn";
     return (hard ? (bn ? "🔥 কঠিন প্রশ্ন (১ পয়েন্ট): " : "🔥 Hard one (1 point): ")
                  : (bn ? "🧮 সহজ প্রশ্ন (০.৫ পয়েন্ট): " : "🧮 Easy one (0.5 point): "))
