@@ -1,6 +1,9 @@
 // LinkShield BD - safety toolkit for students in Bangladesh.
 // Everything runs in the browser. Nothing is sent to a server.
 // History and language choice stay in localStorage on this device only.
+// Bump on every release, together with VERSION + CACHE in sw.js and
+// "version" in manifest.webmanifest — that is what triggers updates.
+const APP_VERSION = "1.5.0";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -871,6 +874,13 @@ if (typeof document !== "undefined") {
       installOfflineB: "Offline file:",
       installOffline: "Tap Download app to save one LinkShield-BD.html file. Open it in any browser — double-tap on phone, double-click on computer. It works without internet.",
       installClose: "Got it", downloading: "Preparing…",
+      updateReady: "✨ A new version of LinkShield BD is ready.", updateNow: "Update now", updateLater: "Later",
+      checkUpdate: "↻ Check for updates", checkingUpdate: "Checking…",
+      updateLatest: "✓ You are on the latest version (v{v}).",
+      updateFound: "✨ New version found — tap Update now.",
+      updateNoNet: "No internet — connect and try again. The app still works offline.",
+      updateFileNote: "This is the offline file (v{v}). For the newest version, open the live site and tap Download app again.",
+      updateUnsupported: "Updates need the live site in a browser. You are on v{v}.",
       downloadReport: "Download .txt",
       domainAgeNote: "Note: domain age and owner cannot be checked offline — a brand-new domain is a classic scam sign, so verify the sender too.",
       shortcutHint: "Shortcuts:", shortcutCheck: "link box", shortcutMsg: "message analyzer", shortcutLang: "language",
@@ -932,6 +942,13 @@ if (typeof document !== "undefined") {
       installOfflineB: "অফলাইন ফাইল:",
       installOffline: "অ্যাপ ডাউনলোড চাপলে একটি LinkShield-BD.html ফাইল সেভ হবে। যেকোনো ব্রাউজারে খুলুন — ফোনে double-tap, কম্পিউটারে double-click। ইন্টারনেট ছাড়াই চলবে।",
       installClose: "বুঝেছি", downloading: "তৈরি হচ্ছে…",
+      updateReady: "✨ LinkShield BD-এর নতুন সংস্করণ তৈরি।", updateNow: "এখন আপডেট করুন", updateLater: "পরে",
+      checkUpdate: "↻ আপডেট যাচাই করুন", checkingUpdate: "যাচাই হচ্ছে…",
+      updateLatest: "✓ আপনি সর্বশেষ সংস্করণেই আছেন (v{v})।",
+      updateFound: "✨ নতুন সংস্করণ পাওয়া গেছে — এখন আপডেট করুন চাপুন।",
+      updateNoNet: "ইন্টারনেট নেই — সংযোগ দিয়ে আবার চেষ্টা করুন। অ্যাপ অফলাইনেও চলবে।",
+      updateFileNote: "এটি অফলাইন ফাইল (v{v})। নতুন সংস্করণের জন্য লাইভ সাইট খুলে আবার অ্যাপ ডাউনলোড চাপুন।",
+      updateUnsupported: "আপডেটের জন্য ব্রাউজারে লাইভ সাইট লাগবে। আপনার সংস্করণ v{v}।",
       downloadReport: ".txt ডাউনলোড",
       domainAgeNote: "নোট: ডোমেইনের বয়স ও মালিক অফলাইনে যাচাই করা যায় না — একদম নতুন ডোমেইন প্রতারণার চিরায়ত লক্ষণ, তাই প্রেরকও যাচাই করুন।",
       shortcutHint: "শর্টকাট:", shortcutCheck: "লিংক বক্স", shortcutMsg: "মেসেজ বিশ্লেষণ", shortcutLang: "ভাষা",
@@ -971,17 +988,108 @@ if (typeof document !== "undefined") {
     renderHistory();
     renderChatStatic();
     if (typeof renderInstallBtn === "function") renderInstallBtn();
+    if (typeof renderUpdateUI === "function") renderUpdateUI();
   }
   $("langBtn").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("linkshield-lang", lang); applyLang(); };
 
-  // ---- Install + single-file offline download (all environments) ----
-  // Register the service worker so the installed app opens offline.
-  // Skipped on file:// (the downloaded single file needs no worker).
-  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+  // ---- Updates + install + single-file offline download ----
+  // How updates reach the installed app: a new release ships a new
+  // sw.js (bumped VERSION/CACHE). The browser notices on open, on
+  // returning to the tab, when back online, every 30 minutes, or when
+  // "Check for updates" is tapped. The new worker then waits, we show
+  // the update banner, and only the user's tap swaps + reloads — code
+  // never changes under someone mid-typing. Skipped on file:// (the
+  // downloaded single file updates by downloading it again).
+  let swReg = null, waitingWorker = null, updateAccepted = false;
+  let updateStatusKey = null; // i18n key, re-rendered on language switch
+  function renderUpdateUI() {
+    const v = $("appVersion");
+    if (v) v.textContent = "LinkShield BD v" + APP_VERSION;
+    const bt = $("updateBannerText");
+    if (bt) bt.textContent = t("updateReady");
+    const st = $("updateStatus");
+    if (st) st.textContent = updateStatusKey
+      ? t(updateStatusKey).replace("{v}", APP_VERSION) : "";
+  }
+  function setUpdateStatus(key) { updateStatusKey = key; renderUpdateUI(); }
+  function showUpdateBanner(worker) {
+    if (worker) waitingWorker = worker;
+    const b = $("updateBanner");
+    if (b) b.hidden = false;
+    renderUpdateUI();
+  }
+  function watchInstalling(worker) {
+    if (!worker) return;
+    worker.addEventListener("statechange", () => {
+      // "installed" + an existing controller = an update is waiting.
+      // (First install has no controller and needs no banner.)
+      if (worker.state === "installed" && navigator.serviceWorker.controller) {
+        showUpdateBanner(worker);
+        setUpdateStatus("updateFound");
+      }
     });
   }
+  function checkForUpdates(manual) {
+    if (!swReg) {
+      if (manual) setUpdateStatus(location.protocol === "file:"
+        ? "updateFileNote" : "updateUnsupported");
+      return Promise.resolve(false);
+    }
+    if (manual && navigator.onLine === false) {
+      setUpdateStatus("updateNoNet");
+      return Promise.resolve(false);
+    }
+    if (manual) setUpdateStatus("checkingUpdate");
+    return swReg.update().then(() => {
+      if (swReg.waiting && navigator.serviceWorker.controller) {
+        showUpdateBanner(swReg.waiting);
+        if (manual) setUpdateStatus("updateFound");
+        return true;
+      }
+      if (swReg.installing) { watchInstalling(swReg.installing); return true; }
+      if (manual) setUpdateStatus("updateLatest");
+      return false;
+    }).catch(() => {
+      if (manual) setUpdateStatus(navigator.onLine === false
+        ? "updateNoNet" : "updateUnsupported");
+      return false;
+    });
+  }
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController) { hadController = true; return; } // first install
+      if (updateAccepted) { location.reload(); return; }
+      // Another tab accepted the update: offer a reload, don't force it.
+      waitingWorker = null;
+      showUpdateBanner(null);
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+        .then(reg => {
+          swReg = reg;
+          if (reg.waiting && navigator.serviceWorker.controller)
+            showUpdateBanner(reg.waiting);
+          reg.addEventListener("updatefound", () => watchInstalling(reg.installing));
+          checkForUpdates(false);
+        }).catch(() => {});
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkForUpdates(false);
+    });
+    window.addEventListener("online", () => checkForUpdates(false));
+    setInterval(() => checkForUpdates(false), 30 * 60 * 1000);
+  }
+  $("updateNowBtn").onclick = () => {
+    updateAccepted = true;
+    if (waitingWorker) waitingWorker.postMessage({ type: "SKIP_WAITING" });
+    else location.reload(); // already active (other tab) or no worker
+    // Safety net if controllerchange never fires.
+    setTimeout(() => location.reload(), 2500);
+  };
+  $("updateLaterBtn").onclick = () => { $("updateBanner").hidden = true; };
+  $("checkUpdateBtn").onclick = () => checkForUpdates(true);
+  renderUpdateUI();
   let installPrompt = null;
   // Once installed, the button must stop offering Install: in a browser
   // tab it becomes "✓ Open app", and inside the installed app it hides.
@@ -1095,6 +1203,10 @@ if (typeof document !== "undefined") {
       } catch (e) { /* file:// or offline: fall through */ }
       const clone = document.documentElement.cloneNode(true);
       clone.querySelectorAll("dialog").forEach(d => d.removeAttribute("open"));
+      const ub = clone.querySelector("#updateBanner");
+      if (ub) ub.hidden = true;
+      const us = clone.querySelector("#updateStatus");
+      if (us) us.textContent = "";
       const manifest = clone.querySelector('link[rel="manifest"]');
       if (manifest) manifest.remove();
       const ext = clone.querySelector('script[src="app.js"]');
@@ -1376,6 +1488,6 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = { checkUrl, checkPassword, makePassword, codecs, guessEncoding,
-    buildReport, addHistory, entropyBits, editDistance, sha256Hex,
+    buildReport, addHistory, APP_VERSION, entropyBits, editDistance, sha256Hex,
     extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply };
 }

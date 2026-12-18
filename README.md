@@ -130,6 +130,57 @@ After installing, the top button changes to **✓ Open app** in the
 browser (and disappears inside the installed app) — no need to
 install twice; just tap the LinkShield icon on your home screen.
 
+## Updates — how a new version reaches your phone
+
+Current version: **v1.5.0** (shown at the bottom of the page).
+
+No app store, no reinstalling. When a new version is published:
+
+1. Open the installed app (or the live site) with internet. It checks
+   for updates by itself — on open, when you come back to the tab,
+   when you come back online, and every 30 minutes while open.
+2. If a new version is waiting, a banner appears:
+   *"✨ A new version of LinkShield BD is ready."*
+3. Tap **Update now** — the app reloads once and you are on the new
+   version. Tap **Later** and nothing changes until you are ready;
+   the update never swaps code while you are typing.
+4. In a hurry? Scroll to the bottom and tap **↻ Check for updates**.
+   It tells you honestly: new version found, already on the latest
+   (with the version number), or no internet.
+5. Offline? The old version keeps working fully. The update simply
+   waits until you are online again.
+
+The one exception is the downloaded `LinkShield-BD.html` single file:
+a saved file cannot update itself, so open the live site and tap
+**⬇ Download app** again to get the newest file. Its **Check for
+updates** button reminds you of exactly that.
+
+### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
+
+বর্তমান সংস্করণ: **v1.5.0** (পেজের একদম নিচে দেখা যায়)।
+
+অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
+
+1. ইন্টারনেটসহ ইনস্টল করা অ্যাপ (বা লাইভ সাইট) খুলুন। অ্যাপ নিজেই
+   আপডেট যাচাই করে — খোলার সময়, ট্যাবে ফিরে এলে, অনলাইনে ফিরলে,
+   আর খোলা থাকলে প্রতি ৩০ মিনিটে।
+2. নতুন সংস্করণ তৈরি থাকলে একটি ব্যানার আসবে:
+   *"✨ LinkShield BD-এর নতুন সংস্করণ তৈরি।"*
+3. **এখন আপডেট করুন** চাপুন — অ্যাপ একবার রিলোড হয়ে নতুন সংস্করণে
+   চলে যাবে। **পরে** চাপলে কিছুই বদলাবে না; লেখার মাঝখানে কখনো
+   কোড বদলে যায় না।
+4. তাড়া থাকলে একদম নিচে গিয়ে **↻ আপডেট যাচাই করুন** চাপুন। সৎভাবে
+   জানিয়ে দেবে: নতুন সংস্করণ পাওয়া গেছে, সর্বশেষ সংস্করণেই আছেন
+   (সংখ্যাসহ), অথবা ইন্টারনেট নেই।
+5. অফলাইন থাকলে পুরনো সংস্করণ পুরোপুরি চলতে থাকে। অনলাইনে ফিরলেই
+   আপডেটটি পেয়ে যাবেন।
+
+একমাত্র ব্যতিক্রম ডাউনলোড করা `LinkShield-BD.html` একক ফাইল: সেভ করা
+ফাইল নিজে আপডেট হতে পারে না, তাই লাইভ সাইট খুলে আবার
+**⬇ অ্যাপ ডাউনলোড** চাপলেই নতুন ফাইল পাবেন। ওই ফাইলের
+**আপডেট যাচাই করুন** বোতাম ঠিক এটাই মনে করিয়ে দেয়।
+
+
 ## Try it
 
 No build step, no dependencies. Just open the file:
@@ -205,6 +256,7 @@ exact layout to capture for the repo page.
       answers about phishing, OTP/PIN, bKash and passwords; paste a link
       in the chat and it is checked with the same detector (no external API)
 - [x] Installable PWA + single-file offline download (Android/iPhone/Windows/Mac/Linux)
+- [x] In-app updates — update banner, version display, check-for-updates button (Bangla/English)
 - [ ] Browser extension version
 
 ## Author

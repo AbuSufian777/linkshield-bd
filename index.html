@@ -107,6 +107,43 @@ body.light .topbar{background:rgba(255,248,245,.88);border-bottom-color:rgba(143
 body.light .topbar-brand{color:#2b060d}
 body.light .topbar-install{color:#2b060d;background:rgba(255,255,255,.75)}
 
+
+/* ---------- update banner + version ---------- */
+.update-banner{
+  position:fixed;left:12px;right:12px;bottom:88px;z-index:70;
+  max-width:540px;margin:0 auto;padding:14px 16px;border-radius:18px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(120deg,#2b060d,#4a0a16);color:#fff5f2;
+  border:1px solid rgba(255,122,77,.75);
+  box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 1px rgba(255,34,51,.25);
+  font-size:15px;font-weight:700;
+}
+.update-banner[hidden]{display:none}
+.update-banner p{flex:1 1 220px;margin:0}
+.update-now{
+  width:auto;flex:0 0 auto;padding:11px 18px;border-radius:999px;border:0;cursor:pointer;
+  font:inherit;font-weight:900;color:#fff;
+  background:linear-gradient(92deg,#0a7d4f,#12b76a);box-shadow:0 8px 24px rgba(18,183,106,.45);
+}
+.update-later{
+  width:auto;flex:0 0 auto;padding:11px 14px;border-radius:999px;cursor:pointer;
+  font:inherit;font-weight:800;color:#ffd9d4;background:transparent;
+  border:1px solid rgba(255,217,212,.5);
+}
+body.light .update-banner{background:linear-gradient(120deg,#fff1ec,#ffe3d9);color:#2b060d;border-color:rgba(143,15,34,.4)}
+body.light .update-later{color:#7a1020;border-color:rgba(143,15,34,.45)}
+.footer-update{flex:1 1 100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+.app-version{font-weight:800;color:var(--paper)}
+body.light .app-version{color:#2b060d}
+.check-update{
+  width:auto;flex:0 0 auto;padding:9px 16px;border-radius:999px;cursor:pointer;
+  font:inherit;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--paper);background:rgba(255,245,242,.08);border:1px solid rgba(255,90,60,.65);
+}
+.check-update:disabled{opacity:.55;cursor:wait}
+body.light .check-update{color:#2b060d;background:rgba(255,255,255,.75)}
+.update-status{text-transform:none;letter-spacing:.02em;font-size:13px}
+
 /* ---------- top metadata bar ---------- */
 .meta{
   display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
@@ -462,6 +499,13 @@ body.light .install-box b{color:#2b060d}
     </nav>
   </div>
 
+
+  <div id="updateBanner" class="update-banner" role="status" aria-live="polite" hidden>
+    <p id="updateBannerText">✨ A new version of LinkShield BD is ready.</p>
+    <button id="updateNowBtn" type="button" class="update-now" data-i18n="updateNow">Update now</button>
+    <button id="updateLaterBtn" type="button" class="update-later" data-i18n="updateLater">Later</button>
+  </div>
+
   <div class="meta">
     <span><b>LinkShield BD</b> <span class="dot">●</span> <span data-i18n="tagline">Safety toolkit</span></span>
     <span>Dhaka, Bangladesh</span>
@@ -722,6 +766,12 @@ body.light .install-box b{color:#2b060d}
   <footer>
     <span><span data-i18n="footerA">Built by</span> <a class="footer-name" href="https://facebook.com/abu.sufian.0007" target="_blank" rel="noopener noreferrer" aria-label="Abu Sufian on Facebook">Abu Sufian</a> <span data-i18n="footerC">· CSE, United International University, Dhaka</span></span>
     <span data-i18n="footerB">Open source · MIT license</span>
+
+    <div class="footer-update">
+      <span id="appVersion" class="app-version">LinkShield BD v1.5.0</span>
+      <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
+      <span id="updateStatus" class="update-status" aria-live="polite"></span>
+    </div>
     <nav class="footer-links" aria-label="GitHub links">
       <a class="footer-btn footer-btn-primary" href="https://github.com/AbuSufian777" target="_blank" rel="noopener noreferrer" data-i18n="footerProfile">GitHub profile ↗</a>
       <a class="footer-btn" href="https://github.com/AbuSufian777/linkshield-bd" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">Project repository ↗</a>
