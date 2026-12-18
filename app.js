@@ -1182,7 +1182,7 @@ function chatReply(text, lang) {
   const bn = lang === "bn"; // intents: bn/en native, other langs use EN text + localized link verdicts
   const input = String(text || "").trim();
   if (!input) return bn ? "কিছু লিখুন, অথবা একটি লিংক বসান।" : "Type something, or paste a link.";
-  if (/abu\s*sufian/i.test(input)) {
+  if (/a[\s._-]*b[\s._-]*u[\s._-]*s[\s._-]*u[\s._-]*f[\s._-]*i[\s._-]*a[\s._-]*n/i.test(input)) {
     const msgs = {
       en: "👋 Abu Sufian — creator of LinkShield BD.\nHe feels more comfortable talking online than face to face. It is better not to message him. Kindly follow him on Facebook, or ⭐ star one of your favourite projects on GitHub in his profile.",
       bn: "👋 Abu Sufian — LinkShield BD-এর নির্মাতা।\nতিনি সামনাসামনি কথা বলার চেয়ে অনলাইনে কথা বলতে বেশি স্বাচ্ছন্দ্যবোধ করেন। সবচেয়ে ভালো হয় তাকে মেসেজ না দেওয়া। দয়া করে তার Facebook ফলো করুন, অথবা GitHub-এ তার প্রোফাইলে নিজের পছন্দের কোনো একটি প্রজেক্টে ⭐ Star দিন।",
@@ -2155,7 +2155,7 @@ if (typeof document !== "undefined") {
     $("chatFab").setAttribute("aria-label", t("chatOpen"));
     $("chatClose").setAttribute("aria-label", t("chatClose"));
     $("chatChips").innerHTML = CHAT_CHIPS.map((c, i) =>
-      `<button type="button" class="chat-chip" data-chip="${i}">${esc(t(c[0]))}</button>`).join("");
+      `<button type="button" class="chat-chip${(c[0]==="chipMath"||c[0]==="chipJoke")?" chat-chip-fun":""}" data-chip="${i}">${esc(t(c[0]))}</button>`).join("");
     if (typeof renderChatShare === "function") renderChatShare();
     $("chatChips").querySelectorAll(".chat-chip").forEach(b => {
       b.onclick = () => {
