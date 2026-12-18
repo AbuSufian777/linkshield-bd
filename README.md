@@ -132,7 +132,7 @@ install twice; just tap the LinkShield icon on your home screen.
 
 ## Updates — how a new version reaches your phone
 
-Current version: **v1.5.0** (shown at the bottom of the page).
+Current version: **v1.6.0** (shown at the bottom of the page).
 
 No app store, no reinstalling. When a new version is published:
 
@@ -157,7 +157,7 @@ updates** button reminds you of exactly that.
 
 ### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
 
-বর্তমান সংস্করণ: **v1.5.0** (পেজের একদম নিচে দেখা যায়)।
+বর্তমান সংস্করণ: **v1.6.0** (পেজের একদম নিচে দেখা যায়)।
 
 অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
 
