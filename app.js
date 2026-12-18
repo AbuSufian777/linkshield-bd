@@ -859,6 +859,14 @@ if (typeof document !== "undefined") {
       qrNone: "No QR code found in that image.", qrUnsupported: "This browser cannot read QR images. Try Chrome on Android.",
       skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
       downloadApp: "⬇ Download app", installApp: "Install",
+      installTitle: "Install LinkShield BD",
+      installIntro: "Works on Android, iPhone, Windows, Mac and Linux. No app store, no zip file.",
+      installAndroid: "Tap Install here, or Chrome menu ⋮ → Install app / Add to Home screen.",
+      installIos: "Open in Safari → Share → Add to Home Screen → Add.",
+      installDesktop: "In Chrome or Edge, click the install icon in the address bar, or menu → Install LinkShield BD.",
+      installOfflineB: "Offline file:",
+      installOffline: "Tap Download app to save one LinkShield-BD.html file. Open it in any browser — double-tap on phone, double-click on computer. It works without internet.",
+      installClose: "Got it", downloading: "Preparing…",
       downloadReport: "Download .txt",
       domainAgeNote: "Note: domain age and owner cannot be checked offline — a brand-new domain is a classic scam sign, so verify the sender too.",
       shortcutHint: "Shortcuts:", shortcutCheck: "link box", shortcutMsg: "message analyzer", shortcutLang: "language",
@@ -909,6 +917,14 @@ if (typeof document !== "undefined") {
       qrNone: "ওই ছবিতে QR কোড পাওয়া যায়নি।", qrUnsupported: "এই ব্রাউজার QR ছবি পড়তে পারে না। Android-এ Chrome ব্যবহার করুন।",
       skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
       downloadApp: "⬇ অ্যাপ ডাউনলোড", installApp: "ইনস্টল",
+      installTitle: "LinkShield BD ইনস্টল করুন",
+      installIntro: "Android, iPhone, Windows, Mac ও Linux — সবখানে চলে। অ্যাপ স্টোর লাগবে না, zip ফাইলও না।",
+      installAndroid: "এখানে ইনস্টল চাপুন, অথবা Chrome মেনু ⋮ → Install app / Add to Home screen।",
+      installIos: "Safari-তে খুলুন → Share → Add to Home Screen → Add।",
+      installDesktop: "Chrome বা Edge-এ address bar-এর install আইকনে ক্লিক করুন, অথবা menu → Install LinkShield BD।",
+      installOfflineB: "অফলাইন ফাইল:",
+      installOffline: "অ্যাপ ডাউনলোড চাপলে একটি LinkShield-BD.html ফাইল সেভ হবে। যেকোনো ব্রাউজারে খুলুন — ফোনে double-tap, কম্পিউটারে double-click। ইন্টারনেট ছাড়াই চলবে।",
+      installClose: "বুঝেছি", downloading: "তৈরি হচ্ছে…",
       downloadReport: ".txt ডাউনলোড",
       domainAgeNote: "নোট: ডোমেইনের বয়স ও মালিক অফলাইনে যাচাই করা যায় না — একদম নতুন ডোমেইন প্রতারণার চিরায়ত লক্ষণ, তাই প্রেরকও যাচাই করুন।",
       shortcutHint: "শর্টকাট:", shortcutCheck: "লিংক বক্স", shortcutMsg: "মেসেজ বিশ্লেষণ", shortcutLang: "ভাষা",
@@ -950,26 +966,72 @@ if (typeof document !== "undefined") {
   }
   $("langBtn").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("linkshield-lang", lang); applyLang(); };
 
-  // Install prompt: the Install button only appears when the browser
-  // actually offers installation (beforeinstallprompt). The Download
-  // button above it always works — it fetches the GitHub zip.
+  // ---- Install + single-file offline download (all environments) ----
+  // Register the service worker so the installed app opens offline.
+  // Skipped on file:// (the downloaded single file needs no worker).
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
   let installPrompt = null;
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     installPrompt = e;
-    $("installAppBtn").hidden = false;
   });
-  window.addEventListener("appinstalled", () => {
-    installPrompt = null;
-    $("installAppBtn").hidden = true;
-  });
+  window.addEventListener("appinstalled", () => { installPrompt = null; });
+  function showInstallHelp() {
+    const dlg = $("installDialog");
+    if (dlg && typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
+    else if (dlg) dlg.setAttribute("open", "");
+  }
+  $("installClose").onclick = () => { const d = $("installDialog"); if (d.close) d.close(); else d.removeAttribute("open"); };
   $("installAppBtn").onclick = async () => {
-    if (!installPrompt) { $("installAppBtn").hidden = true; return; }
-    installPrompt.prompt();
-    try { await installPrompt.userChoice; } catch (e) {}
-    installPrompt = null;
-    $("installAppBtn").hidden = true;
+    if (installPrompt) {
+      installPrompt.prompt();
+      try { await installPrompt.userChoice; } catch (e) {}
+      installPrompt = null;
+    } else {
+      // iPhone Safari and some desktop browsers never fire the prompt:
+      // show the exact steps for that device instead of doing nothing.
+      showInstallHelp();
+    }
   };
+
+  // Download = ONE self-contained LinkShield-BD.html (not a zip).
+  // CSS is already inline; we inline app.js into a copy of this page,
+  // so the saved file opens and works offline on phone or computer.
+  async function downloadOfflineApp() {
+    const btn = $("downloadAppBtn");
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = t("downloading");
+    try {
+      let js = "";
+      try {
+        const res = await fetch("app.js", { cache: "no-cache" });
+        if (res.ok) js = await res.text();
+      } catch (e) { /* file:// or offline: fall through */ }
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("dialog").forEach(d => d.removeAttribute("open"));
+      const manifest = clone.querySelector('link[rel="manifest"]');
+      if (manifest) manifest.remove();
+      const ext = clone.querySelector('script[src="app.js"]');
+      if (js && ext) {
+        const inline = document.createElement("script");
+        inline.textContent = js.replace(/<\/script/gi, "<\\/script");
+        ext.replaceWith(inline);
+      }
+      const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = "LinkShield-BD.html";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } finally {
+      btn.disabled = false; btn.textContent = label;
+    }
+  }
+  $("downloadAppBtn").onclick = downloadOfflineApp;
 
   function renderResult(input, r) {
     const bn = lang === "bn";

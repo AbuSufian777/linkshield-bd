@@ -108,6 +108,25 @@ encryption. Anyone can decode Base64.
 explanations and every risk reason — between English and বাংলা. The
 choice is remembered on the device.
 
+## Install it (Android · iPhone · Windows · Mac · Linux)
+
+Live: https://abusufian777.github.io/linkshield-bd/
+
+- **Android:** open the live link in Chrome → tap **Install** at the
+  top (or Chrome menu ⋮ → *Install app / Add to Home screen*).
+- **iPhone / iPad:** open in **Safari** → **Share** → *Add to Home
+  Screen* → *Add*. (Apple does not allow the one-tap install prompt,
+  so the in-app Install button shows these steps.)
+- **Windows / Mac / Linux:** open in Chrome or Edge → click the
+  install icon in the address bar (or menu → *Install LinkShield BD*).
+- **Offline single file (no install):** tap **⬇ Download app**. It
+  saves **one** `LinkShield-BD.html` file — not a zip. Open it in any
+  browser (double-tap on phone, double-click on computer) and every
+  tool works with no internet. Handy for sharing on WhatsApp.
+
+Once installed/opened once, the service worker keeps the app working
+offline. Everything still runs on-device; nothing is sent anywhere.
+
 ## Try it
 
 No build step, no dependencies. Just open the file:
@@ -149,10 +168,10 @@ are not links), and bulk counts / sorting / the 20-link cap.
 Plain HTML, CSS and JavaScript — the whole app is `index.html` plus
 `app.js`, no build step and no dependencies, so a fork has to beat the
 features, not the setup. The page carries SEO/Open Graph metadata,
-structured data, an inline PWA manifest and icon, skip-link, labels,
-live regions and keyboard focus styles. (No service worker: a single
-file cannot register one, so "install" support varies by browser —
-the page itself still works fully offline once loaded.) The checking logic in
+structured data, a real PWA manifest (`manifest.webmanifest`), a
+service worker (`sw.js`) that caches the app shell for offline use,
+PNG/SVG icons, skip-link, labels, live regions and keyboard focus
+styles. The checking logic in
 `app.js` is rule-based and explainable on purpose: a student should be
 able to read the code and understand *why* a link was flagged. That is
 also the limit of the tool. It cannot know about a brand-new scam domain
@@ -182,6 +201,7 @@ exact layout to capture for the repo page.
 - [x] Shield Assistant chatbot — floating chat, rule-based Bangla/English
       answers about phishing, OTP/PIN, bKash and passwords; paste a link
       in the chat and it is checked with the same detector (no external API)
+- [x] Installable PWA + single-file offline download (Android/iPhone/Windows/Mac/Linux)
 - [ ] Browser extension version
 
 ## Author
