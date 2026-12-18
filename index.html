@@ -391,6 +391,9 @@ body.text-rtl .mono{direction:ltr;unicode-bidi:embed;text-align:left}
 .qrrow input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .qrpick{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .qrpick button{width:auto}
+.qr-upload-btn{cursor:pointer;border:0;border-radius:999px;padding:14px 26px;font:inherit;font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(92deg,var(--red),var(--red2));box-shadow:0 10px 28px rgba(255,34,51,.42);display:inline-flex;align-items:center;justify-content:center;text-align:center;user-select:none;-webkit-tap-highlight-color:transparent}
+.qr-upload-btn:hover{filter:brightness(1.12)}
+.qr-upload-btn:active{transform:scale(.97)}
 #qrPreview{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
 #qrPreview[hidden],#qrVideo[hidden],#qrCameraClose[hidden],#qrSettingsBtn[hidden]{display:none!important}
 #qrFileName{font-size:14px;color:var(--muted);word-break:break-all}
@@ -747,7 +750,7 @@ body.light .install-box b{color:#2b060d}
       <div class="qrrow">
         <label class="field" for="qrInput" data-i18n="qr">Is this QR genuine or a scam?</label>
         <div class="qrpick">
-          <button id="qrChooseBtn" type="button" data-i18n="qrChoose">🖼️ Upload QR photo</button>
+          <label id="qrChooseBtn" class="qr-upload-btn" for="qrInput" role="button" tabindex="0" data-i18n="qrChoose">🖼️ Upload QR photo</label>
           <button id="qrCameraBtn" type="button" data-i18n="qrCamera">📸 Open camera &amp; scan QR</button>
           <img id="qrPreview" alt="" hidden>
           <span id="qrFileName" aria-live="polite"></span>
@@ -871,8 +874,9 @@ body.light .install-box b{color:#2b060d}
     <span data-i18n="footerB">Open source · MIT license</span>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">LinkShield BD v2.1.2</span>
+      <span id="appVersion" class="app-version">LinkShield BD v2.1.4</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
+      <button id="notifyBtn" type="button" class="check-update" data-i18n="notifyBtn">🔔 Enable update notifications</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>
       <button id="downloadResetBtn" type="button" class="check-update" data-i18n="downloadAgain" hidden>APK did not download? Show button again</button>
     </div>

@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.1.2";
+const APP_VERSION = "2.1.4";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -1114,6 +1114,7 @@ if (typeof document !== "undefined") {
       qrWarn: "⚠️ Caution: this QR may not be genuine — risk {n}/100. Verify the sender/merchant before opening or paying.",
       qrBad: "🚨 Likely fake/scam QR — risk {n}/100. Do not open it, log in, or pay.",
       qrOpenSettings: "⚙️ Open app settings & allow camera",
+      notifyBtn: "🔔 Enable update notifications", notifyOn: "🔔 Update notifications on ✓", notifyDenied: "Notifications are blocked — allow them in app/browser settings.",
       qrText: "⚠️ This QR does not contain a website link, so its owner cannot be proved here. Read the decoded content above and confirm the merchant name, account, and amount in the official app before paying.",
       skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
       downloadApp: "⬇ Download APK", installApp: "⬇ Install app", openApp: "✓ Open app", downloadAgain: "APK did not download? Show button again",
@@ -1200,6 +1201,7 @@ if (typeof document !== "undefined") {
       qrWarn: "⚠️ সাবধান: এই QR আসল নাও হতে পারে — ঝুঁকি {n}/100। খোলা বা পেমেন্টের আগে পাঠানো ব্যক্তি/দোকান যাচাই করুন।",
       qrBad: "🚨 সম্ভবত নকল/জালিয়াতি QR — ঝুঁকি {n}/100। এটি খুলবেন না, লগইন করবেন না, পেমেন্টও করবেন না।",
       qrOpenSettings: "⚙️ অ্যাপ settings খুলে camera allow করুন",
+      notifyBtn: "🔔 আপডেট নোটিফিকেশন চালু করুন", notifyOn: "🔔 আপডেট নোটিফিকেশন চালু আছে ✓", notifyDenied: "নোটিফিকেশন বন্ধ আছে — অ্যাপ/ব্রাউজার settings থেকে allow করুন।",
       qrText: "⚠️ এই QR-এ ওয়েবসাইটের লিংক নেই, তাই এখান থেকে মালিক আসল কি না প্রমাণ করা যায় না। উপরে ডিকোড করা লেখা পড়ুন এবং পেমেন্টের আগে অফিসিয়াল অ্যাপে দোকানের নাম, অ্যাকাউন্ট ও টাকার পরিমাণ মিলিয়ে নিন।",
       skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
       downloadApp: "⬇ APK ডাউনলোড", installApp: "⬇ অ্যাপ ইনস্টল", openApp: "✓ অ্যাপ খুলুন", downloadAgain: "APK ডাউনলোড হয়নি? বোতাম আবার দেখান",
@@ -1274,6 +1276,7 @@ if (typeof document !== "undefined") {
     renderChatStatic();
     if (typeof renderInstallBtn === "function") renderInstallBtn();
     if (typeof renderUpdateUI === "function") renderUpdateUI();
+    if (typeof renderNotifyBtn === "function") renderNotifyBtn();
     if (typeof renderStats === "function") renderStats();
   }
   $("langSelect").onchange = () => { lang = LANGS[$("langSelect").value] ? $("langSelect").value : "en"; store.set("linkshield-lang", lang); applyLang(); };
@@ -1375,6 +1378,33 @@ if (typeof document !== "undefined") {
   };
   $("updateLaterBtn").onclick = () => { $("updateBanner").hidden = true; };
   $("checkUpdateBtn").onclick = () => checkForUpdates(true);
+  // Update-notification opt-in: native permission sheet in the APK,
+  // Notification API in the browser/PWA. One alert per new version.
+  function renderNotifyBtn() {
+    const btn = $("notifyBtn"); if (!btn) return;
+    const bridge = window.LinkShieldAndroid;
+    const on = bridge && bridge.hasNotificationPermission
+      ? bridge.hasNotificationPermission()
+      : ("Notification" in window && Notification.permission === "granted");
+    btn.textContent = on ? t("notifyOn") : t("notifyBtn");
+    btn.disabled = !!on;
+  }
+  if ($("notifyBtn")) $("notifyBtn").onclick = async () => {
+    const bridge = window.LinkShieldAndroid;
+    if (bridge && bridge.requestNotificationPermission) {
+      bridge.requestNotificationPermission();
+      setTimeout(renderNotifyBtn, 1500);
+      setTimeout(renderNotifyBtn, 4000);
+      return;
+    }
+    if ("Notification" in window) {
+      const result = await Notification.requestPermission();
+      if (result !== "granted") setUpdateStatus("notifyDenied");
+      renderNotifyBtn();
+    }
+  };
+  renderNotifyBtn();
+
   renderUpdateUI();
   let installPrompt = null;
   // ONE top download option only. Android gets the real APK from the
@@ -1712,7 +1742,11 @@ if (typeof document !== "undefined") {
       finishQr(codes[0].rawValue);
     } catch (e) { $("qrResult").textContent = t("qrNone"); }
   }
-  $("qrChooseBtn").addEventListener("click", () => $("qrInput").click());
+  // Upload is a native <label for="qrInput">, so the gallery/file picker
+  // opens on tap even if scripts are stale. Keyboard: Enter/Space too.
+  $("qrChooseBtn").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("qrInput").click(); }
+  });
 
   // Direct camera scan: permission is asked only after this tap.
   // Video stays on-device; tracks are stopped on find/close/hide.
@@ -2007,3 +2041,9 @@ Object.assign(EXTRA_I18N.zh,{qrOpenSettings:"⚙️ 打开应用设置并允许�
 Object.assign(EXTRA_I18N.ja,{qrOpenSettings:"⚙️ アプリ設定を開いてカメラを許可"});
 Object.assign(EXTRA_I18N.ru,{qrOpenSettings:"⚙️ Открыть настройки приложения и разрешить камеру"});
 Object.assign(EXTRA_I18N.fr,{qrOpenSettings:"⚙️ Ouvrir les réglages de l’app et autoriser la caméra"});
+Object.assign(EXTRA_I18N.hi,{notifyBtn:"🔔 अपडेट नोटिफिकेशन चालू करें",notifyOn:"🔔 अपडेट नोटिफिकेशन चालू हैं ✓",notifyDenied:"नोटिफिकेशन बंद हैं — ऐप/ब्राउज़र सेटिंग में Allow करें।"});
+Object.assign(EXTRA_I18N.ar,{notifyBtn:"🔔 فعّل إشعارات التحديث",notifyOn:"🔔 إشعارات التحديث مفعّلة ✓",notifyDenied:"الإشعارات محظورة — اسمح بها من إعدادات التطبيق/المتصفح."});
+Object.assign(EXTRA_I18N.zh,{notifyBtn:"🔔 开启更新通知",notifyOn:"🔔 更新通知已开启 ✓",notifyDenied:"通知已被阻止 — 请在应用/浏览器设置中允许。"});
+Object.assign(EXTRA_I18N.ja,{notifyBtn:"🔔 更新通知をオンにする",notifyOn:"🔔 更新通知はオンです ✓",notifyDenied:"通知がブロックされています — アプリ/ブラウザ設定で許可してください。"});
+Object.assign(EXTRA_I18N.ru,{notifyBtn:"🔔 Включить уведомления об обновлениях",notifyOn:"🔔 Уведомления об обновлениях включены ✓",notifyDenied:"Уведомления заблокированы — разрешите их в настройках приложения/браузера."});
+Object.assign(EXTRA_I18N.fr,{notifyBtn:"🔔 Activer les notifications de mise à jour",notifyOn:"🔔 Notifications de mise à jour activées ✓",notifyDenied:"Notifications bloquées — autorisez-les dans les réglages de l’app/du navigateur."});
