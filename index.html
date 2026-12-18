@@ -233,7 +233,11 @@ label.field{display:block;font-family:var(--mono);font-size:11.5px;letter-spacin
 input[type=range]{padding:0;accent-color:var(--red);height:34px}
 .lenrow{display:flex;gap:14px;align-items:center;margin-top:14px}
 .lenrow output{font-family:var(--mono);font-weight:800;color:var(--ok);min-width:26px;text-align:center}
-.pwrow{display:flex;gap:10px}.pwrow input{flex:1}
+.pwrow{display:flex;gap:10px;align-items:stretch}
+.pwrow input{flex:1 1 auto;min-width:0;width:auto}
+.pwrow #pwToggle{flex:0 0 auto;width:auto;padding:14px 20px;white-space:nowrap}
+#genOut{flex:1 1 auto;min-width:0}
+#copyBtn{flex:0 0 auto;width:auto;white-space:nowrap}
 #codecResult{white-space:pre-wrap;font-family:var(--mono);font-size:14.5px}
 @media(max-width:760px){.chips .chip{width:auto}.hist{width:100%}}
 @media(max-width:760px){
@@ -243,6 +247,8 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
   .card{padding:24px 20px}
   button{width:100%}
   .row button{width:auto;flex:1}
+  .pwrow #pwToggle,#copyBtn{width:auto;flex:0 0 auto}
+  .row #copyBtn{flex:0 0 auto}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
