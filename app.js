@@ -2082,6 +2082,7 @@ if (typeof document !== "undefined") {
   let chatShare = store.get("linkshield-chat-share", false) === true;
   function renderChatShare() {
     const b = $("chatShareBtn"); if (!b) return;
+    if ($("chatShareRow")) $("chatShareRow").style.display = chatShare ? "none" : ""; // once on, the option goes away
     b.textContent = chatShare ? t("chatShareOn") : t("chatShareOff");
     b.setAttribute("aria-pressed", String(chatShare));
   }
