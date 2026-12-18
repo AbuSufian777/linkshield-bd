@@ -145,14 +145,15 @@ password** ever sent. "Users" means first-time browsers/devices, so it
 is approximate, and because the counters are public anyone could in
 principle inflate them — treat them as a friendly community number,
 not exact analytics. The counter service necessarily sees the request
-IP address, like any website. Tap **"Don't count me"** in the card to
-opt out on that device; Do Not Track / Global Privacy Control are also
-respected. Opting out stops future counting (past anonymous +1s cannot
-be removed, because nothing identifies them).
+IP address, like any website. There is no visible opt-out button in
+the card; Do Not Track / Global Privacy Control are respected, and a
+previously stored opt-out on a device still stops future counting
+(past anonymous +1s cannot be removed, because nothing identifies
+them).
 
 ## Updates — how a new version reaches your phone
 
-Current version: **v1.8.0** (shown at the bottom of the page).
+Current version: **v1.8.1** (shown at the bottom of the page).
 
 No app store, no reinstalling. When a new version is published:
 
@@ -176,7 +177,7 @@ new APK download needed for normal updates.
 
 ### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
 
-বর্তমান সংস্করণ: **v1.8.0** (পেজের একদম নিচে দেখা যায়)।
+বর্তমান সংস্করণ: **v1.8.1** (পেজের একদম নিচে দেখা যায়)।
 
 অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
 

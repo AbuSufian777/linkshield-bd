@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.8.1";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -863,7 +863,7 @@ if (typeof document !== "undefined") {
       heroA: "Check a link", heroB: "before", heroC: "you tap.",
       lede: "Made for students who keep getting “free bonus” and “scholarship” links on Messenger and WhatsApp. Paste the link here first — ten seconds can save your account.",
       pill1: "7 tools · 1 page", pill2: "Fake bKash / Nagad detector", pill3: "Bangla + English", pill4: "Works offline",
-      note: "▸ Links and passwords never leave your device. Only anonymous totals are counted — opt out below.",
+      note: "▸ Links and passwords never leave your device. Only anonymous totals are counted.",
       t1tag: "Phishing checker", t1h: "Is this link safe?",
       t1p: "Paste a suspicious link, try a scam example, or scan a QR code image. We look for fake brands, look-alike spellings, shortened links, app downloads and other scam tricks.",
       urlPh: "e.g. bkash-bonus-free.example/claim", check: "Check link →",
@@ -931,13 +931,12 @@ if (typeof document !== "undefined") {
       statsP: "Everyone sees the same three totals. No name, account, device ID or fingerprint is sent — just +1 counts. \u201CUsers\u201D means first-time browsers/devices, so it is approximate.",
       statsUsers: "total users (approx.)", statsOpens: "total opens", statsHours: "total time used",
       statsLoading: "Loading totals\u2026", statsOffline: "Totals need internet — the tools still work offline.",
-      statsOptOut: "Don\u2019t count me", statsOptIn: "Count me again",
-      statsOptedOut: "You are not being counted on this device." },
+      },
     bn: { langBtn: "English", tagline: "নিরাপত্তা টুলকিট", heroKicker: "ফিশিং · পাসওয়ার্ড · এনকোডিং · QR",
       heroA: "লিংক যাচাই করুন", heroB: "ট্যাপ করার", heroC: "আগেই।",
       lede: "Messenger আর WhatsApp-এ যারা বারবার “ফ্রি বোনাস” আর “স্কলারশিপ” লিংক পান, তাদের জন্য। আগে লিংকটি এখানে বসান — দশ সেকেন্ডেই অ্যাকাউন্ট বাঁচতে পারে।",
       pill1: "৭টি টুল · ১ পেজ", pill2: "ভুয়া bKash / Nagad শনাক্তকারী", pill3: "বাংলা + English", pill4: "অফলাইনে চলে",
-      note: "▸ লিংক ও পাসওয়ার্ড আপনার ডিভাইস ছেড়ে যায় না। শুধু নামহীন মোট সংখ্যা গোনা হয় — নিচে বন্ধ করতে পারবেন।",
+      note: "▸ লিংক ও পাসওয়ার্ড আপনার ডিভাইস ছেড়ে যায় না। শুধু নামহীন মোট সংখ্যা গোনা হয়।",
       t1tag: "ফিশিং যাচাই", t1h: "এই লিংক কি নিরাপদ?",
       t1p: "সন্দেহজনক লিংক বসান, প্রতারণার উদাহরণ দেখুন, অথবা QR কোডের ছবি যাচাই করুন। ভুয়া ব্র্যান্ড, নকল বানান, ছোট লিংক, অ্যাপ ডাউনলোডসহ নানা কৌশল খোঁজা হয়।",
       urlPh: "যেমন bkash-bonus-free.example/claim", check: "লিংক যাচাই →",
@@ -1005,8 +1004,7 @@ if (typeof document !== "undefined") {
       statsP: "সবাই একই তিনটি মোট সংখ্যা দেখেন। নাম, অ্যাকাউন্ট, ডিভাইস আইডি বা ফিঙ্গারপ্রিন্ট পাঠানো হয় না — শুধু +১ গোনা হয়। \u201Cব্যবহারকারী\u201D মানে প্রথমবারের ব্রাউজার/ডিভাইস, তাই সংখ্যাটি আনুমানিক।",
       statsUsers: "মোট ব্যবহারকারী (আনুমানিক)", statsOpens: "মোট খোলা হয়েছে", statsHours: "মোট ব্যবহারের সময়",
       statsLoading: "মোট সংখ্যা লোড হচ্ছে\u2026", statsOffline: "মোট সংখ্যার জন্য ইন্টারনেট লাগবে — টুল অফলাইনেও চলবে।",
-      statsOptOut: "আমাকে গুনবেন না", statsOptIn: "আবার গুনুন",
-      statsOptedOut: "এই ডিভাইসে আপনাকে গোনা হচ্ছে না।" }
+      }
   };
 
   let lang = store.get("linkshield-lang", "en") === "bn" ? "bn" : "en";
@@ -1518,7 +1516,8 @@ if (typeof document !== "undefined") {
   // Opens: +1 once per tab session. Users: +1 only the first time this
   // browser/device ever opens it (a local flag, never an ID sent out).
   // Time: +1 minute for each minute the app is actually visible.
-  // Opt-out + Do Not Track + Global Privacy Control all stop counting.
+  // No visible opt-out button (removed in v1.8.1): a previously stored
+  // opt-out, Do Not Track and Global Privacy Control still stop counting.
   let statsTotals = store.get("linkshield-stats-cache", null);
   let statsOptedOut = store.get("linkshield-stats-optout", false) === true;
   let statsStatusKey = null;
@@ -1535,10 +1534,7 @@ if (typeof document !== "undefined") {
     if ($("statOpens")) $("statOpens").textContent = statsTotals ? fmt(statsTotals.opens) : "—";
     if ($("statHours")) $("statHours").textContent = statsTotals ? formatUsageHours(statsTotals.minutes) : "—";
     if ($("statsStatus")) $("statsStatus").textContent =
-      statsOptedOut ? t("statsOptedOut") : (statsStatusKey ? t(statsStatusKey) : "");
-    const btn = $("statsOptBtn");
-    if (btn) { btn.textContent = statsOptedOut ? t("statsOptIn") : t("statsOptOut");
-      btn.setAttribute("aria-pressed", statsOptedOut ? "true" : "false"); }
+      statsStatusKey ? t(statsStatusKey) : "";
   }
   async function statsFetch(action, key) {
     const res = await fetch(statsUrl(action, key),
@@ -1591,12 +1587,6 @@ if (typeof document !== "undefined") {
         store.set("linkshield-stats-cache", statsTotals); renderStats(); }
     }).catch(() => {});
   }, 60 * 1000);
-  if ($("statsOptBtn")) $("statsOptBtn").onclick = () => {
-    statsOptedOut = !statsOptedOut;
-    store.set("linkshield-stats-optout", statsOptedOut);
-    statsStatusKey = null; renderStats();
-    if (!statsOptedOut) countStatsOpen(); else refreshStats();
-  };
   renderStats();
   countStatsOpen();
 
