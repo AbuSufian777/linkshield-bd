@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.1.1";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -797,6 +797,12 @@ Object.assign(EXTRA_I18N.zh,{qrCamera:"📸 用相机扫描",qrCameraClose:"✕ 
 Object.assign(EXTRA_I18N.ja,{qrCamera:"📸 カメラでスキャン",qrCameraClose:"✕ カメラを閉じる",qrCameraStarting:"カメラを開いています…求められたらカメラ許可をAllowしてください。",qrCameraScanning:"カメラがオンです — QRコードに向けてください。",qrCameraDenied:"カメラ許可が拒否されました。ブラウザ/アプリ設定でカメラを許可するか、QR画像を選んでください。",qrCameraNoCamera:"このデバイスで使えるカメラが見つかりません。QR画像を選んでください。",qrCameraUnsupported:"このブラウザではカメラでのQRスキャンに対応していません。AndroidのChromeを使うか、QR画像を選んでください。",qrCameraFound:"QRコードが見つかりました — 中のリンクを確認しています…"});
 Object.assign(EXTRA_I18N.ru,{qrCamera:"📸 Сканировать камерой",qrCameraClose:"✕ Закрыть камеру",qrCameraStarting:"Открываем камеру… разрешите доступ к камере, если появится запрос.",qrCameraScanning:"Камера включена — наведите её на QR-код.",qrCameraDenied:"Доступ к камере запрещён. Разрешите камеру в настройках браузера/приложения или выберите изображение QR.",qrCameraNoCamera:"На этом устройстве не найдено доступной камеры. Выберите изображение QR.",qrCameraUnsupported:"Прямое сканирование QR камерой не поддерживается в этом браузере. Попробуйте Chrome на Android или выберите изображение QR.",qrCameraFound:"QR-код найден — проверяем ссылку внутри…"});
 Object.assign(EXTRA_I18N.fr,{qrCamera:"📸 Scanner avec la caméra",qrCameraClose:"✕ Fermer la caméra",qrCameraStarting:"Ouverture de la caméra… autorisez la caméra si demandé.",qrCameraScanning:"La caméra est activée — pointez-la vers un code QR.",qrCameraDenied:"L’autorisation caméra a été refusée. Autorisez la caméra dans les réglages du navigateur/de l’app, ou choisissez une image QR.",qrCameraNoCamera:"Aucune caméra utilisable trouvée sur cet appareil. Choisissez une image QR.",qrCameraUnsupported:"Le scan QR direct par caméra n’est pas pris en charge dans ce navigateur. Essayez Chrome sur Android, ou choisissez une image QR.",qrCameraFound:"Code QR trouvé — vérification du lien à l’intérieur…"});
+Object.assign(EXTRA_I18N.hi,{"qr": "यह QR असली है या धोखाधड़ी?", "qrNote": "कैमरा खोलकर QR की ओर रखें, या उसकी फोटो अपलोड करें। खोलने, लॉगिन या भुगतान से पहले हम दिखाकर जाँचेंगे कि यह कहाँ ले जाता है। QR असली दिखते हुए भी नकली साइट छिपा सकता है, इसलिए पहले परिणाम देखें।", "qrChoose": "🖼️ QR फोटो अपलोड करें", "qrCamera": "📸 कैमरा खोलकर QR स्कैन करें", "qrSafe": "✅ QR का गंतव्य असली लगता है — जोखिम {n}/100। फिर भी भुगतान से पहले नाम और राशि मिलाएँ।", "qrWarn": "⚠️ सावधान: यह QR असली नहीं भी हो सकता — जोखिम {n}/100। खोलने या भुगतान से पहले भेजने वाले/दुकान की जाँच करें।", "qrBad": "🚨 संभवतः नकली/धोखाधड़ी QR — जोखिम {n}/100। इसे न खोलें, लॉगिन न करें और भुगतान न करें।", "qrText": "⚠️ इस QR में वेबसाइट लिंक नहीं है, इसलिए यहाँ मालिक असली है या नहीं साबित नहीं हो सकता। ऊपर डिकोड किया गया पाठ पढ़ें और भुगतान से पहले आधिकारिक ऐप में दुकान का नाम, खाता और राशि मिलाएँ।"});
+Object.assign(EXTRA_I18N.ar,{"qr": "هل رمز QR هذا حقيقي أم احتيال؟", "qrNote": "افتح الكاميرا ووجّهها إلى QR، أو حمّل صورته. سنكشف ونتحقق من وجهته قبل أن تفتحه أو تسجّل الدخول أو تدفع. قد يبدو QR حقيقيًا بينما يخفي موقعًا مزيفًا، لذا تحقق من النتيجة أولًا.", "qrChoose": "🖼️ حمّل صورة QR", "qrCamera": "📸 افتح الكاميرا وامسح QR", "qrSafe": "✅ وجهة QR تبدو حقيقية — المخاطرة {n}/100. مع ذلك أكّد الاسم والمبلغ قبل الدفع.", "qrWarn": "⚠️ تنبيه: قد لا يكون QR هذا حقيقيًا — المخاطرة {n}/100. تحقق من المرسل/المتجر قبل الفتح أو الدفع.", "qrBad": "🚨 يُرجح أنه QR مزيف/احتيالي — المخاطرة {n}/100. لا تفتحه ولا تسجّل الدخول ولا تدفع.", "qrText": "⚠️ لا يحتوي QR هذا على رابط موقع، لذا لا يمكن إثبات مالكه هنا. اقرأ المحتوى المفكوك أعلاه وأكّد اسم المتجر والحساب والمبلغ في التطبيق الرسمي قبل الدفع."});
+Object.assign(EXTRA_I18N.zh,{"qr": "这个二维码是真的还是诈骗？", "qrNote": "打开相机对准二维码，或上传它的照片。我们会在你打开、登录或付款前揭示并检查它通向哪里。二维码看起来像真的，也可能隐藏假网站，所以请先看结果。", "qrChoose": "🖼️ 上传二维码照片", "qrCamera": "📸 打开相机扫描二维码", "qrSafe": "✅ 二维码目的地看起来是真的 — 风险 {n}/100。付款前仍请确认名称和金额。", "qrWarn": "⚠️ 注意：这个二维码可能不是真的 — 风险 {n}/100。打开或付款前请核实发送者/商家。", "qrBad": "🚨 很可能是假/诈骗二维码 — 风险 {n}/100。不要打开、登录或付款。", "qrText": "⚠️ 这个二维码不包含网站链接，因此无法在这里证明其所有者。请阅读上方解码内容，并在付款前在官方应用中确认商家名称、账户和金额。"});
+Object.assign(EXTRA_I18N.ja,{"qr": "このQRは本物ですか、詐欺ですか？", "qrNote": "カメラを開いてQRに向けるか、写真をアップロードしてください。開く・ログイン・支払いの前に、行き先を表示して確認します。QRは本物らしく見えても偽サイトを隠すことがあるため、まず結果を確認してください。", "qrChoose": "🖼️ QR写真をアップロード", "qrCamera": "📸 カメラを開いてQRをスキャン", "qrSafe": "✅ QRの行き先は本物らしく見えます — リスク {n}/100。支払い前に名前と金額を必ず確認してください。", "qrWarn": "⚠️ 注意：このQRは本物でない可能性があります — リスク {n}/100。開く・支払う前に送信者/店舗を確認してください。", "qrBad": "🚨 偽物/詐欺QRの可能性が高いです — リスク {n}/100。開かず、ログインせず、支払わないでください。", "qrText": "⚠️ このQRにはウェブサイトのリンクがないため、ここでは所有者を証明できません。上のデコード内容を読み、支払い前に公式アプリで店舗名・口座・金額を確認してください。"});
+Object.assign(EXTRA_I18N.ru,{"qr": "Этот QR настоящий или мошеннический?", "qrNote": "Откройте камеру и наведите её на QR или загрузите его фото. Мы покажем и проверим, куда он ведёт, до открытия, входа или оплаты. QR может выглядеть настоящим и скрывать поддельный сайт, поэтому сначала посмотрите результат.", "qrChoose": "🖼️ Загрузить фото QR", "qrCamera": "📸 Открыть камеру и сканировать QR", "qrSafe": "✅ Назначение QR выглядит настоящим — риск {n}/100. Всё равно подтвердите имя и сумму перед оплатой.", "qrWarn": "⚠️ Осторожно: этот QR может быть ненастоящим — риск {n}/100. Проверьте отправителя/магазин перед открытием или оплатой.", "qrBad": "🚨 Вероятно, поддельный/мошеннический QR — риск {n}/100. Не открывайте его, не входите и не платите.", "qrText": "⚠️ В этом QR нет ссылки на сайт, поэтому здесь нельзя доказать его владельца. Прочитайте расшифрованное содержимое выше и перед оплатой подтвердите название магазина, счёт и сумму в официальном приложении."});
+Object.assign(EXTRA_I18N.fr,{"qr": "Ce QR est-il authentique ou frauduleux ?", "qrNote": "Ouvrez la caméra et pointez-la vers le QR, ou téléversez sa photo. Nous révélerons et vérifierons sa destination avant ouverture, connexion ou paiement. Un QR peut sembler authentique tout en cachant un faux site : vérifiez d’abord le résultat.", "qrChoose": "🖼️ Téléverser une photo du QR", "qrCamera": "📸 Ouvrir la caméra et scanner le QR", "qrSafe": "✅ La destination du QR semble authentique — risque {n}/100. Confirmez quand même le nom et le montant avant de payer.", "qrWarn": "⚠️ Attention : ce QR n’est peut-être pas authentique — risque {n}/100. Vérifiez l’expéditeur/le commerçant avant d’ouvrir ou de payer.", "qrBad": "🚨 QR probablement faux/frauduleux — risque {n}/100. Ne l’ouvrez pas, ne vous connectez pas et ne payez pas.", "qrText": "⚠️ Ce QR ne contient pas de lien de site web, donc son propriétaire ne peut pas être prouvé ici. Lisez le contenu décodé ci-dessus et confirmez le nom du commerçant, le compte et le montant dans l’application officielle avant de payer."});
 
 // Plain-text report a student can paste into a family group chat.
 function buildReport(input, r, lang) {
@@ -1075,7 +1081,7 @@ if (typeof document !== "undefined") {
       t1p: "Paste a suspicious link, try a scam example, or scan a QR code image. We look for fake brands, look-alike spellings, shortened links, app downloads and other scam tricks.",
       urlPh: "e.g. bkash-bonus-free.example/claim", check: "Check link →",
       examples: "Try a scam example:", ex1: "Fake bKash bonus", ex2: "Fake scholarship", ex3: "Shortened link", ex4: "Real bKash",
-      qr: "Check a QR code image", qrNote: "Upload or paste a QR screenshot. The link inside is checked before you open it. (Chrome / Edge)",
+      qr: "Is this QR genuine or a scam?", qrNote: "Open the camera and point it at the QR, or upload its photo. We reveal and check where it leads before you open, log in, or pay. A QR can look genuine while hiding a fake site, so check the result first.",
       copyReport: "Copy report", shareReport: "Share report", copied: "Copied ✓",
       shareApp: "↗ Share", linkCopied: "Link copied ✓",
       history: "Recent checks (only on this device)", clearHistory: "Clear history", noHistory: "Nothing checked yet.",
@@ -1096,14 +1102,18 @@ if (typeof document !== "undefined") {
       footerC: "· CSE, United International University, Dhaka",
       footerProfile: "GitHub profile ↗", footerRepo: "Project repository ↗",
       footerB: "Open source · MIT license", risk: "risk score", entropy: "about {n} bits of entropy",
-      qrChoose: "📷 Choose QR image", qrSelected: "Selected: ", qrReading: "Reading QR image…", qrNone: "No QR code found in that image.", qrUnsupported: "This browser cannot read QR images. Try Chrome on Android.",
-      qrCamera: "📸 Scan with camera", qrCameraClose: "✕ Close camera",
+      qrChoose: "🖼️ Upload QR photo", qrSelected: "Selected: ", qrReading: "Reading QR image…", qrNone: "No QR code found in that image.", qrUnsupported: "This browser cannot read QR images. Try Chrome on Android.",
+      qrCamera: "📸 Open camera & scan QR", qrCameraClose: "✕ Close camera",
       qrCameraStarting: "Opening camera… allow camera permission if asked.",
-      qrCameraScanning: "Camera is on — point it at a QR code.",
+      qrCameraScanning: "Camera is on — hold it steady over the QR. We will check where it leads before opening anything.",
       qrCameraDenied: "Camera permission was denied. Allow camera access in your browser/app settings, or choose a QR image instead.",
       qrCameraNoCamera: "No usable camera was found on this device. Choose a QR image instead.",
       qrCameraUnsupported: "Direct camera QR scanning is not supported in this browser. Try Chrome on Android, or choose a QR image instead.",
-      qrCameraFound: "QR code found — checking the link inside…",
+      qrCameraFound: "QR found — checking where it really leads…",
+      qrSafe: "✅ QR destination looks genuine — risk {n}/100. Still confirm the name and amount before paying.",
+      qrWarn: "⚠️ Caution: this QR may not be genuine — risk {n}/100. Verify the sender/merchant before opening or paying.",
+      qrBad: "🚨 Likely fake/scam QR — risk {n}/100. Do not open it, log in, or pay.",
+      qrText: "⚠️ This QR does not contain a website link, so its owner cannot be proved here. Read the decoded content above and confirm the merchant name, account, and amount in the official app before paying.",
       skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
       downloadApp: "⬇ Download APK", installApp: "⬇ Install app", openApp: "✓ Open app", downloadAgain: "APK did not download? Show button again",
       installedTitle: "Already installed ✓",
@@ -1156,7 +1166,7 @@ if (typeof document !== "undefined") {
       t1p: "সন্দেহজনক লিংক বসান, প্রতারণার উদাহরণ দেখুন, অথবা QR কোডের ছবি যাচাই করুন। ভুয়া ব্র্যান্ড, নকল বানান, ছোট লিংক, অ্যাপ ডাউনলোডসহ নানা কৌশল খোঁজা হয়।",
       urlPh: "যেমন bkash-bonus-free.example/claim", check: "লিংক যাচাই →",
       examples: "প্রতারণার উদাহরণ দেখুন:", ex1: "ভুয়া bKash বোনাস", ex2: "ভুয়া স্কলারশিপ", ex3: "ছোট করা লিংক", ex4: "আসল bKash",
-      qr: "QR কোডের ছবি যাচাই", qrNote: "QR স্ক্রিনশট আপলোড বা পেস্ট করুন। ভেতরের লিংক খোলার আগেই যাচাই হবে। (Chrome / Edge)",
+      qr: "এই QR আসল, নাকি জালিয়াতি?", qrNote: "ক্যামেরা খুলে QR-এর দিকে ধরুন, অথবা QR-এর ছবি আপলোড করুন। খোলা, লগইন বা পেমেন্টের আগেই আমরা দেখিয়ে যাচাই করবো এটি কোথায় নিয়ে যাচ্ছে। QR দেখতে আসল হলেও ভেতরে ভুয়া সাইট থাকতে পারে, তাই আগে ফলাফল দেখুন।",
       copyReport: "রিপোর্ট কপি", shareReport: "রিপোর্ট শেয়ার", copied: "কপি হয়েছে ✓",
       shareApp: "↗ শেয়ার করুন", linkCopied: "লিংক কপি হয়েছে ✓",
       history: "সাম্প্রতিক যাচাই (শুধু এই ডিভাইসে)", clearHistory: "ইতিহাস মুছুন", noHistory: "এখনো কিছু যাচাই করা হয়নি।",
@@ -1177,14 +1187,18 @@ if (typeof document !== "undefined") {
       footerC: "· CSE, United International University, Dhaka",
       footerProfile: "GitHub প্রোফাইল ↗", footerRepo: "প্রজেক্ট রিপোজিটরি ↗",
       footerB: "ওপেন সোর্স · MIT লাইসেন্স", risk: "ঝুঁকির স্কোর", entropy: "প্রায় {n} বিট এনট্রপি",
-      qrChoose: "📷 QR ছবি বেছে নিন", qrSelected: "বেছে নেওয়া হয়েছে: ", qrReading: "QR ছবি পড়া হচ্ছে…", qrNone: "ওই ছবিতে QR কোড পাওয়া যায়নি।", qrUnsupported: "এই ব্রাউজার QR ছবি পড়তে পারে না। Android-এ Chrome ব্যবহার করুন।",
-      qrCamera: "📸 ক্যামেরা দিয়ে স্ক্যান করুন", qrCameraClose: "✕ ক্যামেরা বন্ধ করুন",
+      qrChoose: "🖼️ QR-এর ছবি আপলোড করুন", qrSelected: "বেছে নেওয়া হয়েছে: ", qrReading: "QR ছবি পড়া হচ্ছে…", qrNone: "ওই ছবিতে QR কোড পাওয়া যায়নি।", qrUnsupported: "এই ব্রাউজার QR ছবি পড়তে পারে না। Android-এ Chrome ব্যবহার করুন।",
+      qrCamera: "📸 ক্যামেরা খুলে QR স্ক্যান করুন", qrCameraClose: "✕ ক্যামেরা বন্ধ করুন",
       qrCameraStarting: "ক্যামেরা খুলছে… অনুমতি চাইলে Allow করুন।",
-      qrCameraScanning: "ক্যামেরা চালু আছে — QR কোডের দিকে ধরুন।",
+      qrCameraScanning: "ক্যামেরা চালু আছে — QR-এর ওপর স্থির করে ধরুন। কিছু খোলার আগেই আমরা যাচাই করবো এটি কোথায় নিয়ে যাচ্ছে।",
       qrCameraDenied: "ক্যামেরার অনুমতি দেওয়া হয়নি। ব্রাউজার/অ্যাপের settings থেকে camera allow করুন, অথবা QR ছবি বেছে নিন।",
       qrCameraNoCamera: "এই ডিভাইসে ব্যবহারযোগ্য ক্যামেরা পাওয়া যায়নি। QR ছবি বেছে নিন।",
       qrCameraUnsupported: "এই ব্রাউজারে সরাসরি ক্যামেরা দিয়ে QR স্ক্যান সমর্থিত নয়। Android-এ Chrome ব্যবহার করুন, অথবা QR ছবি বেছে নিন।",
-      qrCameraFound: "QR কোড পাওয়া গেছে — ভেতরের লিংক যাচাই হচ্ছে…",
+      qrCameraFound: "QR পাওয়া গেছে — এটি আসলে কোথায় নিয়ে যাচ্ছে যাচাই হচ্ছে…",
+      qrSafe: "✅ QR-এর গন্তব্য আসল মনে হচ্ছে — ঝুঁকি {n}/100। তবু পেমেন্টের আগে নাম ও টাকার পরিমাণ মিলিয়ে নিন।",
+      qrWarn: "⚠️ সাবধান: এই QR আসল নাও হতে পারে — ঝুঁকি {n}/100। খোলা বা পেমেন্টের আগে পাঠানো ব্যক্তি/দোকান যাচাই করুন।",
+      qrBad: "🚨 সম্ভবত নকল/জালিয়াতি QR — ঝুঁকি {n}/100। এটি খুলবেন না, লগইন করবেন না, পেমেন্টও করবেন না।",
+      qrText: "⚠️ এই QR-এ ওয়েবসাইটের লিংক নেই, তাই এখান থেকে মালিক আসল কি না প্রমাণ করা যায় না। উপরে ডিকোড করা লেখা পড়ুন এবং পেমেন্টের আগে অফিসিয়াল অ্যাপে দোকানের নাম, অ্যাকাউন্ট ও টাকার পরিমাণ মিলিয়ে নিন।",
       skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
       downloadApp: "⬇ APK ডাউনলোড", installApp: "⬇ অ্যাপ ইনস্টল", openApp: "✓ অ্যাপ খুলুন", downloadAgain: "APK ডাউনলোড হয়নি? বোতাম আবার দেখান",
       installedTitle: "ইতিমধ্যে ইনস্টল করা আছে ✓",
@@ -1522,6 +1536,7 @@ if (typeof document !== "undefined") {
       addHistory(store.get("linkshield-history", []),
         { url: input, score: r.score, at: Date.now() }, 20));
     renderHistory();
+    return r;
   }
   $("urlBtn").onclick = runCheck;
   $("urlInput").addEventListener("keydown", e => { if (e.key === "Enter") runCheck(); });
@@ -1662,6 +1677,23 @@ if (typeof document !== "undefined") {
       prev.src = qrPreviewUrl;
     } catch (e) { prev.onerror(); }
   }
+  function finishQr(value) {
+    const decoded = String(value || "").trim();
+    $("urlInput").value = decoded;
+    const looksLikeLink = /^(https?:\/\/|www\.)/i.test(decoded) ||
+      /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|\?|#|$)/i.test(decoded) ||
+      /^(javascript|data|intent|file|mailto|tel|sms):/i.test(decoded);
+    if (!looksLikeLink) {
+      $("urlResult").innerHTML = "";
+      $("reportRow").hidden = true;
+      $("qrResult").textContent = t("qrText");
+    } else {
+      const r = runCheck();
+      const key = !r || r.score >= 60 ? "qrBad" : r.score >= 30 ? "qrWarn" : "qrSafe";
+      $("qrResult").textContent = t(key).replace("{n}", r ? r.score : 100);
+    }
+    $("checker").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   async function checkQrImage(file) {
     // Immediate feedback FIRST: filename + preview + status are shown
     // before any decoding, so a non-QR image still visibly registers
@@ -1675,10 +1707,7 @@ if (typeof document !== "undefined") {
       const codes = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp);
       if (bmp.close) bmp.close();
       if (!codes.length || !codes[0].rawValue) { $("qrResult").textContent = t("qrNone"); return; }
-      $("qrResult").textContent = t("qrCameraFound");
-      $("urlInput").value = codes[0].rawValue;
-      runCheck();
-      $("urlInput").scrollIntoView({ behavior: "smooth", block: "center" });
+      finishQr(codes[0].rawValue);
     } catch (e) { $("qrResult").textContent = t("qrNone"); }
   }
   $("qrChooseBtn").addEventListener("click", () => $("qrInput").click());
@@ -1703,9 +1732,7 @@ if (typeof document !== "undefined") {
         const value = codes[0].rawValue;
         stopQrCamera("qrCameraFound");
         $("qrFileName").textContent = "";
-        $("urlInput").value = value;
-        runCheck();
-        $("urlInput").scrollIntoView({ behavior: "smooth", block: "center" });
+        finishQr(value);
         return;
       }
     } catch (e) { /* frame not ready yet — keep scanning */ }
