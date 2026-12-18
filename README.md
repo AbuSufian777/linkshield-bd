@@ -157,7 +157,7 @@ them).
 
 ## Updates — how a new version reaches your phone
 
-Current version: **v1.8.2** (shown at the bottom of the page).
+Current version: **v1.9.0** (shown at the bottom of the page).
 
 No app store, no reinstalling. When a new version is published:
 
@@ -181,7 +181,7 @@ new APK download needed for normal updates.
 
 ### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
 
-বর্তমান সংস্করণ: **v1.8.2** (পেজের একদম নিচে দেখা যায়)।
+বর্তমান সংস্করণ: **v1.9.0** (পেজের একদম নিচে দেখা যায়)।
 
 অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
 

@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "1.8.2";
+const APP_VERSION = "1.9.0";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -182,6 +182,13 @@ function tokenCopiesBrand(token, brand) {
   }
   return false;
 }
+
+
+// Ideas studied from similar open-source checkers, implemented originally:
+// defanged display, URL anatomy, honest confidence (never "100% safe").
+function defangUrl(u){return String(u||"").replace(/^https:/i,"hxxps:").replace(/^http:/i,"hxxp:").replace(/\./g,"[.]");}
+function urlAnatomy(raw){try{let t=String(raw||"").trim();if(!/^[a-z][a-z0-9+.-]*:/i.test(t))t="https://"+t;const u=new URL(t);return{scheme:u.protocol.replace(":",""),host:u.hostname,port:u.port||"(default)",path:u.pathname||"/",params:[...u.searchParams.keys()],hasUserinfo:!!u.username};}catch(e){return null;}}
+function confidenceFor(score,reasons){const n=(reasons||[]).length;if(score>=60)return n>=2?"high":"medium";if(score>=30)return"medium";return n?"medium":"low";}
 
 function checkUrl(raw) {
   const found = []; // {en, bn}
@@ -507,8 +514,10 @@ function checkUrl(raw) {
   score = Math.max(0, Math.min(100, score));
   const level = score >= 60 ? "High risk" : score >= 30 ? "Be careful" : "Looks okay";
   const levelBn = score >= 60 ? "বেশি ঝুঁকি" : score >= 30 ? "সাবধান" : "ঠিক আছে মনে হচ্ছে";
-  return { ok: true, host, score, level, levelBn,
-    reasons: found.map(r => r.en), reasonsBn: found.map(r => r.bn) };
+  const reasons = found.map(r => r.en);
+  return { ok: true, host, score, level, levelBn, reasons,
+    reasonsBn: found.map(r => r.bn), defanged: defangUrl(input),
+    anatomy: urlAnatomy(input), confidence: confidenceFor(score, reasons) };
 }
 
 function entropyBits(pw) {
@@ -607,15 +616,16 @@ function guessEncoding(s) {
 
 // Plain-text report a student can paste into a family group chat.
 function buildReport(input, r, lang) {
+  const extra = r.defanged ? ["Defanged: "+r.defanged, "Confidence: "+(r.confidence||"medium")+" (advisory, never a guarantee)", r.anatomy?("Parts: "+r.anatomy.scheme+" | "+r.anatomy.host+" | "+r.anatomy.path):""] : [];
   const bn = lang === "bn";
   const lines = bn
     ? ["🛡️ LinkShield BD রিপোর্ট", "লিংক: " + input,
        "ফলাফল: " + r.levelBn + " — ঝুঁকি " + r.score + "/100",
-       ...r.reasonsBn.map(x => "• " + x),
+       ...extra, ...r.reasonsBn.map(x => "• " + x),
        "PIN বা OTP কাউকে দেবেন না।"]
     : ["🛡️ LinkShield BD report", "Link: " + input,
        "Result: " + r.level + " - risk " + r.score + "/100",
-       ...r.reasons.map(x => "• " + x),
+       ...extra, ...r.reasons.map(x => "• " + x),
        "Never share your PIN or OTP."];
   return lines.join("\n");
 }
@@ -1278,7 +1288,7 @@ if (typeof document !== "undefined") {
       `<p class="verdict ${cls}"><b>${esc(bn ? r.levelBn : r.level)}</b> - ${esc(t("risk"))} ${r.score}/100</p>` +
       `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.score}" aria-label="${esc(t("risk"))}">` +
       `<div class="riskfill ${cls}" style="width:${r.score}%"></div></div>` +
-      "<ul>" + (bn ? r.reasonsBn : r.reasons).map(x => `<li>${esc(x)}</li>`).join("") + "</ul>";
+      "<ul>" + (bn ? r.reasonsBn : r.reasons).map(x => `<li>${esc(x)}</li>`).join("") + "</ul>" + (r.anatomy ? `<p class="anatomy">${esc(r.defanged)}<br>${esc(r.anatomy.scheme)} · ${esc(r.anatomy.host)} · ${esc(r.anatomy.path)} · ${bn?"আত্মবিশ্বাস":"Confidence"}: ${esc(r.confidence)}</p>` : "");
     $("reportRow").hidden = false;
   }
 
@@ -1628,5 +1638,5 @@ if (typeof module !== "undefined") {
     buildReport, addHistory, APP_VERSION, entropyBits, editDistance, sha256Hex,
     extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply,
     statsUrl, shouldCountStats, formatUsageHours, STATS_NS, STATS_KEYS,
-    SITE_URL, buildSharePayload };
+    SITE_URL, buildSharePayload, defangUrl, urlAnatomy, confidenceFor };
 }
