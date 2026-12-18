@@ -759,6 +759,12 @@ body.light .install-box b{color:#2b060d}
       <label class="field" for="urlInput" data-i18n="t1h">Is this link safe?</label>
       <input id="urlInput" type="url" inputmode="url" data-i18n-ph="urlPh" placeholder="e.g. bkash-bonus-free.example/claim" autocomplete="off" spellcheck="false">
       <div class="row"><button id="urlBtn" type="button" data-i18n="check">Check link →</button></div>
+      <div id="urlResult" class="result" aria-live="polite"></div>
+      <div class="row" id="reportRow" hidden>
+        <button id="copyReportBtn" type="button" class="ghostbtn" data-i18n="copyReport">Copy report</button>
+        <button id="shareReportBtn" type="button" class="ghostbtn" data-i18n="shareReport">Share report</button>
+        <button id="downloadReportBtn" type="button" class="ghostbtn" data-i18n="downloadReport">Download .txt</button>
+      </div>
       <div class="qrrow">
         <label class="field" for="qrInput" data-i18n="qr">Is this QR genuine or a scam?</label>
         <div class="qrpick">
@@ -779,12 +785,6 @@ body.light .install-box b{color:#2b060d}
         <button type="button" class="chip" data-example="https://uiu-scholarship-verify.example/login" data-i18n="ex2">Fake scholarship</button>
         <button type="button" class="chip" data-example="https://bit.ly/3abcXYZ" data-i18n="ex3">Shortened link</button>
         <button type="button" class="chip" data-example="https://www.bkash.com" data-i18n="ex4">Real bKash</button>
-      </div>
-      <div id="urlResult" class="result" aria-live="polite"></div>
-      <div class="row" id="reportRow" hidden>
-        <button id="copyReportBtn" type="button" class="ghostbtn" data-i18n="copyReport">Copy report</button>
-        <button id="shareReportBtn" type="button" class="ghostbtn" data-i18n="shareReport">Share report</button>
-        <button id="downloadReportBtn" type="button" class="ghostbtn" data-i18n="downloadReport">Download .txt</button>
       </div>
       <p class="note" data-i18n="domainAgeNote">Note: domain age and owner cannot be checked offline — a brand-new domain is a classic scam sign, so verify the sender too.</p>
       <p class="note"><span data-i18n="shortcutHint">Shortcuts:</span> <span class="kbd">/</span> <span data-i18n="shortcutCheck">link box</span> · <span class="kbd">Alt+M</span> <span data-i18n="shortcutMsg">message analyzer</span> · <span class="kbd">Alt+L</span> <span data-i18n="shortcutLang">language</span></p>

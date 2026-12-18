@@ -1698,6 +1698,7 @@ if (typeof document !== "undefined") {
     const r = checkUrl(input);
     lastCheck = { input, result: r };
     renderResult(input, r);
+    $("urlResult").scrollIntoView({ behavior: "smooth", block: "nearest" }); // verdict right under the button, in view
     store.set("linkshield-history",
       addHistory(store.get("linkshield-history", []),
         { url: input, score: r.score, at: Date.now() }, 20));
