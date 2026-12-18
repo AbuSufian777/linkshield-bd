@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.1.8";
+const APP_VERSION = "2.1.9";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -1270,7 +1270,7 @@ if (typeof document !== "undefined") {
       chatPh: "Paste a link or ask a question…", chatSend: "Send",
       chatOpen: "Chat with Shield Assistant", chatClose: "Close chat",
       chatHello: "Hello! Paste any suspicious link here and I will check it. Or tap a question below.",
-      chatPrivacy: "\uD83D\uDD12 আপনার লেখা আপনার ডিভাইসেই থাকে। নিচের sharing বন্ধই আছে, আপনি চালু করলেই কেবল বেনামি প্রশ্নের ধরন count হবে \u2014 লেখা বা লিংক কখনো নয়।",
+      chatPrivacy: "\uD83D\uDD12 Your words stay on your device. Sharing below is off unless you turn it on \u2014 then only anonymous question categories are counted, never your words or links.",
       chatShareNote: "Help improve Shield Assistant: share only the anonymous category of your question (e.g. \u201cQR\u201d, \u201cmaths\u201d) \u2014 never your words, links or name. Off unless you turn it on.", chatShareOn: "On \u2713", chatShareOff: "Off",
       chipLink: "Check a link", chipOtp: "OTP safety", chipBkash: "Fake bKash?",
       chipPw: "Strong password", chipQr: "QR safety", chipMath: "🧮 Maths quiz", chipJoke: "😄 Tell a joke",
