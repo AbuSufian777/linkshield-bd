@@ -732,6 +732,20 @@ body.light .install-box b{color:#2b060d}
       <label class="field" for="urlInput" data-i18n="t1h">Is this link safe?</label>
       <input id="urlInput" type="url" inputmode="url" data-i18n-ph="urlPh" placeholder="e.g. bkash-bonus-free.example/claim" autocomplete="off" spellcheck="false">
       <div class="row"><button id="urlBtn" type="button" data-i18n="check">Check link →</button></div>
+      <div class="qrrow">
+        <label class="field" for="qrInput" data-i18n="qr">Is this QR genuine or a scam?</label>
+        <div class="qrpick">
+          <label id="qrChooseBtn" class="qr-upload-btn" for="qrInput" role="button" tabindex="0" data-i18n="qrChoose">🖼️ Upload QR photo</label>
+          <button id="qrCameraBtn" type="button" data-i18n="qrCamera">📸 Open camera &amp; scan QR</button>
+          <img id="qrPreview" alt="" hidden>
+          <span id="qrFileName" aria-live="polite"></span>
+        </div>
+        <input id="qrInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp">
+        <p class="note" data-i18n="qrNote">Open the camera and point it at the QR, or upload its photo. We reveal and check where it leads before you open, log in, or pay. A QR can look genuine while hiding a fake site, so check the result first.</p>
+        <video id="qrVideo" playsinline muted hidden></video>
+        <div class="qrcamera"><button id="qrCameraClose" type="button" data-i18n="qrCameraClose" hidden>✕ Close camera</button><button id="qrSettingsBtn" type="button" data-i18n="qrOpenSettings" hidden>⚙️ Open app settings &amp; allow camera</button></div>
+        <p id="qrResult" aria-live="polite"></p>
+      </div>
       <div class="chips" role="group" aria-label="Scam examples">
         <span class="note" data-i18n="examples">Try a scam example:</span>
         <button type="button" class="chip" data-example="https://bkash-bonus-free.example/claim" data-i18n="ex1">Fake bKash bonus</button>
@@ -747,20 +761,6 @@ body.light .install-box b{color:#2b060d}
       </div>
       <p class="note" data-i18n="domainAgeNote">Note: domain age and owner cannot be checked offline — a brand-new domain is a classic scam sign, so verify the sender too.</p>
       <p class="note"><span data-i18n="shortcutHint">Shortcuts:</span> <span class="kbd">/</span> <span data-i18n="shortcutCheck">link box</span> · <span class="kbd">Alt+M</span> <span data-i18n="shortcutMsg">message analyzer</span> · <span class="kbd">Alt+L</span> <span data-i18n="shortcutLang">language</span></p>
-      <div class="qrrow">
-        <label class="field" for="qrInput" data-i18n="qr">Is this QR genuine or a scam?</label>
-        <div class="qrpick">
-          <label id="qrChooseBtn" class="qr-upload-btn" for="qrInput" role="button" tabindex="0" data-i18n="qrChoose">🖼️ Upload QR photo</label>
-          <button id="qrCameraBtn" type="button" data-i18n="qrCamera">📸 Open camera &amp; scan QR</button>
-          <img id="qrPreview" alt="" hidden>
-          <span id="qrFileName" aria-live="polite"></span>
-        </div>
-        <input id="qrInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp">
-        <p class="note" data-i18n="qrNote">Open the camera and point it at the QR, or upload its photo. We reveal and check where it leads before you open, log in, or pay. A QR can look genuine while hiding a fake site, so check the result first.</p>
-        <video id="qrVideo" playsinline muted hidden></video>
-        <div class="qrcamera"><button id="qrCameraClose" type="button" data-i18n="qrCameraClose" hidden>✕ Close camera</button><button id="qrSettingsBtn" type="button" data-i18n="qrOpenSettings" hidden>⚙️ Open app settings &amp; allow camera</button></div>
-        <p id="qrResult" aria-live="polite"></p>
-      </div>
       <div class="history">
         <h3 data-i18n="history">Recent checks (only on this device)</h3>
         <ul id="historyList"></ul>
