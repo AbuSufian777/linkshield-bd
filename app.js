@@ -823,7 +823,8 @@ if (typeof document !== "undefined") {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    remove(k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
 
   const I18N = {
@@ -858,7 +859,10 @@ if (typeof document !== "undefined") {
       footerB: "Open source · MIT license", risk: "risk score", entropy: "about {n} bits of entropy",
       qrNone: "No QR code found in that image.", qrUnsupported: "This browser cannot read QR images. Try Chrome on Android.",
       skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
-      downloadApp: "⬇ Download app", installApp: "Install",
+      downloadApp: "⬇ Download app", installApp: "Install", openApp: "✓ Open app",
+      installedTitle: "Already installed ✓",
+      installedIntro: "LinkShield BD is already installed on this device — no need to install again. Tap the LinkShield icon on your home screen or in your app list to open it.",
+      installReset: "Not installed? Show Install again",
       installTitle: "Install LinkShield BD",
       installIntro: "Works on Android, iPhone, Windows, Mac and Linux. No app store, no zip file.",
       installAndroid: "Tap Install here, or Chrome menu ⋮ → Install app / Add to Home screen.",
@@ -916,7 +920,10 @@ if (typeof document !== "undefined") {
       footerB: "ওপেন সোর্স · MIT লাইসেন্স", risk: "ঝুঁকির স্কোর", entropy: "প্রায় {n} বিট এনট্রপি",
       qrNone: "ওই ছবিতে QR কোড পাওয়া যায়নি।", qrUnsupported: "এই ব্রাউজার QR ছবি পড়তে পারে না। Android-এ Chrome ব্যবহার করুন।",
       skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
-      downloadApp: "⬇ অ্যাপ ডাউনলোড", installApp: "ইনস্টল",
+      downloadApp: "⬇ অ্যাপ ডাউনলোড", installApp: "ইনস্টল", openApp: "✓ অ্যাপ খুলুন",
+      installedTitle: "ইতিমধ্যে ইনস্টল করা আছে ✓",
+      installedIntro: "LinkShield BD এই ডিভাইসে ইতিমধ্যে ইনস্টল করা আছে — আবার ইনস্টল করার দরকার নেই। হোম স্ক্রিন বা অ্যাপের তালিকায় LinkShield আইকনে ট্যাপ করে খুলুন।",
+      installReset: "ইনস্টল করা নেই? আবার ইনস্টল দেখান",
       installTitle: "LinkShield BD ইনস্টল করুন",
       installIntro: "Android, iPhone, Windows, Mac ও Linux — সবখানে চলে। অ্যাপ স্টোর লাগবে না, zip ফাইলও না।",
       installAndroid: "এখানে ইনস্টল চাপুন, অথবা Chrome মেনু ⋮ → Install app / Add to Home screen।",
@@ -963,6 +970,7 @@ if (typeof document !== "undefined") {
     $("themeBtn").textContent = document.body.classList.contains("light") ? t("themeDark") : t("theme");
     renderHistory();
     renderChatStatic();
+    if (typeof renderInstallBtn === "function") renderInstallBtn();
   }
   $("langBtn").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("linkshield-lang", lang); applyLang(); };
 
@@ -975,28 +983,102 @@ if (typeof document !== "undefined") {
     });
   }
   let installPrompt = null;
+  // Once installed, the button must stop offering Install: in a browser
+  // tab it becomes "✓ Open app", and inside the installed app it hides.
+  // Remembered on-device, because a browser tab cannot always tell.
+  let appInstalled = store.get("linkshield-installed", false) === true;
+  const standaloneMq = window.matchMedia ? window.matchMedia("(display-mode: standalone)") : null;
+  function isStandalone() {
+    return !!((standaloneMq && standaloneMq.matches) ||
+      (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) ||
+      navigator.standalone === true); // iPhone home-screen app
+  }
+  function renderInstallBtn() {
+    const btn = $("installAppBtn");
+    if (!btn) return;
+    if (isStandalone()) { btn.hidden = true; return; } // already inside the app
+    btn.hidden = false;
+    btn.textContent = appInstalled ? t("openApp") : t("installApp");
+    btn.classList.toggle("is-installed", appInstalled);
+    btn.setAttribute("aria-label", appInstalled ? t("installedTitle") : t("installApp"));
+  }
+  function markInstalled() {
+    appInstalled = true;
+    store.set("linkshield-installed", true);
+    renderInstallBtn();
+  }
+  function clearInstalled() {
+    appInstalled = false;
+    store.remove("linkshield-installed");
+    renderInstallBtn();
+  }
+  async function checkInstalledRelated() {
+    // Chrome can confirm an installed related web app; a positive answer
+    // is trusted, an empty one is not (many platforms return [] anyway).
+    if (!navigator.getInstalledRelatedApps) return;
+    try {
+      const apps = await navigator.getInstalledRelatedApps();
+      if (apps && apps.length) markInstalled();
+    } catch (e) { /* not supported here */ }
+  }
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     installPrompt = e;
+    // The browser only offers install when the app is NOT installed
+    // (e.g. it was uninstalled), so any remembered flag is stale.
+    if (appInstalled && !isStandalone()) clearInstalled();
+    else renderInstallBtn();
   });
-  window.addEventListener("appinstalled", () => { installPrompt = null; });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    markInstalled();
+    const d = $("installDialog");
+    if (d && d.open && d.close) d.close();
+  });
+  if (standaloneMq) {
+    const onMode = () => { if (isStandalone()) markInstalled(); else renderInstallBtn(); };
+    if (standaloneMq.addEventListener) standaloneMq.addEventListener("change", onMode);
+    else if (standaloneMq.addListener) standaloneMq.addListener(onMode);
+  }
+  // Installed via the browser menu while this tab was open? Re-check
+  // when the user comes back to the tab.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { renderInstallBtn(); checkInstalledRelated(); }
+  });
+  window.addEventListener("pageshow", () => { renderInstallBtn(); checkInstalledRelated(); });
   function showInstallHelp() {
     const dlg = $("installDialog");
+    // Same dialog, two states: install steps, or "already installed".
+    $("installTitle").textContent = appInstalled ? t("installedTitle") : t("installTitle");
+    $("installIntro").textContent = appInstalled ? t("installedIntro") : t("installIntro");
+    $("installSteps").hidden = appInstalled;
+    $("installReset").hidden = !appInstalled;
     if (dlg && typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
     else if (dlg) dlg.setAttribute("open", "");
   }
   $("installClose").onclick = () => { const d = $("installDialog"); if (d.close) d.close(); else d.removeAttribute("open"); };
+  $("installReset").onclick = () => {
+    clearInstalled(); // stale flag (app was removed): offer Install again
+    const d = $("installDialog");
+    if (d.close) d.close(); else d.removeAttribute("open");
+  };
   $("installAppBtn").onclick = async () => {
+    if (appInstalled) { showInstallHelp(); return; } // ✓ Open app: explain, never reinstall
     if (installPrompt) {
       installPrompt.prompt();
-      try { await installPrompt.userChoice; } catch (e) {}
+      let choice = null;
+      try { choice = await installPrompt.userChoice; } catch (e) {}
       installPrompt = null;
+      if (choice && choice.outcome === "accepted") markInstalled();
+      else renderInstallBtn();
     } else {
       // iPhone Safari and some desktop browsers never fire the prompt:
       // show the exact steps for that device instead of doing nothing.
       showInstallHelp();
     }
   };
+  if (isStandalone()) markInstalled(); else renderInstallBtn();
+  checkInstalledRelated();
 
   // Download = ONE self-contained LinkShield-BD.html (not a zip).
   // CSS is already inline; we inline app.js into a copy of this page,

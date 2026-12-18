@@ -6,6 +6,13 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://abusufian777.github.io/linkshield-bd/manifest.webmanifest"
+    }
+  ],
   "orientation": "portrait-primary",
   "background_color": "#0a0507",
   "theme_color": "#ff2233",

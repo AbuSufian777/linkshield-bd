@@ -1,5 +1,5 @@
 // LinkShield BD service worker — offline app shell for Android, iPhone, Windows, macOS and Linux.
-const CACHE = "linkshield-bd-v3";
+const CACHE = "linkshield-bd-v4";
 const ASSETS = ["./", "./index.html", "./app.js", "./manifest.webmanifest",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];

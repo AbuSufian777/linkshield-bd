@@ -100,6 +100,8 @@ body::after{ /* scanline sweep */
   border:1px solid rgba(255,90,60,.65);cursor:pointer;
 }
 .topbar-install[hidden]{display:none}
+.topbar-install.is-installed{color:#fff;background:linear-gradient(92deg,#0a7d4f,#12b76a);border-color:transparent;box-shadow:0 8px 24px rgba(18,183,106,.40)}
+body.light .topbar-install.is-installed{color:#fff;background:linear-gradient(92deg,#0a7d4f,#12b76a)}
 .topbar .ghostbtn{width:auto;flex:0 0 auto}
 body.light .topbar{background:rgba(255,248,245,.88);border-bottom-color:rgba(143,15,34,.28);box-shadow:0 12px 30px rgba(143,15,34,.14)}
 body.light .topbar-brand{color:#2b060d}
@@ -730,14 +732,15 @@ body.light .install-box b{color:#2b060d}
 <dialog id="installDialog" class="install-dialog" aria-labelledby="installTitle">
   <div class="install-box">
     <h2 id="installTitle" data-i18n="installTitle">Install LinkShield BD</h2>
-    <p data-i18n="installIntro">Works on Android, iPhone, Windows, Mac and Linux. No app store, no zip file.</p>
-    <ul>
+    <p id="installIntro" data-i18n="installIntro">Works on Android, iPhone, Windows, Mac and Linux. No app store, no zip file.</p>
+    <ul id="installSteps">
       <li><b>Android:</b> <span data-i18n="installAndroid">Tap Install here, or Chrome menu ⋮ → Install app / Add to Home screen.</span></li>
       <li><b>iPhone / iPad:</b> <span data-i18n="installIos">Open in Safari → Share → Add to Home Screen → Add.</span></li>
       <li><b>Windows / Mac / Linux:</b> <span data-i18n="installDesktop">In Chrome or Edge, click the install icon in the address bar, or menu → Install LinkShield BD.</span></li>
       <li><b data-i18n="installOfflineB">Offline file:</b> <span data-i18n="installOffline">Tap Download app to save one LinkShield-BD.html file. Open it in any browser — double-tap on phone, double-click on computer. It works without internet.</span></li>
     </ul>
     <button id="installClose" type="button" class="install-close" data-i18n="installClose">Got it</button>
+    <button id="installReset" type="button" class="install-close ghostbtn" data-i18n="installReset" hidden>Not installed? Show Install again</button>
   </div>
 </dialog>
 

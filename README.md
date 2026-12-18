@@ -126,6 +126,9 @@ Live: https://abusufian777.github.io/linkshield-bd/
 
 Once installed/opened once, the service worker keeps the app working
 offline. Everything still runs on-device; nothing is sent anywhere.
+After installing, the top button changes to **✓ Open app** in the
+browser (and disappears inside the installed app) — no need to
+install twice; just tap the LinkShield icon on your home screen.
 
 ## Try it
 
