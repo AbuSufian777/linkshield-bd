@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LinkShield BD — Check a link before you tap | লিংক যাচাই</title>
 <meta name="description" content="Free toolkit for students in Bangladesh: phishing link checker, bulk link check, scam SMS analyzer, QR checking, password lab and encode/decode tools with Bangla explanations. Runs fully on your device.">
 <meta name="keywords" content="phishing checker Bangladesh, fake bKash link, Nagad scam, QR code checker, password checker, Bangla, LinkShield BD">
@@ -21,14 +21,20 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LinkShield BD">
 <meta property="og:title" content="LinkShield BD — Check a link before you tap">
-<meta property="og:description" content="Fake bKash/Nagad link checker, QR checker, password lab and decode toolkit. Bangla + English, free, on-device.">
+<meta property="og:description" content="Fake bKash/Nagad link checker, QR checker, password lab and decode toolkit. 8 languages, free, on-device.">
 <meta property="og:url" content="https://abusufian777.github.io/linkshield-bd/">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="bn_BD">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="LinkShield BD — Check a link before you tap">
-<meta name="twitter:description" content="Phishing, QR, password and decode toolkit for Bangladesh students. Bangla + English.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LinkShield BD","url":"https://abusufian777.github.io/linkshield-bd/","applicationCategory":"SecurityApplication","operatingSystem":"Any","inLanguage":["en","bn"],"offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"author":{"@type":"Person","name":"Abu Sufian"}}</script>
+<meta name="twitter:description" content="Phishing, QR, password and decode toolkit for Bangladesh students. 8 languages.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LinkShield BD","url":"https://abusufian777.github.io/linkshield-bd/","applicationCategory":"SecurityApplication","operatingSystem":"Any","inLanguage":["en","bn","hi","ar","zh","ja","ru","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"author":{"@type":"Person","name":"Abu Sufian"}}</script>
 <style>
 /* LinkShield BD — editorial cyber poster style.
    All CSS lives in this file on purpose: the page must look right
@@ -355,7 +361,15 @@ body.light .footer-btn-primary{color:#fff}
 .skip{position:absolute;left:16px;top:-60px;z-index:10;background:var(--red);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none;transition:top .2s}
 .skip:focus{top:14px}
 :focus-visible{outline:3px solid var(--warn);outline-offset:3px}
-#langBtn{width:auto;flex:0 0 auto;padding:9px 16px;font-size:14px;line-height:1}
+#langSelect{width:auto;flex:0 0 auto;padding:8px 10px;font-size:14px;line-height:1;border-radius:999px;border:1px solid var(--line);background:rgba(10,5,7,.55);color:var(--paper);font-weight:700;cursor:pointer}
+body.light #langSelect{background:#fff;color:#2b060d}
+/* iOS notch / home-indicator safe areas */
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(64px,env(safe-area-inset-bottom))}
+.topbar{padding-top:max(10px,env(safe-area-inset-top))}
+/* Arabic RTL: mirror layout, keep URLs/code LTR */
+[dir="rtl"] .hist,[dir="rtl"] .bulkitem{text-align:right}
+[dir="rtl"] .histUrl,[dir="rtl"] input[type="text"],[dir="rtl"] .anatomy{direction:ltr;unicode-bidi:embed}
+[dir="rtl"] .skip{left:auto;right:16px}
 .chips{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:18px}
 .chips .note{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
 .chip{padding:9px 16px;font-size:14px;background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--paper)}
@@ -405,7 +419,7 @@ input[type=range]{padding:0;accent-color:var(--red);height:34px}
   .topbar-brand span{display:none} /* shield icon only — room for the buttons */
   .topbar-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .topbar-btn{width:auto;flex:0 0 auto;padding:9px 13px;font-size:13px}
-  .topbar #langBtn,.topbar #themeBtn{width:auto;flex:0 0 auto;padding:9px 13px;font-size:13px}
+  .topbar #langSelect,.topbar #themeBtn{width:auto;flex:0 0 auto;padding:9px 13px;font-size:13px}
   .meta button{width:auto;flex:0 0 auto}
 }
 /* calm light theme */
@@ -511,7 +525,12 @@ body.light .install-box b{color:#2b060d}
       <a id="downloadAppBtn" class="topbar-btn topbar-download" href="https://github.com/AbuSufian777/linkshield-bd/releases/latest/download/LinkShield-BD.apk" data-i18n="downloadApp">⬇ Download APK</a>
       <button id="shareAppBtnTop" type="button" class="topbar-btn topbar-share" data-i18n="shareApp">↗ Share</button>
       <button id="themeBtn" type="button" class="ghostbtn" aria-pressed="false" data-i18n="theme">☀ Calm</button>
-      <button id="langBtn" type="button" aria-pressed="false" aria-label="Switch language / ভাষা বদলান">বাংলা</button>
+      <select id="langSelect" aria-label="Language / ভাষা / भाषा / اللغة">
+        <option value="en">English</option><option value="bn">বাংলা</option>
+        <option value="hi">हिन्दी</option><option value="ar">العربية</option>
+        <option value="zh">中文</option><option value="ja">日本語</option>
+        <option value="ru">Русский</option><option value="fr">Français</option>
+      </select>
     </nav>
   </div>
 
@@ -671,7 +690,7 @@ body.light .install-box b{color:#2b060d}
     <div class="pills">
       <span class="pill hot" data-i18n="pill1">7 tools · 1 page</span>
       <span class="pill" data-i18n="pill2">Fake bKash / Nagad detector</span>
-      <span class="pill" data-i18n="pill3">Bangla + English</span>
+      <span class="pill" data-i18n="pill3">8 languages</span>
       <span class="pill" data-i18n="pill4">Works offline</span>
     </div>
     <p class="note" data-i18n="note">▸ Everything runs on your device. No data is sent anywhere.</p>
@@ -827,7 +846,7 @@ body.light .install-box b{color:#2b060d}
     <span data-i18n="footerB">Open source · MIT license</span>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">LinkShield BD v1.9.0</span>
+      <span id="appVersion" class="app-version">LinkShield BD v2.0.0</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>
       <button id="downloadResetBtn" type="button" class="check-update" data-i18n="downloadAgain" hidden>APK did not download? Show button again</button>

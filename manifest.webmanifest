@@ -1,9 +1,9 @@
 {
   "name": "LinkShield BD",
   "short_name": "LinkShield",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "id": "./",
-  "description": "Check a link before you tap. Phishing, scam SMS, QR, password and decode toolkit for Bangladesh students.",
+  "description": "Check a link before you tap. Phishing, scam SMS, Telegram bot, QR, password and decode toolkit in 8 languages.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

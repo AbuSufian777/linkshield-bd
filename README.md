@@ -104,9 +104,21 @@ that tells you what a mystery string probably is and one-tap copy. It
 also reminds you of the important part: encoding is **not**
 encryption. Anyone can decode Base64.
 
-**Bangla / English.** One tap switches the whole page — buttons,
-explanations and every risk reason — between English and বাংলা. The
-choice is remembered on the device.
+**8 languages.** The language menu (top bar) switches the whole
+page — buttons, explanations and every risk reason — between English,
+বাংলা, हिन्दी, العربية (right-to-left), 中文, 日本語, Русский and
+Français. The choice is remembered on the device. Detector reasons
+are translated by template with an English fallback, so nothing ever
+shows a raw key.
+
+**Telegram bot links.** Real Telegram links use `t.me`,
+`telegram.me` or `telegram.org`. A bot username ending in `bot` is
+normal and is **not** flagged just for being a bot; known official
+bots (like @BotFather) are recognised, and other bots get an honest
+note: the owner cannot be verified offline, so check the verified
+badge inside the Telegram app. A bot/link asking for an OTP,
+password or crypto seed phrase is high risk, and fake Telegram
+look-alike domains are called out.
 
 ## Install it (Android APK · iPhone · Windows · Mac · Linux)
 
@@ -126,7 +138,9 @@ downloaded/installed, it disappears, so nobody downloads twice.
   **Safari** → **Share** → *Add to Home Screen* → *Add*. (Apple does
   not allow APK/sideload installs.)
 - **Windows / Mac / Linux:** the same top button installs the web app
-  in Chrome/Edge (or use the address-bar install icon).
+  in Chrome/Chromium/Edge (or use the address-bar install icon →
+  *Install LinkShield BD*). On Linux it then appears in the app menu
+  like a normal app.
 
 Tap **↗ Share** (top bar or footer) to send LinkShield to friends
 and family — it opens the phone share sheet (Messenger, WhatsApp, …),
@@ -138,6 +152,35 @@ device). If a download was cancelled, a small *"APK did not download?
 Show button again"* link at the very bottom brings it back.
 Links and passwords still run only on-device and are never sent
 anywhere; the only exception is the anonymous public totals below.
+
+## Chrome extension
+
+Same checker, one click away in Chrome. Click the shield to check
+the page you are on, paste any link into the popup, or right-click a
+link and choose **Check with LinkShield BD**. The risk score shows on
+the toolbar badge. The same 8 languages are included, and the checking
+still happens on your device — the extension only asks for
+`activeTab`, `contextMenus` and `storage`. No tracking, no account,
+no password access.
+
+It is not on the Chrome Web Store yet, so install it by hand (2 minutes):
+
+1. Download **LinkShield-BD-extension.zip** from this repo and unzip it.
+   (Or clone the repo and use the `extension/` folder as it is.)
+2. Open `chrome://extensions` in Chrome.
+3. Turn on **Developer mode** (top-right switch).
+4. Click **Load unpacked** and pick the unzipped folder — the one
+   with `manifest.json` inside.
+5. Pin the shield icon from the puzzle-piece menu, then click it on
+   any page.
+
+On **Linux** the same steps work in Chrome/Chromium: unzip, open
+`chrome://extensions` (Chromium: `chromium://extensions` also works
+in most builds), Developer mode → **Load unpacked**.
+
+Chrome may warn about developer-mode extensions when it starts.
+That is normal for anything installed outside the Web Store; the
+code is all in [`extension/`](extension/) if you want to read it first.
 
 ## Public totals — total users, opens and time (anonymous)
 
@@ -157,7 +200,7 @@ them).
 
 ## Updates — how a new version reaches your phone
 
-Current version: **v1.9.0** (shown at the bottom of the page).
+Current version: **v2.0.0** (shown at the bottom of the page).
 
 No app store, no reinstalling. When a new version is published:
 
@@ -181,7 +224,7 @@ new APK download needed for normal updates.
 
 ### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
 
-বর্তমান সংস্করণ: **v1.9.0** (পেজের একদম নিচে দেখা যায়)।
+বর্তমান সংস্করণ: **v2.0.0** (পেজের একদম নিচে দেখা যায়)।
 
 অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
 
@@ -264,7 +307,8 @@ exact layout to capture for the repo page.
 
 ## Roadmap
 
-- [x] Bangla (বাংলা) language toggle — full page, including reasons
+- [x] 8 languages (English, বাংলা, हिन्दी, العربية RTL, 中文, 日本語, Русский, Français) — full page, including reasons
+- [x] Telegram bot link intelligence — official bots, fake domains, OTP/seed-phrase bots
 - [x] QR code link checking (scan before you pay)
 - [x] Scam examples, shareable reports, on-device history
 - [x] Look-alike/typosquat and subdomain-trick detection
@@ -281,7 +325,7 @@ exact layout to capture for the repo page.
       in the chat and it is checked with the same detector (no external API)
 - [x] One top download button — Android APK from GitHub Release (hides after download/install) + PWA install on iPhone/desktop
 - [x] In-app updates — update banner, version display, check-for-updates button (Bangla/English)
-- [ ] Browser extension version
+- [x] Browser extension version — Chrome extension in `extension/` + `LinkShield-BD-extension.zip`
 
 ## Author
 

@@ -1,6 +1,6 @@
 // LinkShield BD service worker — offline app shell for Android, iPhone, Windows, macOS and Linux.
-const VERSION = "1.9.0"; // keep in sync with APP_VERSION in app.js
-const CACHE = "linkshield-bd-v11"; // bump on every release so old caches are dropped
+const VERSION = "2.0.0"; // keep in sync with APP_VERSION in app.js
+const CACHE = "linkshield-bd-v12"; // bump on every release so old caches are dropped
 const ASSETS = ["./", "./index.html", "./app.js", "./manifest.webmanifest",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
