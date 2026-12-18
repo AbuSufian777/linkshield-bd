@@ -1,7 +1,7 @@
 {
   "name": "LinkShield BD",
   "short_name": "LinkShield",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "id": "./",
   "description": "Check a link before you tap. Phishing, scam SMS, Telegram bot, QR, password and decode toolkit in 8 languages.",
   "start_url": "./",

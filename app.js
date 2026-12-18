@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.1.6";
+const APP_VERSION = "2.1.7";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -1388,6 +1388,7 @@ if (typeof document !== "undefined") {
       : ("Notification" in window && Notification.permission === "granted");
     btn.textContent = on ? t("notifyOn") : t("notifyBtn");
     btn.disabled = !!on;
+    btn.hidden = !!on; // already on: nothing left to enable, hide it
   }
   window.__linkshieldNotificationPermission = (granted, canAskAgain) => {
     renderNotifyBtn();
