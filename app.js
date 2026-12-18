@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.2.1";
+const APP_VERSION = "2.2.2";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -2191,7 +2191,14 @@ if (typeof document !== "undefined") {
   function quizHandle(msg) {
     const bn = lang === "bn";
     const low = msg.toLowerCase();
-    if (/maths? (quiz|problem|test)|solve.*maths|গণিত|অঙ্ক/.test(low) && !/\d/.test(msg)) return newQuizQuestion();
+    if (/maths? (quiz|problem|test)|solve.*maths|গণিত|অঙ্ক/.test(low) && !/\d/.test(msg)) {
+      if (quiz) {
+        const prev = quiz; quiz = null;
+        return (bn ? "😄 পারেন না ভালো কথা, বলবেন তো যে আমি পারি না! আগেরটার উত্তর ছিল: " : "😄 Could not do it? Just say so! The previous answer was: ")
+          + prev.expr + " = " + prev.answer + "\n" + newQuizQuestion();
+      }
+      return newQuizQuestion();
+    }
     if (quiz && /^-?[\d০-৯]+(\.\d+)?$/.test(msg.replace(/,/g, ""))) {
       const given = Number(msg.replace(/,/g, "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)));
       const done = quiz; quiz = null;
@@ -2201,7 +2208,11 @@ if (typeof document !== "undefined") {
         return (bn ? "✅ ঠিক! +" : "✅ Correct! +") + done.points + (bn ? " পয়েন্ট। মোট স্কোর: " : " points. Total score: ") + total
           + "\n" + newQuizQuestion();
       }
-      return (bn ? "❌ হলো না। " : "❌ Not quite. ") + done.expr + " = " + done.answer
+      const teaseBn = ["😄 ছি! এত সোজা জিনিস পারলেন না?", "😄 আরে! এটা তো পানির মতো সোজা ছিল!", "😄 হায় হায়! ক্যালকুলেটরও হাসতেছে!", "😄 ছি ছি! স্ক্যামারও এই হিসাব পারে!"];
+      const teaseEn = ["😄 Oh no! Such an easy one and you missed it?", "😄 That was as easy as water!", "😄 Even the calculator is laughing!", "😄 Even a scammer can do this maths!"];
+      const tease = (bn ? teaseBn : teaseEn)[Math.floor(Math.random() * 4)];
+      return (bn ? "❌ হলো না। সঠিক উত্তর: " : "❌ Not quite. Correct answer: ") + done.expr + " = " + done.answer
+        + "\n" + tease
         + (bn ? "\nআরেকটা দিচ্ছি:\n" : "\nHere is another:\n") + newQuizQuestion();
     }
     if (/^(stop|quit|বন্ধ|থামো)/.test(low) && quiz) { quiz = null; return bn ? "কুইজ বন্ধ। মোট স্কোর: " + quizScore() : "Quiz stopped. Total score: " + quizScore(); }
