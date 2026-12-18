@@ -96,6 +96,11 @@ body::after{ /* scanline sweep */
   box-shadow:0 8px 24px rgba(255,34,51,.45);
 }
 .topbar-download[hidden]{display:none}
+.topbar-share{
+  color:var(--paper);background:rgba(255,245,242,.08);
+  border:1px solid rgba(255,90,60,.65);cursor:pointer;font-family:inherit;
+}
+body.light .topbar-share{color:#2b060d;background:rgba(255,255,255,.75)}
 .topbar-install{
   color:var(--paper);background:rgba(255,245,242,.08);
   border:1px solid rgba(255,90,60,.65);cursor:pointer;
@@ -330,6 +335,7 @@ footer b{color:var(--paper)}
   transition:transform .2s,border-color .2s,box-shadow .2s;
 }
 .footer-btn:hover{transform:translateY(-2px);border-color:var(--red2);box-shadow:0 10px 26px rgba(255,34,51,.32)}
+.footer-share{background:transparent;cursor:pointer;font:inherit;text-transform:uppercase;letter-spacing:.08em}
 .footer-btn-primary{
   background:linear-gradient(90deg,var(--red),var(--red2));border-color:transparent;color:#fff;
   box-shadow:0 10px 28px rgba(255,34,51,.35);
@@ -503,6 +509,7 @@ body.light .install-box b{color:#2b060d}
     </a>
     <nav class="topbar-actions" aria-label="Download and display options">
       <a id="downloadAppBtn" class="topbar-btn topbar-download" href="https://github.com/AbuSufian777/linkshield-bd/releases/latest/download/LinkShield-BD.apk" data-i18n="downloadApp">⬇ Download APK</a>
+      <button id="shareAppBtnTop" type="button" class="topbar-btn topbar-share" data-i18n="shareApp">↗ Share</button>
       <button id="themeBtn" type="button" class="ghostbtn" aria-pressed="false" data-i18n="theme">☀ Calm</button>
       <button id="langBtn" type="button" aria-pressed="false" aria-label="Switch language / ভাষা বদলান">বাংলা</button>
     </nav>
@@ -820,7 +827,7 @@ body.light .install-box b{color:#2b060d}
     <span data-i18n="footerB">Open source · MIT license</span>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">LinkShield BD v1.8.1</span>
+      <span id="appVersion" class="app-version">LinkShield BD v1.8.2</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>
       <button id="downloadResetBtn" type="button" class="check-update" data-i18n="downloadAgain" hidden>APK did not download? Show button again</button>
@@ -828,6 +835,7 @@ body.light .install-box b{color:#2b060d}
     <nav class="footer-links" aria-label="GitHub links">
       <a class="footer-btn footer-btn-primary" href="https://github.com/AbuSufian777" target="_blank" rel="noopener noreferrer" data-i18n="footerProfile">GitHub profile ↗</a>
       <a class="footer-btn" href="https://github.com/AbuSufian777/linkshield-bd" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">Project repository ↗</a>
+      <button id="shareAppBtnFooter" type="button" class="footer-btn footer-share" data-i18n="shareApp">↗ Share</button>
     </nav>
   </footer>
 </div>

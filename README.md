@@ -128,6 +128,10 @@ downloaded/installed, it disappears, so nobody downloads twice.
 - **Windows / Mac / Linux:** the same top button installs the web app
   in Chrome/Edge (or use the address-bar install icon).
 
+Tap **↗ Share** (top bar or footer) to send LinkShield to friends
+and family — it opens the phone share sheet (Messenger, WhatsApp, …),
+or copies the live link where sharing is not available.
+
 Once downloaded or installed, the top button hides itself (the page
 detects the installed app / APK and remembers the download on that
 device). If a download was cancelled, a small *"APK did not download?
@@ -153,7 +157,7 @@ them).
 
 ## Updates — how a new version reaches your phone
 
-Current version: **v1.8.1** (shown at the bottom of the page).
+Current version: **v1.8.2** (shown at the bottom of the page).
 
 No app store, no reinstalling. When a new version is published:
 
@@ -177,7 +181,7 @@ new APK download needed for normal updates.
 
 ### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
 
-বর্তমান সংস্করণ: **v1.8.1** (পেজের একদম নিচে দেখা যায়)।
+বর্তমান সংস্করণ: **v1.8.2** (পেজের একদম নিচে দেখা যায়)।
 
 অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
 

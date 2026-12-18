@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "1.8.1";
+const APP_VERSION = "1.8.2";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -620,6 +620,20 @@ function buildReport(input, r, lang) {
   return lines.join("\n");
 }
 
+// Share the app itself (top + footer buttons). Always the live link,
+// even from the APK / offline copy, so friends land on the newest page.
+const SITE_URL = "https://abusufian777.github.io/linkshield-bd/";
+function buildSharePayload(lang) {
+  const bn = lang === "bn";
+  return {
+    title: "LinkShield BD",
+    text: bn
+      ? "🛡️ LinkShield BD — ট্যাপ করার আগে লিংক যাচাই করুন, ভুয়া bKash/Nagad ও প্রতারণার SMS ধরুন। ফ্রি, বাংলা+English:"
+      : "🛡️ LinkShield BD — check a link before you tap. Catch fake bKash/Nagad and scam SMS. Free, Bangla + English:",
+    url: SITE_URL
+  };
+}
+
 // History: newest first, no duplicates, capped. Pure so it can be tested.
 function addHistory(list, item, cap) {
   const rest = (list || []).filter(x => x.url !== item.url);
@@ -870,6 +884,7 @@ if (typeof document !== "undefined") {
       examples: "Try a scam example:", ex1: "Fake bKash bonus", ex2: "Fake scholarship", ex3: "Shortened link", ex4: "Real bKash",
       qr: "Check a QR code image", qrNote: "Upload or paste a QR screenshot. The link inside is checked before you open it. (Chrome / Edge)",
       copyReport: "Copy report", shareReport: "Share report", copied: "Copied ✓",
+      shareApp: "↗ Share", linkCopied: "Link copied ✓",
       history: "Recent checks (only on this device)", clearHistory: "Clear history", noHistory: "Nothing checked yet.",
       t2tag: "Password lab", t2h: "Password strength",
       t2p: "Type a password to test it. It never leaves your device.",
@@ -943,6 +958,7 @@ if (typeof document !== "undefined") {
       examples: "প্রতারণার উদাহরণ দেখুন:", ex1: "ভুয়া bKash বোনাস", ex2: "ভুয়া স্কলারশিপ", ex3: "ছোট করা লিংক", ex4: "আসল bKash",
       qr: "QR কোডের ছবি যাচাই", qrNote: "QR স্ক্রিনশট আপলোড বা পেস্ট করুন। ভেতরের লিংক খোলার আগেই যাচাই হবে। (Chrome / Edge)",
       copyReport: "রিপোর্ট কপি", shareReport: "রিপোর্ট শেয়ার", copied: "কপি হয়েছে ✓",
+      shareApp: "↗ শেয়ার করুন", linkCopied: "লিংক কপি হয়েছে ✓",
       history: "সাম্প্রতিক যাচাই (শুধু এই ডিভাইসে)", clearHistory: "ইতিহাস মুছুন", noHistory: "এখনো কিছু যাচাই করা হয়নি।",
       t2tag: "পাসওয়ার্ড ল্যাব", t2h: "পাসওয়ার্ডের শক্তি",
       t2p: "পরীক্ষা করতে পাসওয়ার্ড লিখুন। এটি আপনার ডিভাইস ছেড়ে যায় না।",
@@ -1300,17 +1316,31 @@ if (typeof document !== "undefined") {
   });
   $("clearHistory").onclick = () => { store.set("linkshield-history", []); renderHistory(); };
 
-  async function copyText(text, btn) {
+  async function copyText(text, btn, doneKey) {
     try { await navigator.clipboard.writeText(text); } catch (e) {
       const ta = document.createElement("textarea");
       ta.value = text; document.body.appendChild(ta); ta.select();
       document.execCommand("copy"); ta.remove();
     }
-    if (btn) { const old = btn.textContent; btn.textContent = t("copied");
+    if (btn) { const old = btn.textContent; btn.textContent = t(doneKey || "copied");
       setTimeout(() => { btn.textContent = old; }, 1600); }
   }
   $("copyReportBtn").onclick = e => lastCheck &&
     copyText(buildReport(lastCheck.input, lastCheck.result, lang), e.currentTarget);
+  // Share LinkShield itself: phone share sheet (Messenger/WhatsApp/…)
+  // where available; otherwise copy the link so it can be pasted.
+  async function shareApp(btn) {
+    const payload = buildSharePayload(lang);
+    if (navigator.share) {
+      try { await navigator.share(payload); return; }
+      catch (err) {
+        if (err && err.name === "AbortError") return; // user closed sheet
+      }
+    }
+    copyText(payload.text + "\n" + payload.url, btn, "linkCopied");
+  }
+  $("shareAppBtnTop").onclick = e => shareApp(e.currentTarget);
+  $("shareAppBtnFooter").onclick = e => shareApp(e.currentTarget);
   $("shareReportBtn").onclick = async e => {
     if (!lastCheck) return;
     const text = buildReport(lastCheck.input, lastCheck.result, lang);
@@ -1597,5 +1627,6 @@ if (typeof module !== "undefined") {
   module.exports = { checkUrl, checkPassword, makePassword, codecs, guessEncoding,
     buildReport, addHistory, APP_VERSION, entropyBits, editDistance, sha256Hex,
     extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply,
-    statsUrl, shouldCountStats, formatUsageHours, STATS_NS, STATS_KEYS };
+    statsUrl, shouldCountStats, formatUsageHours, STATS_NS, STATS_KEYS,
+    SITE_URL, buildSharePayload };
 }
