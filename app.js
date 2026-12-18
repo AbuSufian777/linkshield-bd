@@ -1007,6 +1007,77 @@ const CHAT_INTENTS = [
     bn: "আমি পারি: ১) বসানো যেকোনো লিংক যাচাই, ২) OTP/PIN নিরাপত্তা বোঝানো, ৩) ভুয়া bKash/Nagad লিংক ধরা, ৪) পাসওয়ার্ড, QR ও স্কলারশিপ প্রতারণায় সাহায্য। একটি লিংক বসিয়ে দেখুন।" }
 ];
 
+// ---- Shield Assistant general answers: safe maths + small talk ----
+// Tiny recursive-descent calculator (no eval): + - * / % parentheses,
+// decimals, Bangla digits (০-৯), × ÷, and "a% of b". Anything else is
+// rejected, so chat text can never run as code.
+function evalMath(raw) {
+  let t = String(raw || "")
+    .replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d))
+    .replace(/×/g, "*").replace(/÷/g, "/").replace(/,/g, "")
+    .toLowerCase()
+    .replace(/what is|calculate|how much is|equals?|কত হয়|কত|হিসাব করো|যোগফল/g, " ")
+    .replace(/\?/g, " ").trim();
+  const pct = t.match(/^(-?[\d.]+)\s*%\s*(of|এর)\s*(-?[\d.]+)$/);
+  if (pct) return { expr: pct[1] + "% of " + pct[3], value: parseFloat(pct[1]) / 100 * parseFloat(pct[3]) };
+  t = t.replace(/(\d)\s*x\s*(\d)/g, "$1*$2").replace(/\s+/g, "");
+  if (!/^[0-9+\-*/().%]+$/.test(t) || !/[+\-*/%]/.test(t.slice(1))) return null;
+  let i = 0;
+  function parseExpr() {
+    let v = parseTerm();
+    while (t[i] === "+" || t[i] === "-") { const op = t[i++]; const r = parseTerm(); v = op === "+" ? v + r : v - r; }
+    return v;
+  }
+  function parseTerm() {
+    let v = parseFactor();
+    while (t[i] === "*" || t[i] === "/" || t[i] === "%") {
+      const op = t[i++]; const r = parseFactor();
+      v = op === "*" ? v * r : op === "/" ? v / r : v % r;
+    }
+    return v;
+  }
+  function parseFactor() {
+    if (t[i] === "-") { i++; return -parseFactor(); }
+    if (t[i] === "+") { i++; return parseFactor(); }
+    if (t[i] === "(") { i++; const v = parseExpr(); if (t[i] !== ")") throw 0; i++; return v; }
+    const m = t.slice(i).match(/^\d*\.?\d+/);
+    if (!m) throw 0;
+    i += m[0].length;
+    return parseFloat(m[0]);
+  }
+  try {
+    const v = parseExpr();
+    if (i !== t.length || !isFinite(v)) return null;
+    return { expr: t.replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/([+\-%])/g, " $1 "),
+             value: Math.round(v * 1e10) / 1e10 };
+  } catch (e) { return null; }
+}
+function generalChatReply(input, bn) {
+  const math = evalMath(input);
+  if (math) return "🧮 " + math.expr + " = " + math.value;
+  const t = input.toLowerCase();
+  if (/how are you|kemon acho|কেমন আছো|কেমন আছেন/.test(t))
+    return bn ? "আমি ভালো আছি, ধন্যবাদ! 😊 লিংক যাচাই, যোগ-বিয়োগ, বা নিরাপত্তা নিয়ে কিছু জিজ্ঞেস করুন।"
+              : "I am doing well, thanks! 😊 Ask me to check a link, do some maths, or about online safety.";
+  if (/what.*(date|day is it)|today.*date|আজ.*তারিখ|আজ কী বার/.test(t)) {
+    const d = new Date();
+    return "📅 " + d.toLocaleDateString(bn ? "bn-BD" : "en-GB",
+      { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  if (/what.*time|কয়টা বাজে|সময় কত/.test(t))
+    return "🕐 " + new Date().toLocaleTimeString(bn ? "bn-BD" : "en-GB",
+      { hour: "numeric", minute: "2-digit" });
+  if (/joke|funny|কৌতুক|হাসির/.test(t))
+    return bn ? "😄 ফিশিং লিংক কেন সবসময় তাড়াহুড়া করে? কারণ সে জানে, ভাবলেই ধরা পড়বে!"
+              : "😄 Why do phishing links always rush you? Because they know you would spot them if you stopped to think!";
+  if (/capital of bangladesh|বাংলাদেশের রাজধানী/.test(t))
+    return bn ? "বাংলাদেশের রাজধানী ঢাকা।" : "The capital of Bangladesh is Dhaka.";
+  if (/weather|আবহাওয়া/.test(t))
+    return bn ? "আমি অফলাইনে চলি, তাই লাইভ আবহাওয়া জানি না। আবহাওয়ার অ্যাপ বা bmd.gov.bd দেখুন।"
+              : "I run offline, so I do not know live weather. Check a weather app or bmd.gov.bd.";
+  return null;
+}
+
 function chatReply(text, lang) {
   const bn = lang === "bn"; // intents: bn/en native, other langs use EN text + localized link verdicts
   const input = String(text || "").trim();
@@ -1027,6 +1098,8 @@ function chatReply(text, lang) {
         : (bn ? "✅ বড় কোনো ঝুঁকির লক্ষণ পাইনি, তবু প্রেরক যাচাই করুন।" : "✅ No big warning signs found, still verify the sender.");
     return lines.join("\n\n") + "\n\n" + advice;
   }
+  const general = generalChatReply(input, bn);
+  if (general) return general;
   for (const intent of CHAT_INTENTS) {
     if (intent.re.test(input)) return bn ? intent.bn : intent.en;
   }
@@ -1154,7 +1227,7 @@ if (typeof document !== "undefined") {
       chatOpen: "Chat with Shield Assistant", chatClose: "Close chat",
       chatHello: "Hello! Paste any suspicious link here and I will check it. Or tap a question below.",
       chipLink: "Check a link", chipOtp: "OTP safety", chipBkash: "Fake bKash?",
-      chipPw: "Strong password", chipQr: "QR safety",
+      chipPw: "Strong password", chipQr: "QR safety", chipMath: "🧮 12 × 8 = ?", chipJoke: "😄 Tell a joke",
       statsTag: "Community totals · public", statsH: "Used by people like you",
       statsP: "Everyone sees the same three totals. No name, account, device ID or fingerprint is sent — just +1 counts. \u201CUsers\u201D means first-time browsers/devices, so it is approximate.",
       statsUsers: "total users (approx.)", statsOpens: "total opens", statsHours: "total time used",
@@ -1241,7 +1314,7 @@ if (typeof document !== "undefined") {
       chatOpen: "শিল্ড সহকারীর সাথে চ্যাট", chatClose: "চ্যাট বন্ধ করুন",
       chatHello: "হ্যালো! সন্দেহজনক লিংক এখানে বসান, আমি যাচাই করে দেব। অথবা নিচের প্রশ্নে ট্যাপ করুন।",
       chipLink: "লিংক যাচাই", chipOtp: "OTP নিরাপত্তা", chipBkash: "ভুয়া bKash?",
-      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা",
+      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা", chipMath: "🧮 ১২ × ৮ = ?", chipJoke: "😄 কৌতুক বলো",
       statsTag: "সবার মোট ব্যবহার · প্রকাশ্য", statsH: "আপনার মতো মানুষের ব্যবহার",
       statsP: "সবাই একই তিনটি মোট সংখ্যা দেখেন। নাম, অ্যাকাউন্ট, ডিভাইস আইডি বা ফিঙ্গারপ্রিন্ট পাঠানো হয় না — শুধু +১ গোনা হয়। \u201Cব্যবহারকারী\u201D মানে প্রথমবারের ব্রাউজার/ডিভাইস, তাই সংখ্যাটি আনুমানিক।",
       statsUsers: "মোট ব্যবহারকারী (আনুমানিক)", statsOpens: "মোট খোলা হয়েছে", statsHours: "মোট ব্যবহারের সময়",
@@ -1940,7 +2013,9 @@ if (typeof document !== "undefined") {
     ["chipOtp", "OTP safety"],
     ["chipBkash", "Is this bKash link real?"],
     ["chipPw", "How to make a strong password?"],
-    ["chipQr", "QR code safety"]
+    ["chipQr", "QR code safety"],
+    ["chipMath", "12 × 8 = ?"],
+    ["chipJoke", "Tell me a joke"]
   ];
   function renderChatStatic() {
     $("chatFab").setAttribute("aria-label", t("chatOpen"));
@@ -2076,7 +2151,7 @@ if (typeof document !== "undefined") {
 if (typeof module !== "undefined") {
   module.exports = { checkUrl, checkPassword, makePassword, codecs, guessEncoding,
     buildReport, addHistory, APP_VERSION, entropyBits, editDistance, sha256Hex,
-    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply,
+    extractUrls, analyzeMessage, checkBulk, buildBulkReport, buildMessageReport, chatReply, evalMath,
     statsUrl, shouldCountStats, formatUsageHours, STATS_NS, STATS_KEYS,
     SITE_URL, buildSharePayload, defangUrl, urlAnatomy, confidenceFor,
     LANGS, LANG_ORDER, EXTRA_I18N, localizeLevel, localizeReason, localizeReasons, localizeTips };
