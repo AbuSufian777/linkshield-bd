@@ -1067,9 +1067,35 @@ function generalChatReply(input, bn) {
   if (/what.*time|কয়টা বাজে|সময় কত/.test(t))
     return "🕐 " + new Date().toLocaleTimeString(bn ? "bn-BD" : "en-GB",
       { hour: "numeric", minute: "2-digit" });
-  if (/joke|funny|কৌতুক|হাসির/.test(t))
-    return bn ? "😄 ফিশিং লিংক কেন সবসময় তাড়াহুড়া করে? কারণ সে জানে, ভাবলেই ধরা পড়বে!"
-              : "😄 Why do phishing links always rush you? Because they know you would spot them if you stopped to think!";
+  if (/joke|funny|কৌতুক|হাসির/.test(t)) {
+    const jokes = bn ? [
+      "😄 ফিশিং লিংক কেন সবসময় তাড়াহুড়া করে? কারণ সে জানে, ভাবলেই ধরা পড়বে!",
+      "😄 কম্পিউটার কেন ডাক্তারের কাছে গেল? ভাইরাস ধরেছিল!",
+      "😄 পাসওয়ার্ড কেন জিমে যায়? শক্তিশালী হতে!",
+      "😄 ওয়াই-ফাই কেন লজ্জা পেল? সবাই তার পাসওয়ার্ড জানে!",
+      "😄 হ্যাকার কেন সিঁড়ি ব্যবহার করে না? সে উইন্ডোজ দিয়ে ঢোকে!",
+      "😄 ফোন কেন হাসছিল? কেউ তাকে টিকল অ্যাপ পাঠিয়েছিল!",
+      "😄 কীবোর্ড কেন ঘুমাতে পারল না? তার অনেকগুলো শিফট ছিল!",
+      "😄 স্ক্যামার কেন গণিতে দুর্বল? সে শুধু অন্যের টাকা গুনতে জানে!",
+      "😄 রাউটার আর কম্পিউটারের ঝগড়া কেন? কানেকশন ছিল না!",
+      "😄 অ্যান্টিভাইরাস কেন এত জনপ্রিয়? সে সবাইকে বাঁচায়!"
+    ] : [
+      "😄 Why do phishing links always rush you? Because they know you would spot them if you stopped to think!",
+      "😄 Why did the computer go to the doctor? It caught a virus!",
+      "😄 Why does a password go to the gym? To become strong!",
+      "😄 Why was the Wi-Fi embarrassed? Everyone knew its password!",
+      "😄 Why do hackers never use stairs? They come through Windows!",
+      "😄 Why was the phone laughing? Someone sent it a tickle app!",
+      "😄 Why could the keyboard not sleep? It had too many shifts!",
+      "😄 Why are scammers bad at maths? They only count other people's money!",
+      "😄 Why did the router fight with the computer? There was no connection!",
+      "😄 Why is antivirus so popular? It saves everyone!"
+    ];
+    let i = Math.floor(Math.random() * jokes.length);
+    if (jokes.length > 1 && i === chatReply._lastJoke) i = (i + 1) % jokes.length;
+    chatReply._lastJoke = i;
+    return jokes[i];
+  }
   if (/capital of bangladesh|বাংলাদেশের রাজধানী/.test(t))
     return bn ? "বাংলাদেশের রাজধানী ঢাকা।" : "The capital of Bangladesh is Dhaka.";
   if (/weather|আবহাওয়া/.test(t))
@@ -1247,7 +1273,7 @@ if (typeof document !== "undefined") {
       chatPrivacy: "\uD83D\uDD12 আপনার লেখা আপনার ডিভাইসেই থাকে। নিচের sharing বন্ধই আছে, আপনি চালু করলেই কেবল বেনামি প্রশ্নের ধরন count হবে \u2014 লেখা বা লিংক কখনো নয়।",
       chatShareNote: "Help improve Shield Assistant: share only the anonymous category of your question (e.g. \u201cQR\u201d, \u201cmaths\u201d) \u2014 never your words, links or name. Off unless you turn it on.", chatShareOn: "On \u2713", chatShareOff: "Off",
       chipLink: "Check a link", chipOtp: "OTP safety", chipBkash: "Fake bKash?",
-      chipPw: "Strong password", chipQr: "QR safety", chipMath: "🧮 Random maths", chipJoke: "😄 Tell a joke",
+      chipPw: "Strong password", chipQr: "QR safety", chipMath: "🧮 Maths quiz", chipJoke: "😄 Tell a joke",
       statsTag: "Community totals · public", statsH: "Used by people like you",
       statsP: "Everyone sees the same three totals. No name, account, device ID or fingerprint is sent — just +1 counts. \u201CUsers\u201D means first-time browsers/devices, so it is approximate.",
       statsUsers: "total users (approx.)", statsOpens: "total opens", statsHours: "total time used",
@@ -1336,7 +1362,7 @@ if (typeof document !== "undefined") {
       chatPrivacy: "\uD83D\uDD12 আপনার লেখা আপনার ডিভাইসেই থাকে \u2014 developer এই কথোপকথন দেখতে পারে না। নিচে sharing চালু করলেই কেবল developer বেনামি প্রশ্নের ধরন দেখতে পাবে, আপনার লেখা বা লিংক কখনো নয়।",
       chatShareNote: "Shield Assistant উন্নত করতে সাহায্য করুন: শুধু আপনার প্রশ্নের বেনামি ধরন (যেমন \u201cQR\u201d, \u201cগণিত\u201d) শেয়ার হবে \u2014 আপনার লেখা, লিংক বা নাম কখনো নয়। আপনি চালু না করলে বন্ধই থাকবে।", chatShareOn: "চালু \u2713", chatShareOff: "বন্ধ",
       chipLink: "লিংক যাচাই", chipOtp: "OTP নিরাপত্তা", chipBkash: "ভুয়া bKash?",
-      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা", chipMath: "🧮 এলোমেলো গণিত", chipJoke: "😄 কৌতুক বলো",
+      chipPw: "শক্তিশালী পাসওয়ার্ড", chipQr: "QR নিরাপত্তা", chipMath: "🧮 গণিত কুইজ", chipJoke: "😄 কৌতুক বলো",
       statsTag: "সবার মোট ব্যবহার · প্রকাশ্য", statsH: "আপনার মতো মানুষের ব্যবহার",
       statsP: "সবাই একই তিনটি মোট সংখ্যা দেখেন। নাম, অ্যাকাউন্ট, ডিভাইস আইডি বা ফিঙ্গারপ্রিন্ট পাঠানো হয় না — শুধু +১ গোনা হয়। \u201Cব্যবহারকারী\u201D মানে প্রথমবারের ব্রাউজার/ডিভাইস, তাই সংখ্যাটি আনুমানিক।",
       statsUsers: "মোট ব্যবহারকারী (আনুমানিক)", statsOpens: "মোট খোলা হয়েছে", statsHours: "মোট ব্যবহারের সময়",
@@ -2048,29 +2074,7 @@ if (typeof document !== "undefined") {
     $("chatChips").querySelectorAll(".chat-chip").forEach(b => {
       b.onclick = () => {
         let q = CHAT_CHIPS[Number(b.dataset.chip)][1];
-        if (q === "random-maths") { // a different sum every tap: easy, decimal, percent, hard formula
-          const ri = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-          const pick = Math.random();
-          if (pick < 0.35) { // simple + - × ÷
-            const ops = ["+", "-", "×", "÷"];
-            const op = ops[ri(0, 3)];
-            let a = ri(3, 95), c = ri(2, 32);
-            if (op === "÷") a = c * ri(2, 14);
-            if (op === "-" && c > a) { const tmp = a; a = c; c = tmp; }
-            q = a + " " + op + " " + c + " = ?";
-          } else if (pick < 0.55) { // decimal × ÷
-            const d = (ri(11, 99) / 10).toFixed(1);
-            q = Math.random() < 0.5 ? d + " × " + ri(3, 25) + " = ?"
-              : (ri(2, 30) * 5 / 10).toFixed(1) + " ÷ " + (ri(2, 9) / 10).toFixed(1) + " = ?";
-          } else if (pick < 0.7) { // percent
-            q = ri(5, 90) + "% of " + ri(2, 40) * 10 + " = ?";
-          } else if (pick < 0.85) { // bracket formula
-            q = "(" + ri(12, 89) + " + " + ri(7, 60) + ") × " + ri(3, 12) + " - " + ri(2, 12) * ri(2, 9) + " ÷ " + ri(2, 9) + " = ?";
-          } else { // hard mixed formula
-            const e = ri(2, 9);
-            q = ri(15, 99) + " × " + ri(6, 19) + " + " + (e * ri(3, 15)) + " ÷ " + e + " - " + ri(5, 60) + " = ?";
-          }
-        }
+        if (q === "random-maths") q = lang === "bn" ? "আমি গণিত সমস্যা সমাধান করতে চাই" : "I want to solve a maths problem";
         sendChat(q);
       };
     });
@@ -2098,6 +2102,50 @@ if (typeof document !== "undefined") {
     $("chatMsgs").scrollTop = $("chatMsgs").scrollHeight;
     return div;
   }
+  let quiz = null; // {answer, points, expr}
+  function quizScore() { try { return Number(localStorage.getItem("ls-quiz-score")) || 0; } catch (e) { return 0; } }
+  function newQuizQuestion() {
+    const ri = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+    const hard = Math.random() < 0.45; // hard ones come often
+    let expr;
+    if (!hard) {
+      const ops = ["+", "-", "×", "÷"], op = ops[ri(0, 3)];
+      let a = ri(3, 95), c = ri(2, 32);
+      if (op === "÷") a = c * ri(2, 14);
+      if (op === "-" && c > a) { const tmp = a; a = c; c = tmp; }
+      expr = a + " " + op + " " + c;
+    } else {
+      const kind = ri(0, 3), e = ri(2, 9);
+      if (kind === 0) expr = (ri(11, 99) / 10).toFixed(1) + " × " + ri(3, 25);
+      else if (kind === 1) expr = ri(5, 90) + "% of " + ri(2, 40) * 10;
+      else if (kind === 2) expr = "(" + ri(12, 89) + " + " + ri(7, 60) + ") × " + ri(3, 12) + " - " + (e * ri(2, 12)) + " ÷ " + e;
+      else expr = ri(15, 99) + " × " + ri(6, 19) + " + " + (e * ri(3, 15)) + " ÷ " + e + " - " + ri(5, 60);
+    }
+    quiz = { answer: evalMath(expr), points: hard ? 1 : 0.5, expr };
+    const bn = lang === "bn";
+    return (hard ? (bn ? "🔥 কঠিন প্রশ্ন (১ পয়েন্ট): " : "🔥 Hard one (1 point): ")
+                 : (bn ? "🧮 সহজ প্রশ্ন (০.৫ পয়েন্ট): " : "🧮 Easy one (0.5 point): "))
+      + expr + " = ?" + (bn ? "\nউত্তরটা শুধু সংখ্যায় লিখুন।" : "\nType just the number.");
+  }
+  function quizHandle(msg) {
+    const bn = lang === "bn";
+    const low = msg.toLowerCase();
+    if (/maths? (quiz|problem|test)|solve.*maths|গণিত|অঙ্ক/.test(low) && !/\d/.test(msg)) return newQuizQuestion();
+    if (quiz && /^-?[\d০-৯]+(\.\d+)?$/.test(msg.replace(/,/g, ""))) {
+      const given = Number(msg.replace(/,/g, "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)));
+      const done = quiz; quiz = null;
+      if (Math.abs(given - done.answer) < 0.01) {
+        const total = quizScore() + done.points;
+        try { localStorage.setItem("ls-quiz-score", String(total)); } catch (e) {}
+        return (bn ? "✅ ঠিক! +" : "✅ Correct! +") + done.points + (bn ? " পয়েন্ট। মোট স্কোর: " : " points. Total score: ") + total
+          + "\n" + newQuizQuestion();
+      }
+      return (bn ? "❌ হলো না। " : "❌ Not quite. ") + done.expr + " = " + done.answer
+        + (bn ? "\nআরেকটা দিচ্ছি:\n" : "\nHere is another:\n") + newQuizQuestion();
+    }
+    if (/^(stop|quit|বন্ধ|থামো)/.test(low) && quiz) { quiz = null; return bn ? "কুইজ বন্ধ। মোট স্কোর: " + quizScore() : "Quiz stopped. Total score: " + quizScore(); }
+    return null;
+  }
   function sendChat(text) {
     const msg = String(text || "").trim();
     if (!msg) return;
@@ -2107,7 +2155,7 @@ if (typeof document !== "undefined") {
     const typing = addChatMsg("…", "bot typing");
     setTimeout(() => {
       typing.remove();
-      addChatMsg(chatReply(msg, lang), "bot");
+      addChatMsg(quizHandle(msg) || chatReply(msg, lang), "bot");
     }, 350);
   }
   function toggleChat(open) {
