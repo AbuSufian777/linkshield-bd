@@ -2,20 +2,95 @@
 // Everything runs in the browser. Nothing is sent to a server.
 // History and language choice stay in localStorage on this device only.
 
-const TRUSTED = [
-  "bkash.com", "nagad.com.bd", "rocket.com.bd", "uiu.ac.bd",
-  "google.com", "github.com", "facebook.com", "youtube.com",
-  "gov.bd", "edu.bd", "ac.bd"
-];
-const BRANDS = ["bkash", "nagad", "rocket", "facebook", "google", "youtube", "whatsapp", "telegram"];
+// Official domains we recognise. A brand name anywhere else is a warning.
+// Keep this list conservative: trusting a wrong domain is worse than
+// missing one, so only well-known official domains belong here.
+const BRAND_DOMAINS = {
+  // Bangladesh mobile money / banks / services
+  bkash: ["bkash.com"], nagad: ["nagad.com.bd"], rocket: ["rocket.com.bd"],
+  upay: ["upay.com.bd"], dbbl: ["dbbl.com.bd"], bracbank: ["bracbank.com"],
+  citybank: ["citybankplc.com"], ebl: ["ebl.com.bd"], pubalibank: ["pubalibangla.com"],
+  daraz: ["daraz.com.bd", "daraz.com"], pathao: ["pathao.com"],
+  foodpanda: ["foodpanda.com.bd", "foodpanda.com"], chaldal: ["chaldal.com"],
+  bikroy: ["bikroy.com"], pickaboo: ["pickaboo.com"], startech: ["startech.com.bd"],
+  grameenphone: ["grameenphone.com"], banglalink: ["banglalink.net"],
+  robi: ["robi.com.bd"], teletalk: ["teletalk.com.bd"], uiu: ["uiu.ac.bd"],
+  // global brands students actually get phished with
+  google: ["google.com"], youtube: ["youtube.com", "youtu.be"], gmail: ["gmail.com", "mail.google.com"],
+  facebook: ["facebook.com", "fb.watch"], instagram: ["instagram.com"], whatsapp: ["whatsapp.com", "wa.me"],
+  telegram: ["telegram.org", "t.me"], microsoft: ["microsoft.com", "office.com", "live.com", "outlook.com"],
+  apple: ["apple.com", "icloud.com", "apple.co"], amazon: ["amazon.com", "amzn.to", "a.co"], paypal: ["paypal.com"],
+  netflix: ["netflix.com"], linkedin: ["linkedin.com", "lnkd.in"], twitter: ["twitter.com", "x.com"],
+  tiktok: ["tiktok.com"], snapchat: ["snapchat.com"], discord: ["discord.com"],
+  spotify: ["spotify.com", "spoti.fi"], adobe: ["adobe.com"], dropbox: ["dropbox.com"],
+  zoom: ["zoom.us"], github: ["github.com"], gitlab: ["gitlab.com"],
+  binance: ["binance.com"], coinbase: ["coinbase.com"], metamask: ["metamask.io"],
+  steam: ["steampowered.com", "steamcommunity.com"], roblox: ["roblox.com"],
+  minecraft: ["minecraft.net"], garena: ["garena.com"], dhl: ["dhl.com"],
+  fedex: ["fedex.com"], ups: ["ups.com"], wikipedia: ["wikipedia.org"],
+  openai: ["openai.com", "chatgpt.com"], huggingface: ["huggingface.co"],
+  bbc: ["bbc.com", "bbc.co.uk"], prothomalo: ["prothomalo.com"],
+  payoneer: ["payoneer.com"], wise: ["wise.com"], skrill: ["skrill.com"]
+};
+const TRUSTED = [...new Set([
+  ...Object.values(BRAND_DOMAINS).flat(),
+  "gov.bd", "edu.bd", "ac.bd", "org.bd", "mil.bd", // BD gov / education suffixes
+  "gov.uk", "gov.au", "gov.in", "edu", "gov"
+])];
+const BRANDS = Object.keys(BRAND_DOMAINS);
+// Bait words are matched as whole tokens, so "shopping" does not trip "pin"
+// and "freedom" does not trip "free".
 const BAIT_WORDS = [
-  "free", "bonus", "prize", "winner", "gift", "offer", "cashback",
-  "verify", "login", "secure", "update", "account", "bkash", "nagad",
-  "rocket", "scholarship", "stipend", "job", "lottery", "otp", "pin"
+  "free", "bonus", "prize", "winner", "won", "gift", "offer", "cashback",
+  "verify", "verification", "login", "signin", "secure", "security", "update",
+  "account", "scholarship", "stipend", "upobritti", "lottery", "otp", "pin",
+  "password", "kyc", "claim", "reward", "rewards", "earn", "earning", "income",
+  "job", "jobs", "salary", "loan", "taka", "money", "cash", "refund",
+  "suspended", "locked", "urgent", "official", "support", "helpdesk",
+  "wallet", "payment", "pay", "discount", "sale", "giveaway", "lucky",
+  "ফ্রি", "বোনাস", "উপবৃত্তি", "লটারি", "পুরস্কার", "টাকা", "চাকরি", "জিতুন"
 ];
-const SHORTENERS = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "cutt.ly", "rb.gy", "is.gd", "shorturl.at", "rebrand.ly"];
-const RISKY_TLDS = ["xyz", "top", "click", "loan", "win", "buzz", "icu", "rest", "quest", "sbs", "cfd"];
-const RISKY_FILES = [".apk", ".exe", ".msi", ".scr", ".bat", ".jar", ".dmg", ".zip", ".rar"];
+const SHORTENERS = [
+  "bit.ly", "tinyurl.com", "t.co", "goo.gl", "cutt.ly", "rb.gy", "is.gd",
+  "shorturl.at", "rebrand.ly", "ow.ly", "buff.ly", "tiny.cc", "bl.ink",
+  "short.io", "t.ly", "s.id", "v.gd", "qr.ae", "adf.ly", "bc.vc", "ouo.io",
+  "shorte.st", "linktr.ee", "beacons.ai", "forms.gle", "discord.gg", "clck.ru",
+  "shorten.asia", "surl.li", "dub.sh", "kutt.it", "yourls.org"
+];
+// Free / user-content hosting: anyone can publish here in minutes, so a
+// brand or bait word on one of these deserves extra suspicion. On its own
+// it is only a small note (plenty of honest student projects live here).
+const FREE_HOSTING = [
+  "github.io", "gitlab.io", "netlify.app", "vercel.app", "herokuapp.com",
+  "firebaseapp.com", "web.app", "blogspot.com", "wordpress.com",
+  "sites.google.com", "weebly.com", "wixsite.com", "replit.dev", "repl.co",
+  "glitch.me", "surge.sh", "pages.dev", "workers.dev", "ngrok.io",
+  "ngrok-free.app", "trycloudflare.com", "000webhostapp.com", "epizy.com",
+  "byethost.com", "awardspace.com", "altervista.org", "neocities.org",
+  "codepen.io", "jsfiddle.net", "stackblitz.io", "infinityfreeapp.com",
+  "freehostia.com", "hostingerapp.com", "onrender.com", "railway.app",
+  "fly.dev", "deno.dev", "streamlit.app", "hf.space", "gradio.live",
+  "pythonanywhere.com", "alwaysdata.net", "000webhost.com", "x10host.com"
+];
+const RISKY_TLDS = [
+  "xyz", "top", "click", "loan", "win", "buzz", "icu", "rest", "quest",
+  "sbs", "cfd", "zip", "mov", "tk", "ml", "ga", "cf", "gq", "online",
+  "site", "website", "store", "shop", "live", "pro", "info", "biz",
+  "cc", "me", "fun", "life", "world", "today", "vip", "club", "link"
+];
+const RISKY_FILES = [
+  ".apk", ".exe", ".msi", ".scr", ".bat", ".cmd", ".jar", ".dmg", ".pkg",
+  ".zip", ".rar", ".7z", ".iso", ".vbs", ".js", ".jse", ".wsf", ".ps1",
+  ".hta", ".com", ".pif", ".reg", ".dll", ".sh", ".deb", ".rpm", ".xapk",
+  ".apks", ".ipa", ".mobileconfig"
+];
+// Two-part public suffixes, so bkash.com.evil.com.bd is read correctly.
+const TWO_PART_SUFFIXES = [
+  "com.bd", "org.bd", "gov.bd", "edu.bd", "ac.bd", "net.bd", "mil.bd",
+  "co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au", "co.in",
+  "com.br", "com.cn", "com.sg", "com.my", "co.jp", "co.kr", "com.pk",
+  "com.np", "com.lk", "co.id", "com.ph", "com.vn", "com.tr", "com.eg"
+];
 
 // Small edit-distance check, so "bkahs" / "gogle" style typos get caught.
 function editDistance(a, b) {
@@ -38,84 +113,390 @@ function editDistance(a, b) {
 // Look-alike spelling: 0 for o, 1 for l, rn for m, vv for w, etc.
 function deLookAlike(s) {
   return s.replace(/0/g, "o").replace(/1/g, "l").replace(/3/g, "e")
-    .replace(/5/g, "s").replace(/rn/g, "m").replace(/vv/g, "w").replace(/@/g, "a");
+    .replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t")
+    .replace(/rn/g, "m").replace(/vv/g, "w").replace(/@/g, "a")
+    .replace(/\$/g, "s").replace(/!/g, "i");
+}
+// Homograph skeleton: Cyrillic/Greek/fullwidth letters that look Latin.
+const CONFUSABLES = {
+  "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y",
+  "к": "k", "м": "m", "н": "h", "т": "t", "в": "b", "і": "i", "ј": "j",
+  "ѕ": "s", "һ": "h", "ԁ": "d", "ɡ": "g", "ⅼ": "l", "ο": "o", "α": "a",
+  "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ρ": "p", "τ": "t", "χ": "x",
+  "ω": "w", "ß": "b", "ı": "i", "ℓ": "l", "ο": "o"
+};
+function skeleton(s) {
+  let out = "";
+  for (const ch of String(s).toLowerCase()) {
+    const code = ch.codePointAt(0);
+    if (code >= 0xff01 && code <= 0xff5e) out += String.fromCharCode(code - 0xfee0); // fullwidth
+    else out += CONFUSABLES[ch] || ch;
+  }
+  return deLookAlike(out);
+}
+function shannonEntropy(s) {
+  if (!s) return 0;
+  const freq = {};
+  for (const ch of s) freq[ch] = (freq[ch] || 0) + 1;
+  let h = 0;
+  for (const n of Object.values(freq)) { const p = n / s.length; h -= p * Math.log2(p); }
+  return h;
+}
+function safeDecode(s) {
+  let out = String(s || "");
+  for (let i = 0; i < 3; i++) {
+    try { const next = decodeURIComponent(out); if (next === out) break; out = next; }
+    catch (e) { break; }
+  }
+  return out;
+}
+function wordTokens(s) {
+  return safeDecode(s).toLowerCase().split(/[^a-z0-9\u0980-\u09ff]+/).filter(Boolean);
+}
+function registrableDomain(host) {
+  const labels = host.split(".").filter(Boolean);
+  if (labels.length <= 2) return host;
+  const lastTwo = labels.slice(-2).join(".");
+  return TWO_PART_SUFFIXES.includes(lastTwo) ? labels.slice(-3).join(".") : lastTwo;
+}
+function isTrustedHost(host) {
+  return TRUSTED.some(d => host === d || host.endsWith("." + d));
+}
+// Does a host token copy a brand? Exact token, or brand glued to a bait /
+// filler word (bkashbonus, securebkash). "pineapple" and "rocketleague"
+// must NOT count as apple/rocket.
+const BRAND_GLUE = ["bonus", "free", "login", "verify", "secure", "app",
+  "online", "bd", "official", "support", "help", "claim", "offer", "pay",
+  "wallet", "account", "update", "gift", "prize", "cash", "money", "pro",
+  "hub", "zone", "world", "live", "now", "get", "my", "the", "e", "i"];
+function tokenCopiesBrand(token, brand) {
+  if (token === brand) return true;
+  if (/^\d+$/.test(token.slice(brand.length)) && token.startsWith(brand)) return true;
+  if (brand.length <= 4) return false; // short brands: exact token only
+  for (const glue of BRAND_GLUE) {
+    if (token === brand + glue || token === glue + brand) return true;
+  }
+  return false;
 }
 
 function checkUrl(raw) {
   const found = []; // {en, bn}
   const add = (en, bn) => found.push({ en, bn });
   let score = 0;
-  let url;
+  let severeEarly = false;
   const input = String(raw || "").trim();
+  const invalid = () => ({ ok: false, score: 100, level: "Invalid", levelBn: "ভুল লিংক",
+    reasons: ["This does not look like a valid link."],
+    reasonsBn: ["এটি সঠিক লিংক মনে হচ্ছে না।"], host: "" });
+  if (!input || /\s/.test(input)) return invalid();
+
+  // --- dangerous / non-web schemes, before any parsing tricks ---
+  const schemeMatch = input.match(/^([a-z][a-z0-9+.-]*):/i);
+  const scheme = schemeMatch ? schemeMatch[1].toLowerCase() : "";
+  if (["javascript", "vbscript", "data", "blob", "file", "intent",
+       "market", "chrome", "about", "ms-msdt", "search-ms"].includes(scheme)) {
+    add("This is a '" + scheme + ":' link, not a normal web page. Never tap it from a chat.",
+        "এটি '" + scheme + ":' লিংক, সাধারণ ওয়েব পেজ নয়। চ্যাট থেকে কখনো ট্যাপ করবেন না।");
+    return { ok: true, host: "", score: 95, level: "High risk", levelBn: "বেশি ঝুঁকি",
+      reasons: found.map(r => r.en), reasonsBn: found.map(r => r.bn) };
+  }
+  if (scheme === "view-source") {
+    add("A 'view-source:' link hides where it really leads.", "'view-source:' লিংক আসল গন্তব্য লুকায়।");
+    score += 40;
+  } else if (["mailto", "tel", "sms", "geo"].includes(scheme)) {
+    add("This is a '" + scheme + ":' link, not a website. Check the number/address yourself.",
+        "এটি '" + scheme + ":' লিংক, ওয়েবসাইট নয়। নম্বর/ঠিকানা নিজে যাচাই করুন।");
+    return { ok: true, host: "", score: 20, level: "Looks okay", levelBn: "ঠিক আছে মনে হচ্ছে",
+      reasons: found.map(r => r.en), reasonsBn: found.map(r => r.bn) };
+  }
+
+  // --- invisible / direction-flipping characters anywhere in the link ---
+  if (/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/.test(input)) {
+    score += 40;
+    add("The link contains invisible or text-flipping characters - a trick to disguise the real address.",
+        "লিংকে অদৃশ্য বা লেখা-উল্টানো অক্ষর আছে — আসল ঠিকানা লুকানোর কৌশল।");
+  }
+  if (input.includes("\\")) {
+    score += 25;
+    const authorityPart = input.replace(/^[a-z][a-z0-9+.-]*:/i, "").replace(/^[\\/]+/, "").split(/[/?#]/)[0];
+    if (authorityPart.includes("\\")) { score += 25; severeEarly = true; }
+    add("Backslashes in the link. Browsers treat them like slashes, so the real site may not be the one you read.",
+        "লিংকে ব্যাকস্ল্যাশ আছে। ব্রাউজার এগুলোকে স্ল্যাশ ধরে, তাই পড়া সাইটটাই আসল নাও হতে পারে।");
+  }
+
+  let url;
   try {
-    if (!input || /\s/.test(input)) throw new Error("bad");
-    url = new URL(/^https?:\/\//i.test(input) ? input : "https://" + input);
-    if (!url.hostname.includes(".")) throw new Error("bad");
-  } catch (e) {
-    const reasons = ["This does not look like a valid link."];
-    return { ok: false, score: 100, level: "Invalid", levelBn: "ভুল লিংক",
-      reasons, reasonsBn: ["এটি সঠিক লিংক মনে হচ্ছে না।"], host: "" };
-  }
+    const cleaned = input.replace(/^view-source:/i, "").replace(/\\/g, "/");
+    url = new URL(/^https?:\/\//i.test(cleaned) ? cleaned : "https://" + cleaned);
+    if (!url.hostname) throw new Error("bad");
+  } catch (e) { return invalid(); }
 
-  const host = url.hostname.toLowerCase();
-  const full = (host + url.pathname + url.search).toLowerCase();
-  const trusted = TRUSTED.some(d => host === d || host.endsWith("." + d));
-  const labels = host.split(".");
+  const rawAuthority = input.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split(/[/?#]/)[0];
+  const rawHost = rawAuthority.split("@").pop().replace(/:\d+$/, "").toLowerCase();
+  const host = url.hostname.toLowerCase().replace(/\.$/, ""); // trailing dot = same site
+  const registrable = registrableDomain(host);
+  const labels = host.split(".").filter(Boolean);
+  const regLabels = registrable.split(".");
+  const subdomains = labels.slice(0, labels.length - regLabels.length);
+  const mainLabel = regLabels[0] || "";
+  const tld = labels[labels.length - 1] || "";
+  const freeHosting = FREE_HOSTING.find(d => host === d || host.endsWith("." + d));
+  // user-content subdomains of a trusted brand are not the brand itself
+  const trusted = isTrustedHost(host) && !freeHosting;
+  const decodedPath = safeDecode(url.pathname + url.search).toLowerCase();
+  const platformLabels = freeHosting ? freeHosting.split(".") : [];
+  const hostTokens = labels.slice(0, labels.length - platformLabels.length)
+    .flatMap(l => l.split("-")).filter(Boolean);
+  const pathTokens = wordTokens(url.pathname);
+  const allTokens = [...hostTokens, ...pathTokens, ...wordTokens(url.search)];
+  let severe = severeEarly; // signals that even a trusted host cannot excuse
 
+  // --- scheme / transport ---
   if (url.protocol !== "https:") { score += 20; add("No HTTPS. The connection is not encrypted.", "HTTPS নেই। সংযোগটি এনক্রিপ্ট করা নয়।"); }
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) { score += 35; add("The link uses a raw IP address instead of a domain name.", "ডোমেইনের বদলে সরাসরি IP ঠিকানা ব্যবহার করা হয়েছে।"); }
+
+  // --- IP addresses in every costume ---
+  const isIpv4 = /^\d+\.\d+\.\d+\.\d+$/.test(host);
+  const isIpv6 = host.includes(":");
+  const obfuscatedIp = /^(0x[0-9a-f]+|\d{6,})$/.test(rawHost.replace(/[\[\]]/g, ""))
+    || /^0\d+(\.0?\d+){1,3}$/.test(rawHost) || /^\d+\.\d+$/.test(rawHost);
+  if (isIpv4 || isIpv6) {
+    score += 35;
+    add("The link uses a raw IP address instead of a domain name.", "ডোমেইনের বদলে সরাসরি IP ঠিকানা ব্যবহার করা হয়েছে।");
+    const oct = host.split(".").map(Number);
+    if (isIpv4 && (oct[0] === 10 || oct[0] === 127 || (oct[0] === 172 && oct[1] >= 16 && oct[1] <= 31)
+        || (oct[0] === 192 && oct[1] === 168) || oct[0] === 0)) {
+      score += 15; add("That IP is a private/local address, not a public website.", "ওই IP ব্যক্তিগত/লোকাল ঠিকানা, পাবলিক ওয়েবসাইট নয়।");
+    }
+    if (obfuscatedIp) { score += 20; add("The IP is written in a disguised form (hex/octal/single number).", "IP-টি ছদ্মবেশে লেখা (হেক্স/অক্টাল/একক সংখ্যা)।"); }
+  } else if (!host.includes(".")) {
+    return invalid();
+  }
+
+  // --- homograph / unicode / encoding tricks in the host ---
+  if (/[^\x00-\x7f]/.test(rawHost)) {
+    score += 35;
+    add("The domain contains non-English look-alike letters. Read it letter by letter.",
+        "ডোমেইনে ইংরেজি-সদৃশ অন্য অক্ষর আছে। অক্ষর ধরে ধরে পড়ুন।");
+  }
   if (host.includes("xn--")) { score += 30; add("Punycode domain (xn--) - often used to fake real brand names.", "Punycode ডোমেইন (xn--) — আসল ব্র্যান্ডের নাম নকল করতে ব্যবহৃত হয়।"); }
+  if (rawHost.includes("%")) {
+    score += 45; severe = true;
+    add("Encoded characters (%) inside the domain itself - the address you see is not the address you get.",
+        "ডোমেইনের ভেতরেই এনকোড করা অক্ষর (%) — যা দেখছেন তা আসল ঠিকানা নয়।");
+  }
+  if (/%25[0-9a-f]{2}/i.test(input)) {
+    score += 20;
+    add("Double-encoded text (%25...) in the link, used to slip past filters.",
+        "লিংকে ডাবল-এনকোড করা লেখা (%25...) — ফিল্টার ফাঁকি দিতে ব্যবহৃত হয়।");
+  }
+  if (/%(2f|5c|40|2e)/i.test(url.pathname)) {
+    score += 15;
+    add("Encoded slash/backslash/@/dot in the path, hiding the real page structure.",
+        "পাথে এনকোড করা স্ল্যাশ/ব্যাকস্ল্যাশ/@/ডট — আসল পেজের গঠন লুকানো।");
+  }
+
+  // --- credentials / @ tricks ---
+  if (url.username || url.password) {
+    score += 40; severe = true;
+    add("The link hides the real site after an @ sign. Everything before @ is decoration.",
+        "@ চিহ্নের পরে আসল সাইট লুকানো হয়েছে। @-এর আগের সবকিছু সাজানো।");
+    const userinfo = safeDecode(url.username + " " + url.password).toLowerCase();
+    if (BRANDS.some(b => userinfo.includes(b)) || TRUSTED.some(d => userinfo.includes(d))) {
+      score += 20;
+      add("A trusted-looking name is placed before the @ to fool you. The real domain is " + registrable + ".",
+          "@-এর আগে বিশ্বস্ত নাম বসিয়ে ধোঁকা দেওয়া হয়েছে। আসল ডোমেইন " + registrable + "।");
+    }
+  }
+  if ((input.match(/@/g) || []).length >= 2 && !url.username) {
+    score += 10; add("Multiple @ signs in the link, which can confuse where it really goes.", "লিংকে একাধিক @ চিহ্ন — আসল গন্তব্য গুলিয়ে যেতে পারে।");
+  }
+
+  // --- structure ---
   if ((host.match(/-/g) || []).length >= 3) { score += 15; add("Many hyphens in the domain, a common fake-site trick.", "ডোমেইনে অনেক হাইফেন — ভুয়া সাইটের পরিচিত কৌশল।"); }
-  if (labels.length >= 5) { score += 15; add("Too many subdomains. Real sites rarely need this many.", "অতিরিক্ত সাবডোমেইন। আসল সাইটে এত লাগে না।"); }
-  if (SHORTENERS.includes(host)) { score += 25; add("Shortened link - you cannot see where it really goes.", "ছোট করা লিংক — আসলে কোথায় যাবে দেখা যাচ্ছে না।"); }
-  if (url.username || url.password) { score += 30; add("The link hides the real site after an @ sign.", "@ চিহ্নের পরে আসল সাইট লুকানো হয়েছে।"); }
+  if (subdomains.length >= 3) { score += 15; add("Too many subdomains. Real sites rarely need this many.", "অতিরিক্ত সাবডোমেইন। আসল সাইটে এত লাগে না।"); }
+  if (mainLabel.length >= 26 && !trusted) { score += 10; add("Very long domain name, often stuffed with bait words.", "খুব লম্বা ডোমেইন নাম — প্রায়ই লোভনীয় শব্দ ঠাসা থাকে।"); }
   if (url.port && !["80", "443"].includes(url.port)) { score += 15; add("Unusual port (" + url.port + "). Real login pages almost never use one.", "অস্বাভাবিক পোর্ট (" + url.port + ")। আসল লগইন পেজে এমন থাকে না।"); }
-  if (input.length > 90) { score += 10; add("Very long link, which can hide the real destination.", "খুব লম্বা লিংক — আসল গন্তব্য লুকাতে পারে।"); }
-  if (RISKY_TLDS.includes(labels[labels.length - 1]) && !trusted) {
-    score += 15; add("Cheap throwaway domain ending (." + labels[labels.length - 1] + "), common for scam sites.", "সস্তা একবার-ব্যবহারের ডোমেইন (." + labels[labels.length - 1] + ") — প্রতারণার সাইটে বেশি দেখা যায়।");
-  }
-  const riskyFile = RISKY_FILES.find(f => url.pathname.toLowerCase().endsWith(f));
-  if (riskyFile) { score += 35; add("This link downloads a " + riskyFile + " file. Never install apps from a chat link.", "এই লিংক " + riskyFile + " ফাইল ডাউনলোড করে। চ্যাটের লিংক থেকে কখনো অ্যাপ ইনস্টল করবেন না।"); }
-  if (/[?&](redirect|url|next|return|goto)=https?/i.test(url.search)) {
-    score += 15; add("The link redirects through another address, hiding the final page.", "লিংকটি অন্য ঠিকানা ঘুরে যায় — শেষ পেজ লুকানো।");
-  }
-  // brand.trusted-looking name parked as a subdomain of someone else:
-  // bkash.com.evil.example -> the real domain is evil.example
-  for (const d of TRUSTED) {
-    if (host.startsWith(d + ".") || host.includes("." + d + ".")) {
-      if (!trusted) { score += 40; add("'" + d + "' is only a subdomain here. The real domain is " + labels.slice(-2).join(".") + ".", "'" + d + "' এখানে শুধু সাবডোমেইন। আসল ডোমেইন " + labels.slice(-2).join(".") + "।"); }
-      break;
+  if (input.length > 120) { score += 10; add("Very long link, which can hide the real destination.", "খুব লম্বা লিংক — আসল গন্তব্য লুকাতে পারে।"); }
+  const paramCount = [...url.searchParams.keys()].length;
+  if (paramCount >= 7) { score += 10; add("Many tracking/redirect parameters (" + paramCount + ") stuffed into the link.", "লিংকে অনেক ট্র্যাকিং/রিডাইরেক্ট প্যারামিটার (" + paramCount + ") ঠাসা।"); }
+
+  // --- random-looking (DGA-style) domain ---
+  if (!trusted && !isIpv4 && !isIpv6) {
+    const core = mainLabel.replace(/-/g, "");
+    const letters = core.replace(/[^a-z]/g, "");
+    const vowels = (letters.match(/[aeiou]/g) || []).length;
+    const vowelRatio = letters.length ? vowels / letters.length : 0;
+    const digitRatio = core.length ? (core.match(/\d/g) || []).length / core.length : 0;
+    const consonantRun = (letters.match(/[^aeiou]{5,}/) || [""])[0].length;
+    let dga = 0;
+    if (core.length >= 10 && shannonEntropy(core) >= 3.4 && vowelRatio < 0.28) dga++;
+    if (digitRatio >= 0.35 && core.length >= 8) dga++;
+    if (consonantRun >= 6) dga++;
+    if (dga >= 2) {
+      score += 30;
+      add("The domain looks randomly generated, like malware/scam domains that are thrown away after use.",
+          "ডোমেইনটি এলোমেলোভাবে তৈরি মনে হচ্ছে — ব্যবহারের পর ফেলে দেওয়া স্ক্যাম ডোমেইনের মতো।");
+    } else if (dga === 1) {
+      score += 15;
+      add("The domain name looks a bit random. Check who sent it.", "ডোমেইন নামটি কিছুটা এলোমেলো মনে হচ্ছে। কে পাঠিয়েছে যাচাই করুন।");
     }
   }
-  const bait = BAIT_WORDS.filter(w => full.includes(w));
-  if (bait.length && !trusted) {
-    score += Math.min(30, bait.length * 10);
-    add("Uses bait words (" + bait.join(", ") + ") but is not the official domain.",
-        "লোভনীয় শব্দ (" + bait.join(", ") + ") ব্যবহার করেছে, কিন্তু এটি অফিসিয়াল ডোমেইন নয়।");
+
+  // --- shorteners / free hosting / risky endings ---
+  if (SHORTENERS.includes(host) || SHORTENERS.includes(registrable)) {
+    score += 30;
+    add("Shortened link - you cannot see where it really goes.", "ছোট করা লিংক — আসলে কোথায় যাবে দেখা যাচ্ছে না।");
   }
-  for (const brand of BRANDS) {
-    if (host.includes(brand) && !trusted) {
-      score += 35;
-      add("The domain copies the name '" + brand + "' but is not the real site.",
-          "ডোমেইনটি '" + brand + "' নাম নকল করেছে, কিন্তু এটি আসল সাইট নয়।");
+  if (freeHosting) {
+    score += 15;
+    add("Hosted on free user-content hosting (" + freeHosting + ") - anyone can publish a page there in minutes.",
+        "ফ্রি ইউজার-হোস্টিংয়ে (" + freeHosting + ") রাখা — যে কেউ মিনিটে পেজ বানাতে পারে।");
+  }
+  if (RISKY_TLDS.includes(tld) && !trusted) {
+    score += ["tk", "ml", "ga", "cf", "gq", "zip", "mov"].includes(tld) ? 20 : 12;
+    add("Cheap throwaway domain ending (." + tld + "), common for scam sites.",
+        "সস্তা একবার-ব্যবহারের ডোমেইন (." + tld + ") — প্রতারণার সাইটে বেশি দেখা যায়।");
+  }
+
+  // --- downloads ---
+  const pathLower = decodedPath.split("?")[0];
+  const riskyFile = RISKY_FILES.find(f => pathLower.endsWith(f));
+  const doubleExt = /\.(pdf|jpg|jpeg|png|doc|docx|xls|xlsx|txt|mp4)\.(exe|apk|scr|bat|jar|msi|vbs|js)$/.test(pathLower);
+  if (doubleExt) {
+    score += trusted ? 30 : 60; severe = true;
+    add("Double file extension (like .pdf.exe) - a document in disguise that is really a program.",
+        "ডাবল ফাইল এক্সটেনশন (.pdf.exe-এর মতো) — ডকুমেন্টের ছদ্মবেশে আসলে প্রোগ্রাম।");
+  } else if (riskyFile) {
+    score += trusted ? 15 : 50; severe = true;
+    add("This link downloads a " + riskyFile + " file. Never install apps from a chat link.",
+        "এই লিংক " + riskyFile + " ফাইল ডাউনলোড করে। চ্যাটের লিংক থেকে কখনো অ্যাপ ইনস্টল করবেন না।");
+  }
+
+  // --- open redirects to somewhere else ---
+  const REDIRECT_KEYS = ["redirect", "redirect_uri", "redirecturl", "url", "next",
+    "return", "returnurl", "return_url", "goto", "dest", "destination",
+    "continue", "target", "link", "out", "callback", "r", "u", "to", "forward"];
+  for (const [key, value] of url.searchParams.entries()) {
+    if (!REDIRECT_KEYS.includes(key.toLowerCase())) continue;
+    const dest = safeDecode(value).trim();
+    if (/^(javascript|data|vbscript):/i.test(dest)) {
+      score += 60; severe = true;
+      add("The redirect parameter contains a script link. Do not tap it.", "রিডাইরেক্ট প্যারামিটারে স্ক্রিপ্ট লিংক আছে। ট্যাপ করবেন না।");
       break;
     }
-  }
-  if (!trusted) {
-    const core = deLookAlike(labels.slice(0, -1).join("").replace(/-/g, ""));
-    for (const brand of BRANDS) {
-      if ((core.includes(brand) || editDistance(core, brand) <= 1) && core.length >= 4) {
-        // plain brand-in-domain already reported above; this is the sneaky spelling
-        if (!host.includes(brand)) {
-          score += 35;
-          add("The domain is a look-alike spelling of '" + brand + "'. Read it letter by letter.",
-              "ডোমেইনটি '" + brand + "'-এর মতো দেখতে বানান। অক্ষর ধরে ধরে পড়ুন।");
-        }
+    const destMatch = dest.match(/^(?:https?:)?\/\/([^/?#]+)/i);
+    if (destMatch) {
+      const destHost = destMatch[1].split("@").pop().split(":")[0].toLowerCase().replace(/\.$/, "");
+      if (destHost && destHost !== host && registrableDomain(destHost) !== registrable) {
+        score += trusted ? 25 : 30; severe = true;
+        add("The link redirects through another address (" + destHost + "), hiding the final page.",
+            "লিংকটি অন্য ঠিকানা (" + destHost + ") ঘুরে যায় — শেষ পেজ লুকানো।");
         break;
       }
     }
   }
-  if (trusted) { score = Math.max(0, score - 40); add("This matches a known official domain.", "এটি পরিচিত অফিসিয়াল ডোমেইনের সঙ্গে মিলেছে।"); }
+  if (/\/(https?:\/\/|www\.)/i.test(decodedPath) && !trusted) {
+    score += 20;
+    add("A second web address is buried inside this link's path.", "এই লিংকের পাথের ভেতরে আরেকটি ওয়েব ঠিকানা লুকানো আছে।");
+  }
+
+  // --- brand parked as subdomain of someone else ---
+  for (const d of TRUSTED) {
+    if ((host.startsWith(d + ".") || host.includes("." + d + ".")) && !trusted) {
+      score += 40;
+      add("'" + d + "' is only a subdomain here. The real domain is " + registrable + ".",
+          "'" + d + "' এখানে শুধু সাবডোমেইন। আসল ডোমেইন " + registrable + "।");
+      break;
+    }
+  }
+
+  // --- bait words (token-matched, decoded, EN + Bangla) ---
+  const bait = BAIT_WORDS.filter(w => allTokens.includes(w));
+  if (bait.length && !trusted) {
+    score += Math.min(30, bait.length * 10);
+    add("Uses bait words (" + bait.slice(0, 6).join(", ") + ") but is not the official domain.",
+        "লোভনীয় শব্দ (" + bait.slice(0, 6).join(", ") + ") ব্যবহার করেছে, কিন্তু এটি অফিসিয়াল ডোমেইন নয়।");
+  }
+
+  // --- brand copying: host tokens, skeleton, typos, path ---
+  if (!trusted) {
+    let brandHit = null, brandKind = "";
+    const skelTokens = hostTokens.map(t => skeleton(t));
+    for (const brand of BRANDS) {
+      if (hostTokens.some(t => tokenCopiesBrand(t, brand))) { brandHit = brand; brandKind = "copy"; break; }
+    }
+    if (!brandHit) {
+      for (const brand of BRANDS) {
+        if (skelTokens.some(t => t !== brand && tokenCopiesBrand(t, brand))) { brandHit = brand; brandKind = "lookalike"; break; }
+        // joined labels: b-kash, bk-ash style splitting
+        const joined = skeleton(labels.slice(0, -1).join("").replace(/-/g, ""));
+        if (brand.length >= 5 && tokenCopiesBrand(joined, brand)
+            && !hostTokens.some(t => tokenCopiesBrand(t, brand))) { brandHit = brand; brandKind = "lookalike"; break; }
+      }
+    }
+    if (!brandHit) {
+      for (const brand of BRANDS) {
+        if (brand.length < 5) continue;
+        const typo = skelTokens.some(t => t.length >= 4
+          && Math.abs(t.length - brand.length) <= 1 && editDistance(t, brand) <= 1);
+        if (typo) { brandHit = brand; brandKind = "typo"; break; }
+      }
+    }
+    if (brandHit && brandKind === "copy") {
+      score += 35;
+      add("The domain copies the name '" + brandHit + "' but is not the real site (official: "
+          + BRAND_DOMAINS[brandHit][0] + ").",
+          "ডোমেইনটি '" + brandHit + "' নাম নকল করেছে, কিন্তু এটি আসল সাইট নয় (অফিসিয়াল: "
+          + BRAND_DOMAINS[brandHit][0] + ")।");
+    } else if (brandHit) {
+      score += 35;
+      add("The domain is a look-alike spelling of '" + brandHit + "'. Read it letter by letter.",
+          "ডোমেইনটি '" + brandHit + "'-এর মতো দেখতে বানান। অক্ষর ধরে ধরে পড়ুন।");
+    } else {
+      // brand only in the path of an unrelated domain: evil.example/bkash/login
+      const pathBrand = BRANDS.find(b => b.length >= 4 && pathTokens.some(t => tokenCopiesBrand(t, b)));
+      if (pathBrand) {
+        score += 25;
+        add("'" + pathBrand + "' appears in the page path, but the domain itself is " + registrable + " - not the official site.",
+            "পেজের পাথে '" + pathBrand + "' আছে, কিন্তু ডোমেইনটি " + registrable + " — অফিসিয়াল সাইট নয়।");
+      }
+    }
+  }
+
+  // --- sensitive paths / query keys on unofficial domains ---
+  if (!trusted) {
+    const sensitive = ["otp", "password", "kyc", "verify", "verification",
+      "login", "signin", "wallet", "claim", "bonus", "reset", "recover",
+      "unlock", "suspended", "secure", "account"];
+    const hit = sensitive.filter(w => pathTokens.includes(w));
+    if (hit.length) {
+      score += hit.some(w => ["otp", "password", "kyc"].includes(w)) ? 25 : 15;
+      add("The page path asks for sensitive things (" + hit.slice(0, 4).join(", ") + ") on an unofficial domain.",
+          "অনঅফিসিয়াল ডোমেইনের পেজে সংবেদনশীল জিনিস (" + hit.slice(0, 4).join(", ") + ") চাওয়া হচ্ছে।");
+    }
+    const badKeys = [...url.searchParams.keys()].map(k => k.toLowerCase())
+      .filter(k => ["otp", "pin", "password", "passwd", "token", "secret", "cvv"].includes(k));
+    if (badKeys.length) {
+      score += 20;
+      add("The link itself carries a " + badKeys[0] + " value. Real services never put that in a link.",
+          "লিংকের ভেতরেই " + badKeys[0] + " মান আছে। আসল সার্ভিস কখনো লিংকে এটি দেয় না।");
+    }
+  }
+
+  const gluedBait = hostTokens.some(t => BAIT_WORDS.some(w => w.length >= 4 && t.length > w.length && t.includes(w)));
+  if (!trusted && score >= 35 && (bait.length || gluedBait)
+      && found.some(r => r.en.includes("copies the name") || r.en.includes("look-alike spelling"))) {
+    score += 15;
+    add("A copied brand name plus bait words is the classic scam combination.",
+        "নকল ব্র্যান্ড নাম আর লোভনীয় শব্দ একসঙ্গে — প্রতারণার চিরায়ত মিশ্রণ।");
+  }
+
+  // --- trusted finish: cap small noise, never excuse severe signals ---
+  if (trusted) {
+    if (!severe) score = Math.min(score, 10);
+    add("This matches a known official domain (" + registrable + ").",
+        "এটি পরিচিত অফিসিয়াল ডোমেইনের (" + registrable + ") সঙ্গে মিলেছে।");
+  }
   if (!found.length) add("No obvious red flags found. Still check the sender before you tap.",
                          "স্পষ্ট কোনো বিপদচিহ্ন পাওয়া যায়নি। তবু ট্যাপ করার আগে প্রেরক যাচাই করুন।");
 

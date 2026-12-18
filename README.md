@@ -16,15 +16,40 @@ which matters most for the password checker.
 Paste a suspicious link and get a risk score (0–100) with reasons, not
 just a red/green light. It checks for:
 
-- fake brand domains, like `bkash-bonus-free.example`
-- look-alike spellings (`g00gle`, `bkahs`) and brand names parked as a
-  subdomain of someone else (`bkash.com.evil.example`)
-- bait words (free, prize, verify, scholarship…) on unofficial domains
-- shortened links, redirect parameters and unusual ports
-- app/file downloads (`.apk`, `.exe`…) from a chat link
-- cheap throwaway domain endings (`.xyz`, `.top`, `.click`…)
-- raw IP addresses, punycode (`xn--`), too many hyphens/subdomains
-- missing HTTPS and `@` tricks that hide the real site
+- fake brand domains, like `bkash-bonus-free.example` — 50+ brands
+  watched, Bangladeshi (bKash, Nagad, Rocket, Upay, Daraz, Pathao,
+  Grameenphone…) and global (Google, Facebook, PayPal, Binance…),
+  including brand names glued to bait words (`bkashbonus`), split with
+  hyphens (`b-kash`), or hidden in the page path (`evil.example/bkash`)
+- look-alike spellings (`g00gle`, `bkahs`), Cyrillic/Greek homograph
+  letters that look Latin, invisible/zero-width characters, punycode
+  (`xn--`), and brand names parked as a subdomain of someone else
+  (`bkash.com.evil.example`)
+- bait words (free, prize, verify, scholarship, উপবৃত্তি, বোনাস…) on
+  unofficial domains — matched as whole words, so "shopping" does not
+  trip "pin" and "pineapple" is not "apple"
+- dangerous schemes (`javascript:`, `data:`, `blob:`, `file:`,
+  `intent:`), `@`/credential tricks, backslash tricks, encoded or
+  double-encoded hosts and paths
+- shortened links, free user-content hosting (netlify.app, vercel.app,
+  sites.google.com…), open redirects to another site (including
+  encoded and `javascript:` redirects), and unusual ports
+- app/file downloads (`.apk`, `.exe`…) and double extensions
+  (`.pdf.exe`) from a chat link
+- cheap throwaway domain endings (`.xyz`, `.top`, `.tk`, `.zip`…)
+- raw IP addresses in every costume (dotted, IPv6, hex `0x7f000001`,
+  octal, single-number, private/local), random-looking
+  malware-style domains, too many hyphens/subdomains
+- sensitive paths (`/otp`, `/kyc`, `/verify`) and secrets carried in
+  the link itself (`?pin=…`, `?token=…`) on unofficial domains
+- missing HTTPS
+
+Signals combine: a copied brand name alone is a warning, but brand +
+bait words, brand on free hosting, or brand + throwaway ending is
+high risk. Official domains are recognised (including official short
+links like `wa.me` and `youtu.be`) and small noise on them is capped,
+so real links stay green — while severe tricks (credentials in the
+link, script redirects) are never excused, even on a trusted host.
 
 One-tap **scam examples** show what a fake bKash bonus, a fake
 scholarship and a shortened link look like, next to the real site.
@@ -84,7 +109,13 @@ The tests cover fake vs real bKash domains, typosquats and look-alike
 spellings, subdomain tricks, `.apk` downloads, IP login links,
 shorteners, Bangla/English reason parity, share-report text, history
 dedupe/cap, weak/strong passwords and entropy, JWT decoding, SHA-256,
-and encode/decode round-trips including Bangla text.
+and encode/decode round-trips including Bangla text. The strengthened
+detector suite adds a 40-link official-domain false-positive check
+(real bKash/Google/Daraz/login pages must stay low risk), dangerous
+schemes, homograph and zero-width tricks, obfuscated IPs, brand fakes
+across Bangladeshi and global brands, free-hosting combinations,
+encoded/script redirects, double-extension downloads and
+random-looking domains.
 
 ## How it works
 
@@ -113,6 +144,9 @@ exact layout to capture for the repo page.
 - [x] QR code link checking (scan before you pay)
 - [x] Scam examples, shareable reports, on-device history
 - [x] Look-alike/typosquat and subdomain-trick detection
+- [x] Strengthened detector: 50+ brands, homographs, dangerous schemes,
+      obfuscated IPs, free-hosting and redirect tricks, official-domain
+      false-positive test suite
 - [ ] Check where a shortened link really goes (needs a server, so it
       would break the nothing-leaves-your-device rule — still thinking)
 - [ ] Browser extension version
