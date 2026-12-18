@@ -4,7 +4,7 @@
 // History and language choice stay in localStorage on this device only.
 // Bump on every release, together with VERSION + CACHE in sw.js and
 // "version" in manifest.webmanifest — that is what triggers updates.
-const APP_VERSION = "2.1.4";
+const APP_VERSION = "2.1.6";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
@@ -1114,7 +1114,7 @@ if (typeof document !== "undefined") {
       qrWarn: "⚠️ Caution: this QR may not be genuine — risk {n}/100. Verify the sender/merchant before opening or paying.",
       qrBad: "🚨 Likely fake/scam QR — risk {n}/100. Do not open it, log in, or pay.",
       qrOpenSettings: "⚙️ Open app settings & allow camera",
-      notifyBtn: "🔔 Enable update notifications", notifyOn: "🔔 Update notifications on ✓", notifyDenied: "Notifications are blocked — allow them in app/browser settings.",
+      notifyBtn: "🔔 Enable update notifications", notifyOn: "🔔 Update notifications on ✓", notifyDenied: "Notifications are blocked — allow them in app/browser settings.", notifyUpdateApp: "Update the LinkShield APK first, then tap this button again.",
       qrText: "⚠️ This QR does not contain a website link, so its owner cannot be proved here. Read the decoded content above and confirm the merchant name, account, and amount in the official app before paying.",
       skip: "Skip to the link checker", theme: "☀ Calm", themeDark: "🌙 Dark",
       downloadApp: "⬇ Download APK", installApp: "⬇ Install app", openApp: "✓ Open app", downloadAgain: "APK did not download? Show button again",
@@ -1201,7 +1201,7 @@ if (typeof document !== "undefined") {
       qrWarn: "⚠️ সাবধান: এই QR আসল নাও হতে পারে — ঝুঁকি {n}/100। খোলা বা পেমেন্টের আগে পাঠানো ব্যক্তি/দোকান যাচাই করুন।",
       qrBad: "🚨 সম্ভবত নকল/জালিয়াতি QR — ঝুঁকি {n}/100। এটি খুলবেন না, লগইন করবেন না, পেমেন্টও করবেন না।",
       qrOpenSettings: "⚙️ অ্যাপ settings খুলে camera allow করুন",
-      notifyBtn: "🔔 আপডেট নোটিফিকেশন চালু করুন", notifyOn: "🔔 আপডেট নোটিফিকেশন চালু আছে ✓", notifyDenied: "নোটিফিকেশন বন্ধ আছে — অ্যাপ/ব্রাউজার settings থেকে allow করুন।",
+      notifyBtn: "🔔 আপডেট নোটিফিকেশন চালু করুন", notifyOn: "🔔 আপডেট নোটিফিকেশন চালু আছে ✓", notifyDenied: "নোটিফিকেশন বন্ধ আছে — অ্যাপ/ব্রাউজার settings থেকে allow করুন।", notifyUpdateApp: "আগে LinkShield APK update করুন, তারপর এই button আবার চাপুন।",
       qrText: "⚠️ এই QR-এ ওয়েবসাইটের লিংক নেই, তাই এখান থেকে মালিক আসল কি না প্রমাণ করা যায় না। উপরে ডিকোড করা লেখা পড়ুন এবং পেমেন্টের আগে অফিসিয়াল অ্যাপে দোকানের নাম, অ্যাকাউন্ট ও টাকার পরিমাণ মিলিয়ে নিন।",
       skip: "লিংক যাচাইয়ে যান", theme: "☀ হালকা", themeDark: "🌙 গাঢ়",
       downloadApp: "⬇ APK ডাউনলোড", installApp: "⬇ অ্যাপ ইনস্টল", openApp: "✓ অ্যাপ খুলুন", downloadAgain: "APK ডাউনলোড হয়নি? বোতাম আবার দেখান",
@@ -1389,12 +1389,23 @@ if (typeof document !== "undefined") {
     btn.textContent = on ? t("notifyOn") : t("notifyBtn");
     btn.disabled = !!on;
   }
+  window.__linkshieldNotificationPermission = (granted, canAskAgain) => {
+    renderNotifyBtn();
+    if (!granted) setUpdateStatus("notifyDenied");
+  };
   if ($("notifyBtn")) $("notifyBtn").onclick = async () => {
     const bridge = window.LinkShieldAndroid;
     if (bridge && bridge.requestNotificationPermission) {
       bridge.requestNotificationPermission();
       setTimeout(renderNotifyBtn, 1500);
       setTimeout(renderNotifyBtn, 4000);
+      return;
+    }
+    if (/LinkShieldBD-Android/.test(navigator.userAgent || "")) {
+      // Old APK without the native bridge: the web button alone cannot
+      // grant Android notification permission.
+      setUpdateStatus("notifyUpdateApp");
+      window.open(APK_URL, "_blank");
       return;
     }
     if ("Notification" in window) {
@@ -1688,7 +1699,9 @@ if (typeof document !== "undefined") {
     else if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && document.activeElement === $("bulkInput")) $("bulkBtn").click();
   });
 
-  // QR check: native BarcodeDetector, no library, nothing uploaded.
+  // QR check: native BarcodeDetector when available, bundled jsQR
+  // fallback otherwise (Android WebView often lacks BarcodeDetector).
+  // Nothing is uploaded either way.
   // Image upload/paste AND direct camera scan share the same checker.
   let qrPreviewUrl = "";
   function showQrPreview(file) {
@@ -1726,6 +1739,20 @@ if (typeof document !== "undefined") {
     }
     $("checker").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  const qrCanvas = document.createElement("canvas");
+  function decodeQrWithJsQr(source, width, height) {
+    if (typeof window.jsQR !== "function" || !width || !height) return "";
+    const scale = Math.min(1, 1280 / Math.max(width, height));
+    qrCanvas.width = Math.max(1, Math.round(width * scale));
+    qrCanvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = qrCanvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(source, 0, 0, qrCanvas.width, qrCanvas.height);
+    const image = ctx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+    const found = window.jsQR(image.data, image.width, image.height,
+      { inversionAttempts: "attemptBoth" });
+    return found && found.data ? found.data : "";
+  }
   async function checkQrImage(file) {
     // Immediate feedback FIRST: filename + preview + status are shown
     // before any decoding, so a non-QR image still visibly registers
@@ -1733,13 +1760,18 @@ if (typeof document !== "undefined") {
     $("qrFileName").textContent = t("qrSelected") + (file.name || "image");
     showQrPreview(file);
     $("qrResult").textContent = t("qrReading");
-    if (!("BarcodeDetector" in window)) { $("qrResult").textContent = t("qrUnsupported"); return; }
     try {
+      let value = "";
       const bmp = await createImageBitmap(file);
-      const codes = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp);
-      if (bmp.close) bmp.close();
-      if (!codes.length || !codes[0].rawValue) { $("qrResult").textContent = t("qrNone"); return; }
-      finishQr(codes[0].rawValue);
+      try {
+        if ("BarcodeDetector" in window) {
+          const codes = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp);
+          if (codes.length && codes[0].rawValue) value = codes[0].rawValue;
+        }
+        if (!value) value = decodeQrWithJsQr(bmp, bmp.width, bmp.height);
+      } finally { if (bmp.close) bmp.close(); }
+      if (!value) { $("qrResult").textContent = t("qrNone"); return; }
+      finishQr(value);
     } catch (e) { $("qrResult").textContent = t("qrNone"); }
   }
   // Upload is a native <label for="qrInput">, so the gallery/file picker
@@ -1764,9 +1796,15 @@ if (typeof document !== "undefined") {
   async function scanQrFrame() {
     if (!qrStream) return;
     try {
-      const codes = await qrDetector.detect($("qrVideo"));
-      if (codes.length && codes[0].rawValue) {
-        const value = codes[0].rawValue;
+      let value = "";
+      const video = $("qrVideo");
+      if (qrDetector) {
+        const codes = await qrDetector.detect(video);
+        if (codes.length && codes[0].rawValue) value = codes[0].rawValue;
+      }
+      if (!value && video.videoWidth)
+        value = decodeQrWithJsQr(video, video.videoWidth, video.videoHeight);
+      if (value) {
         stopQrCamera("qrCameraFound");
         $("qrFileName").textContent = "";
         finishQr(value);
@@ -1776,8 +1814,13 @@ if (typeof document !== "undefined") {
     if (qrStream) qrScanTimer = setTimeout(scanQrFrame, 250);
   }
   async function startQrCamera() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
-        !("BarcodeDetector" in window)) {
+    if (/LinkShieldBD-Android/.test(navigator.userAgent || "") &&
+        !(window.LinkShieldAndroid && window.LinkShieldAndroid.requestCameraPermission)) {
+      $("qrResult").textContent = t("notifyUpdateApp");
+      window.open(APK_URL, "_blank");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       $("qrResult").textContent = t("qrCameraUnsupported"); return;
     }
     $("qrCameraBtn").disabled = true;
@@ -1822,7 +1865,8 @@ if (typeof document !== "undefined") {
       return;
     }
     try {
-      qrDetector = new BarcodeDetector({ formats: ["qr_code"] });
+      qrDetector = "BarcodeDetector" in window
+        ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
       const v = $("qrVideo");
       v.srcObject = qrStream;
       v.hidden = false;
@@ -2047,3 +2091,9 @@ Object.assign(EXTRA_I18N.zh,{notifyBtn:"🔔 开启更新通知",notifyOn:"🔔 
 Object.assign(EXTRA_I18N.ja,{notifyBtn:"🔔 更新通知をオンにする",notifyOn:"🔔 更新通知はオンです ✓",notifyDenied:"通知がブロックされています — アプリ/ブラウザ設定で許可してください。"});
 Object.assign(EXTRA_I18N.ru,{notifyBtn:"🔔 Включить уведомления об обновлениях",notifyOn:"🔔 Уведомления об обновлениях включены ✓",notifyDenied:"Уведомления заблокированы — разрешите их в настройках приложения/браузера."});
 Object.assign(EXTRA_I18N.fr,{notifyBtn:"🔔 Activer les notifications de mise à jour",notifyOn:"🔔 Notifications de mise à jour activées ✓",notifyDenied:"Notifications bloquées — autorisez-les dans les réglages de l’app/du navigateur."});
+Object.assign(EXTRA_I18N.hi,{notifyUpdateApp:"पहले LinkShield APK अपडेट करें, फिर यह बटन फिर दबाएँ।"});
+Object.assign(EXTRA_I18N.ar,{notifyUpdateApp:"حدّث تطبيق LinkShield أولًا، ثم اضغط هذا الزر مجددًا."});
+Object.assign(EXTRA_I18N.zh,{notifyUpdateApp:"请先更新 LinkShield APK，然后再次点击此按钮。"});
+Object.assign(EXTRA_I18N.ja,{notifyUpdateApp:"まずLinkShield APKを更新してから、このボタンをもう一度押してください。"});
+Object.assign(EXTRA_I18N.ru,{notifyUpdateApp:"Сначала обновите APK LinkShield, затем нажмите эту кнопку снова."});
+Object.assign(EXTRA_I18N.fr,{notifyUpdateApp:"Mettez d’abord à jour l’APK LinkShield, puis appuyez à nouveau sur ce bouton."});
