@@ -24,7 +24,7 @@ cp "$ROOT/icons/"*.png "$ROOT/icons/icon.svg" "$OUT/assets/icons/" 2>/dev/null |
 "$BT/aapt2" compile --dir app/src/main/res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$ANDROID_JAR" --manifest app/src/main/AndroidManifest.xml \
   -A "$OUT/assets" --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 230 --version-name 2.3.0 "$OUT/res.zip"
+  --version-code 231 --version-name 2.3.1 "$OUT/res.zip"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -source 17 -target 17 -cp "$ANDROID_JAR" -d "$OUT/classes" \
   $(find app/src/main/java -name '*.java')
 "$BT/d8" --release --lib "$ANDROID_JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
