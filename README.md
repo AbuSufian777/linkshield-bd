@@ -334,7 +334,7 @@ exact layout to capture for the repo page.
 
 ## Author
 
-Abu Sufian — CSE student, United International University, Dhaka.
+Abu Sufian — CSE student | Open Learner, Dhaka.
 Interested in cybersecurity and AI agents.
 
 ## License
