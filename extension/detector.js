@@ -1,6 +1,6 @@
 // LinkShield BD detector - same checking logic as the website (app.js).
 // Runs fully on this device. No link is sent anywhere.
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.3.1";
 
 // Official domains we recognise. A brand name anywhere else is a warning.
 // Keep this list conservative: trusting a wrong domain is worse than
