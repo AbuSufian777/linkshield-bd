@@ -561,7 +561,7 @@ body.light .install-dialog{background:#fff8f5;color:#2b060d}
 body.light .install-box p,body.light .install-box li{color:#6b3a42}
 body.light .install-box b{color:#2b060d}
 
-/* ---------- liquid glass refresh (v2.3.0) ----------
+/* ---------- liquid glass refresh (v2.3.1) ----------
    Frosted translucent panels over the dark red backdrop: backdrop blur
    + saturate, a bright specular top edge, soft inner glow and depth
    shadows. CSS only — no new images, libraries or layout changes. */
@@ -690,6 +690,45 @@ body.light .update-banner,body.light .install-dialog{background:linear-gradient(
   .pill,.chip,button.ghostbtn,.footer-btn,.hist,.bulkitem,.marquee{background:rgba(28,5,12,.92)}
   body.light .topbar,body.light .card,body.light .stat-box,body.light .rules li,body.light .chat-panel,body.light .update-banner,body.light .install-dialog{background:#fff6f2}
 }
+
+/* ---------- v2.3.1 Calm Mode contrast fixes (audit) ---------- */
+.card,section,footer,.hero{scroll-margin-top:104px}
+html[lang="bn"] h1{line-height:1.22}
+.chat-row{gap:10px;padding:12px 14px 14px}
+.chat-row input{padding-right:16px;text-overflow:ellipsis}
+.chat-send{padding:14px 22px;margin-right:2px}
+body.light .pill{color:#5c2a30;font-weight:700}
+body.light .pill.hot{color:#8f0f22;background:linear-gradient(160deg,rgba(255,34,51,.18),rgba(255,90,60,.10));border-color:#c4001d;font-weight:900}
+body.light .kicker{color:#b42318;font-weight:800}
+body.light h1 .red{background:linear-gradient(92deg,#c4001d,#e63b1f);-webkit-background-clip:text;background-clip:text}
+body.light .hero .ghost span{color:rgba(196,0,29,.30)}
+body.light .lede .serif{color:#2b060d}
+body.light .hero .note,body.light .meta,body.light .note{color:#6b3a42}
+body.light .card .verdict.bad b{color:#c4001d}
+body.light .card .verdict.warn b{color:#93370d}
+body.light .card .verdict.good b{color:#067647}
+body.light .bar{background:rgba(143,15,34,.16)}
+body.light .riskfill.good{background:linear-gradient(90deg,#067647,#12b76a)}
+body.light .riskfill.warn{background:linear-gradient(90deg,#dc6803,#f79009)}
+body.light .riskfill.bad{background:linear-gradient(90deg,#c4001d,#e63b1f)}
+body.light input::placeholder,body.light textarea::placeholder{color:#7a454d;opacity:1}
+body.light .num{background:linear-gradient(180deg,#8f0f22,#e63b1f);-webkit-background-clip:text;background-clip:text}
+body.light .tag,body.light .rules .rn{color:#b42318;font-weight:800}
+body.light .rules b{color:#2b060d}
+body.light code#genOut{color:#067647;background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(236,253,243,.78));border-color:rgba(6,118,71,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 2px 8px rgba(6,118,71,.10)}
+body.light .lenrow output{color:#067647}
+body.light #guess,body.light #qrResult{color:#93370d;font-weight:700}
+body.light .histScore{font-weight:900}
+body.light .histScore.bad{color:#b42318;background:#fee4e2}
+body.light .histScore.warn{color:#93370d;background:#fef0c7}
+body.light .histScore.good{color:#067647;background:#d1fadf}
+body.light .stat-label{color:#6b3a42;font-weight:700}
+body.light footer{color:#6b3a42}
+body.light #nameNote{color:#5c2a30}
+body.light .footer-btn-primary{color:#fff;background:linear-gradient(165deg,rgba(255,255,255,.34),rgba(255,255,255,0) 46%),linear-gradient(92deg,var(--red),var(--red2));border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 30px rgba(255,34,51,.35)}
+body.light .chat-head svg{background:linear-gradient(150deg,#ff5a3c,#c4001d);border-radius:10px;padding:4px;box-sizing:border-box;filter:drop-shadow(0 4px 12px rgba(196,0,29,.45))}
+body.light .chat-head p,body.light .chat-share{color:#6b3a42}
+@media(max-width:760px){.card,section,footer,.hero{scroll-margin-top:92px}}
 </style>
 </head>
 <body>
@@ -1038,7 +1077,7 @@ body.light .update-banner,body.light .install-dialog{background:linear-gradient(
     </nav>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">LinkShield BD v2.3.0</span>
+      <span id="appVersion" class="app-version">LinkShield BD v2.3.1</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
       <button id="notifyBtn" type="button" class="check-update" data-i18n="notifyBtn">🔔 Enable update notifications</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>
