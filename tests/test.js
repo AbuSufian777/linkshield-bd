@@ -238,7 +238,7 @@ for (const f of ["sw.js", "icons/icon.svg", "icons/icon-192.png", "icons/icon-51
                  "icons/maskable-512.png", "icons/apple-touch-icon.png"])
   assert(fs.existsSync(path.join(repoRoot, f)), "exists " + f);
 const swSrc = fs.readFileSync(path.join(repoRoot, "sw.js"), "utf8");
-assert(swSrc.includes("linkshield-bd-v16") && swSrc.includes("index.html"), "sw caches shell");
+assert(swSrc.includes("linkshield-bd-v17") && swSrc.includes("index.html"), "sw caches shell");
 const htmlSrc = fs.readFileSync(path.join(repoRoot, "index.html"), "utf8");
 assert(htmlSrc.includes('href="manifest.webmanifest"'), "real manifest linked");
 assert(!htmlSrc.includes("main.zip"), "no zip download");
@@ -266,7 +266,7 @@ console.log("PWA install tests passed.");
 // ---- In-app update mechanism ----
 assert.strictEqual(adv.APP_VERSION, "2.3.1", "app version exported");
 assert(swSrc.includes('VERSION = "2.3.1"'), "sw version in sync with app");
-assert(swSrc.includes('linkshield-bd-v16'), "sw cache bumped");
+assert(swSrc.includes('linkshield-bd-v17'), "sw cache bumped");
 assert.strictEqual(manifest.version, "2.3.1", "manifest version in sync");
 for (const needle of ['"updatefound"', '"controllerchange"', "SKIP_WAITING",
                       "updateViaCache", "swReg.update()", "checkForUpdates",
