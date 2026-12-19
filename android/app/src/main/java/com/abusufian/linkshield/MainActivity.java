@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT); s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setUserAgentString(s.getUserAgentString() + " LinkShieldBD-Android/2.3.0");
+        s.setUserAgentString(s.getUserAgentString() + " LinkShieldBD-Android/2.3.1");
         android.webkit.CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
