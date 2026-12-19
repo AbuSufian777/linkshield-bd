@@ -264,10 +264,10 @@ assert(htmlSrc.includes(".topbar-download[hidden]"), "download button can hide")
 console.log("PWA install tests passed.");
 
 // ---- In-app update mechanism ----
-assert.strictEqual(adv.APP_VERSION, "2.3.0", "app version exported");
-assert(swSrc.includes('VERSION = "2.3.0"'), "sw version in sync with app");
+assert.strictEqual(adv.APP_VERSION, "2.3.1", "app version exported");
+assert(swSrc.includes('VERSION = "2.3.1"'), "sw version in sync with app");
 assert(swSrc.includes('linkshield-bd-v15'), "sw cache bumped");
-assert.strictEqual(manifest.version, "2.3.0", "manifest version in sync");
+assert.strictEqual(manifest.version, "2.3.1", "manifest version in sync");
 for (const needle of ['"updatefound"', '"controllerchange"', "SKIP_WAITING",
                       "updateViaCache", "swReg.update()", "checkForUpdates",
                       "showUpdateBanner", "hadController",
@@ -277,7 +277,7 @@ for (const needle of ['"updatefound"', '"controllerchange"', "SKIP_WAITING",
   assert(appSrc.includes(needle), "update handling: " + needle);
 for (const needle of ['id="updateBanner"', 'id="updateNowBtn"', 'id="updateLaterBtn"',
                       'id="checkUpdateBtn"', 'id="appVersion"', 'id="updateStatus"',
-                      "LinkShield BD v2.3.0", ".update-banner{"])
+                      "LinkShield BD v2.3.1", ".update-banner{"])
   assert(htmlSrc.includes(needle), "update UI: " + needle);
 // New worker must wait for the user's tap, not swap code mid-typing:
 // skipWaiting only via the SKIP_WAITING message, never on install.
@@ -412,7 +412,7 @@ const popupSrc = fs.readFileSync(path.join(repoRoot, "extension/popup.js"), "utf
 assert(popupSrc.includes('document.documentElement.dir = "ltr"') && popupSrc.includes("text-rtl"), "extension popup text-only rtl");
 console.log("v2.0.2 arabic text-rtl + english default tests passed.");
 
-// ---- v2.3.0: direct camera QR scan + preview/status + top bar serial ----
+// ---- v2.3.1: direct camera QR scan + preview/status + top bar serial ----
 for (const needle of ["qrCameraBtn", "qrVideo", "qrCameraClose", "playsinline",
                       'data-i18n="qrCamera"', 'data-i18n="qrCameraClose"'])
   assert(htmlSrc.includes(needle), "camera html: " + needle);
@@ -448,12 +448,12 @@ assert(amSrc.includes('android.hardware.camera" android:required="false"'),
        "camera feature optional");
 for (const needle of ["onPermissionRequest", "RESOURCE_VIDEO_CAPTURE",
                       "requestPermissions", "onRequestPermissionsResult",
-                      "onShowFileChooser", "LinkShieldBD-Android/2.3.0"])
+                      "onShowFileChooser", "LinkShieldBD-Android/2.3.1"])
   assert(javaSrc.includes(needle), "android webview: " + needle);
 const extManifest = JSON.parse(fs.readFileSync(
   path.join(repoRoot, "extension/manifest.json"), "utf8"));
-assert.strictEqual(extManifest.version, "2.3.0", "extension version in sync");
-console.log("v2.3.0 camera QR + preview + topbar tests passed.");
+assert.strictEqual(extManifest.version, "2.3.1", "extension version in sync");
+console.log("v2.3.1 camera QR + preview + topbar tests passed.");
 
 // QR genuine/scam verdict wording + camera destination check
 assert(appSrc.includes("Is this QR genuine or a scam?"), "clear QR heading");
