@@ -1,4 +1,4 @@
-# 🛡️ LinkShield BD
+# 🛡️ CatLink Guard
 
 Check a link before you tap it.
 
@@ -71,7 +71,7 @@ edu.bd…) are recognised, so real links do not get flagged by mistake.
 
 **2. Scam message analyzer + bulk link check**
 Paste the whole suspicious SMS / Messenger / WhatsApp text — not just
-the link. LinkShield pulls out every link inside (including bare
+the link. CatLink Guard pulls out every link inside (including bare
 domains with no `https://`), checks each one, and scores the message
 itself for pressure tricks: urgency ("today only", "account will be
 blocked"), prize/free-money bait, PIN/OTP/password requests,
@@ -144,10 +144,10 @@ downloaded/installed, it disappears, so nobody downloads twice.
   not allow APK/sideload installs.)
 - **Windows / Mac / Linux:** the same top button installs the web app
   in Chrome/Chromium/Edge (or use the address-bar install icon →
-  *Install LinkShield BD*). On Linux it then appears in the app menu
+  *Install CatLink Guard*). On Linux it then appears in the app menu
   like a normal app.
 
-Tap **↗ Share** (top bar or footer) to send LinkShield to friends
+Tap **↗ Share** (top bar or footer) to send CatLink Guard to friends
 and family — it opens the phone share sheet (Messenger, WhatsApp, …),
 or copies the live link where sharing is not available.
 
@@ -162,7 +162,7 @@ anywhere; the only exception is the anonymous public totals below.
 
 Same checker, one click away in Chrome. Click the shield to check
 the page you are on, paste any link into the popup, or right-click a
-link and choose **Check with LinkShield BD**. The risk score shows on
+link and choose **Check with CatLink Guard**. The risk score shows on
 the toolbar badge. The same 8 languages are included, and the checking
 still happens on your device — the extension only asks for
 `activeTab`, `contextMenus` and `storage`. No tracking, no account,
@@ -205,7 +205,7 @@ them).
 
 ## Updates — how a new version reaches your phone
 
-Current version: **v2.3.1** (shown at the bottom of the page).
+Current version: **v2.4.0** (shown at the bottom of the page).
 
 No app store, no reinstalling. When a new version is published:
 
@@ -213,7 +213,7 @@ No app store, no reinstalling. When a new version is published:
    for updates by itself — on open, when you come back to the tab,
    when you come back online, and every 30 minutes while open.
 2. If a new version is waiting, a banner appears:
-   *"✨ A new version of LinkShield BD is ready."*
+   *"✨ A new version of CatLink Guard is ready."*
 3. Tap **Update now** — the app reloads once and you are on the new
    version. Tap **Later** and nothing changes until you are ready;
    the update never swaps code while you are typing.
@@ -229,7 +229,7 @@ new APK download needed for normal updates.
 
 ### আপডেট — নতুন সংস্করণ ফোনে কীভাবে পৌঁছায়
 
-বর্তমান সংস্করণ: **v2.3.1** (পেজের একদম নিচে দেখা যায়)।
+বর্তমান সংস্করণ: **v2.4.0** (পেজের একদম নিচে দেখা যায়)।
 
 অ্যাপ স্টোর লাগবে না, আবার ইনস্টলও করতে হবে না। নতুন সংস্করণ এলে:
 
@@ -237,7 +237,7 @@ new APK download needed for normal updates.
    আপডেট যাচাই করে — খোলার সময়, ট্যাবে ফিরে এলে, অনলাইনে ফিরলে,
    আর খোলা থাকলে প্রতি ৩০ মিনিটে।
 2. নতুন সংস্করণ তৈরি থাকলে একটি ব্যানার আসবে:
-   *"✨ LinkShield BD-এর নতুন সংস্করণ তৈরি।"*
+   *"✨ CatLink Guard-এর নতুন সংস্করণ তৈরি।"*
 3. **এখন আপডেট করুন** চাপুন — অ্যাপ একবার রিলোড হয়ে নতুন সংস্করণে
    চলে যাবে। **পরে** চাপলে কিছুই বদলাবে না; লেখার মাঝখানে কখনো
    কোড বদলে যায় না।
@@ -325,7 +325,7 @@ exact layout to capture for the repo page.
 - [x] Scam SMS/message analyzer (paste the whole text)
 - [x] Bulk link check (up to 20), downloadable .txt reports
 - [x] Calm light theme + keyboard shortcuts
-- [x] Shield Assistant chatbot — floating chat, rule-based Bangla/English
+- [x] Cat Assistant chatbot — floating chat, rule-based Bangla/English
       answers about phishing, OTP/PIN, bKash and passwords; paste a link
       in the chat and it is checked with the same detector (no external API)
 - [x] One top download button — Android APK from GitHub Release (hides after download/install) + PWA install on iPhone/desktop
