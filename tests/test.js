@@ -61,7 +61,7 @@ assert.strictEqual(fake.reasons.length, fake.reasonsBn.length);
 assert(fake.levelBn.length > 0);
 // report copy/share text, both languages
 let rep = adv.buildReport("https://bkash-bonus-free.example/claim", fake, "en");
-assert(rep.includes("LinkShield BD") && rep.includes(String(fake.score)));
+assert(rep.includes("CatLink Guard") && rep.includes(String(fake.score)));
 assert(adv.buildReport("x", fake, "bn").includes("রিপোর্ট"));
 // history dedupe + cap, newest first
 let hist = adv.addHistory([{ url: "a", score: 1 }, { url: "b", score: 2 }], { url: "a", score: 9 }, 20);
@@ -238,19 +238,19 @@ for (const f of ["sw.js", "icons/icon.svg", "icons/icon-192.png", "icons/icon-51
                  "icons/maskable-512.png", "icons/apple-touch-icon.png"])
   assert(fs.existsSync(path.join(repoRoot, f)), "exists " + f);
 const swSrc = fs.readFileSync(path.join(repoRoot, "sw.js"), "utf8");
-assert(swSrc.includes("linkshield-bd-v17") && swSrc.includes("index.html"), "sw caches shell");
+assert(swSrc.includes("linkshield-bd-v18") && swSrc.includes("index.html"), "sw caches shell");
 const htmlSrc = fs.readFileSync(path.join(repoRoot, "index.html"), "utf8");
 assert(htmlSrc.includes('href="manifest.webmanifest"'), "real manifest linked");
 assert(!htmlSrc.includes("main.zip"), "no zip download");
 assert(htmlSrc.includes('id="installDialog"'), "install help dialog");
-const appSrc = fs.readFileSync(path.join(repoRoot, "app.js"), "utf8").replace(/\\x20/g," ").replace(/\\x22/g,'"').replace(/\\x27/g,"'").replace(/\['([A-Za-z_$][\w$]*)'\]/g,".$1").replace(/'/g,'"').replace(/"([A-Za-z_$][\w$]*)":/g,"$1:"); // obfuscated build: normalize escaped spaces/quotes
+const appSrc = fs.readFileSync(path.join(repoRoot, "app.js"), "utf8");
 assert(!htmlSrc.includes('id="installAppBtn"'), "only ONE top download option");
 assert.strictEqual((htmlSrc.match(/id="downloadAppBtn"/g) || []).length, 1, "one download button");
 assert(htmlSrc.includes("releases/latest/download/LinkShield-BD.apk"), "APK release link");
 for (const needle of ["linkshield-apk-downloaded", "LinkShieldBD-Android", "shouldHideDownload",
-                      "isAndroidApp", "shouldHideDownload"])
-  assert(appSrc.replace(/\s+/g,'').includes(needle.replace(/^"|"$/g,'').replace(/\s+/g,'')), "hide-after-download: " + needle);
-assert(/serviceWorker/.test(appSrc) && appSrc.includes("sw.js"), "sw registered");
+                      "isAndroidApp", "btn.hidden = shouldHideDownload()"])
+  assert(appSrc.includes(needle), "hide-after-download: " + needle);
+assert(appSrc.includes('serviceWorker.register("sw.js"'), "sw registered");
 // After install the button must stop offering Install again.
 assert(manifest.related_applications.some(a => a.platform === "webapp" &&
   a.url.endsWith("/manifest.webmanifest")), "related_applications for getInstalledRelatedApps");
@@ -258,26 +258,26 @@ assert.strictEqual(manifest.prefer_related_applications, false);
 for (const needle of ['"(display-mode: standalone)"', "navigator.standalone",
                       '"appinstalled"', "getInstalledRelatedApps",
                       '"linkshield-installed"', "⬇ Download APK", "⬇ APK ডাউনলোড"])
-  assert(appSrc.replace(/\s+/g,'').includes(needle.replace(/^"|"$/g,'').replace(/\s+/g,'')), "installed-state handling: " + needle);
+  assert(appSrc.includes(needle), "installed-state handling: " + needle);
 assert(htmlSrc.includes('id="installReset"'), "stale installed flag can be reset");
 assert(htmlSrc.includes(".topbar-download[hidden]"), "download button can hide");
 console.log("PWA install tests passed.");
 
 // ---- In-app update mechanism ----
-assert.strictEqual(adv.APP_VERSION, "2.3.1", "app version exported");
-assert(swSrc.includes('VERSION = "2.3.1"'), "sw version in sync with app");
-assert(swSrc.includes('linkshield-bd-v17'), "sw cache bumped");
-assert.strictEqual(manifest.version, "2.3.1", "manifest version in sync");
+assert.strictEqual(adv.APP_VERSION, "2.4.0", "app version exported");
+assert(swSrc.includes('VERSION = "2.4.0"'), "sw version in sync with app");
+assert(swSrc.includes('linkshield-bd-v18'), "sw cache bumped");
+assert.strictEqual(manifest.version, "2.4.0", "manifest version in sync");
 for (const needle of ['"updatefound"', '"controllerchange"', "SKIP_WAITING",
                       "updateViaCache", "swReg.update()", "checkForUpdates",
                       "showUpdateBanner", "hadController",
-                      '"online"', '"visibilitychange"',
+                      "30 * 60 * 1000", '"online"', '"visibilitychange"',
                       "updateReady", "updateNow", "checkUpdate",
                       "এখন আপডেট করুন", "আপডেট যাচাই করুন"])
-  assert(appSrc.replace(/\s+/g,'').includes(needle.replace(/^"|"$/g,'').replace(/\s+/g,'')), "update handling: " + needle);
+  assert(appSrc.includes(needle), "update handling: " + needle);
 for (const needle of ['id="updateBanner"', 'id="updateNowBtn"', 'id="updateLaterBtn"',
                       'id="checkUpdateBtn"', 'id="appVersion"', 'id="updateStatus"',
-                      "LinkShield BD v2.3.1", ".update-banner{"])
+                      "CatLink Guard v2.4.0", ".update-banner{"])
   assert(htmlSrc.includes(needle), "update UI: " + needle);
 // New worker must wait for the user's tap, not swap code mid-typing:
 // skipWaiting only via the SKIP_WAITING message, never on install.
@@ -312,8 +312,8 @@ assert(appSrc.includes("No name, account, device ID or fingerprint is sent"),
        "stats privacy note kept");
 for (const needle of ["linkshield-stats-optout", "linkshield-counted-user",
                       "globalPrivacyControl", "credentials: \"omit\"",
-                      "document.hidden"])
-  assert(appSrc.replace(/\s+/g,'').includes(needle.replace(/^"|"$/g,'').replace(/\s+/g,'')), "stats privacy: " + needle);
+                      "60 * 1000", "document.hidden"])
+  assert(appSrc.includes(needle), "stats privacy: " + needle);
 assert(readmeSrc.includes("Public totals"), "README explains public totals");
 console.log("Public anonymous totals tests passed.");
 
@@ -322,10 +322,10 @@ assert.strictEqual((htmlSrc.match(/id="shareAppBtnFooter"/g) || []).length, 1, "
 assert.strictEqual(adv.SITE_URL, "https://abusufian777.github.io/linkshield-bd/");
 const shareEn = adv.buildSharePayload("en"), shareBn = adv.buildSharePayload("bn");
 assert.strictEqual(shareEn.url, adv.SITE_URL);
-assert(shareEn.text.includes("LinkShield BD") && shareBn.text.includes("লিংক যাচাই"));
+assert(shareEn.text.includes("CatLink Guard") && shareBn.text.includes("লিংক যাচাই"));
 for (const needle of ["navigator.share", "AbortError", "linkCopied", "shareApp",
                       "শেয়ার করুন", "লিংক কপি হয়েছে", '$("shareAppBtnFooter").onclick'])
-  assert(appSrc.replace(/\s+/g,'').includes(needle.replace(/^"|"$/g,'').replace(/\s+/g,'')), "share wiring: " + needle);
+  assert(appSrc.includes(needle), "share wiring: " + needle);
 assert(readmeSrc.includes("↗ Share"), "README mentions share button");
 console.log("Share button tests passed.");
 
@@ -395,35 +395,35 @@ console.log("Telegram bot intelligence tests passed.");
 // ---- v2.0.2: QR choose-file feedback ----
 for (const needle of ["qrChooseBtn", "qrPreview", "qrFileName", 'accept="image/*'])
   assert(htmlSrc.includes(needle), "qr picker html: " + needle);
-for (const needle of ['$("qrInput").click()', '.target.value', "qrSelected", "qrReading", "qrUnsupported", "createObjectURL"])
-  assert(appSrc.replace(/\s+/g,'').includes(needle.replace(/^"|"$/g,'').replace(/\s+/g,'')), "qr picker js: " + needle);
+for (const needle of ['$("qrInput").click()', 'e.target.value = ""', "qrSelected", "qrReading", "qrUnsupported", "createObjectURL"])
+  assert(appSrc.includes(needle), "qr picker js: " + needle);
 console.log("QR choose-file tests passed.");
 
 // ---- v2.0.2: Arabic text RTL only, layout serial order unflipped; English default ----
-assert(appSrc.replace(/\s+/g,'').includes('document.documentElement.dir="ltr"'), "layout always LTR");
+assert(appSrc.includes('document.documentElement.dir = "ltr"'), "layout always LTR");
 assert(!appSrc.includes("document.documentElement.dir = LANGS[lang].dir"), "html dir never flips");
-assert(appSrc.replace(/\s+/g,'').includes('classList.toggle("text-rtl"'), "arabic text-rtl class");
+assert(appSrc.includes('classList.toggle("text-rtl"'), "arabic text-rtl class");
 assert(htmlSrc.includes("body.text-rtl{direction:ltr}"), "layout direction ltr in css");
 assert(htmlSrc.includes("unicode-bidi:plaintext"), "arabic text rtl plaintext");
 assert(!htmlSrc.includes('[dir="rtl"]'), "no whole-layout rtl css");
-assert(appSrc.replace(/\s+/g,'').includes('store.get("linkshield-lang","en")'), "english default, saved choice wins");
+assert(appSrc.includes('store.get("linkshield-lang", "en")'), "english default, saved choice wins");
 assert(!appSrc.includes("navigator.language"), "browser language not auto-detected");
-const popupSrc = fs.readFileSync(path.join(repoRoot, "extension/popup.js"), "utf8").replace(/\s+/g,"").replace(/'/g,'"').replace(/\["([A-Za-z_$][\w$]*)"\]/g,".$1");
-assert(fs.readFileSync(path.join(repoRoot,"extension/popup.css"),"utf8").includes("body.text-rtl{direction:ltr}"), "extension popup text-only rtl"); // popup.js is obfuscated
+const popupSrc = fs.readFileSync(path.join(repoRoot, "extension/popup.js"), "utf8");
+assert(popupSrc.includes('document.documentElement.dir = "ltr"') && popupSrc.includes("text-rtl"), "extension popup text-only rtl");
 console.log("v2.0.2 arabic text-rtl + english default tests passed.");
 
-// ---- v2.3.1: direct camera QR scan + preview/status + top bar serial ----
+// ---- v2.4.0: direct camera QR scan + preview/status + top bar serial ----
 for (const needle of ["qrCameraBtn", "qrVideo", "qrCameraClose", "playsinline",
                       'data-i18n="qrCamera"', 'data-i18n="qrCameraClose"'])
   assert(htmlSrc.includes(needle), "camera html: " + needle);
 for (const needle of ["navigator.mediaDevices.getUserMedia",
-                      'facingMode:', "audio:",
-                      "qrDetector.detect", "getTracks()",
+                      'facingMode: { ideal: "environment" }', "audio: false",
+                      "qrDetector.detect", "getTracks().forEach(tr => tr.stop())",
                       "qrCameraDenied", "qrCameraNoCamera", "qrCameraUnsupported",
                       "qrCameraScanning", "qrCameraFound", "NotAllowedError",
-                      "showQrPreview", ".style.display",
+                      "showQrPreview", "prev.style.display = \"block\"",
                       "FileReader", "readAsDataURL", "qrNone"])
-  assert(appSrc.replace(/\s+/g,'').includes(needle.replace(/^"|"$/g,'').replace(/\s+/g,'')), "camera/preview js: " + needle);
+  assert(appSrc.includes(needle), "camera/preview js: " + needle);
 // camera strings exist in all 8 languages (en/bn inline + 6 extra = 150 keys)
 for (const l of ["hi","ar","zh","ja","ru","fr"])
   for (const k of ["qrCamera","qrCameraClose","qrCameraStarting","qrCameraScanning",
@@ -448,18 +448,18 @@ assert(amSrc.includes('android.hardware.camera" android:required="false"'),
        "camera feature optional");
 for (const needle of ["onPermissionRequest", "RESOURCE_VIDEO_CAPTURE",
                       "requestPermissions", "onRequestPermissionsResult",
-                      "onShowFileChooser", "LinkShieldBD-Android/2.3.1"])
+                      "onShowFileChooser", "LinkShieldBD-Android/2.4.0"])
   assert(javaSrc.includes(needle), "android webview: " + needle);
 const extManifest = JSON.parse(fs.readFileSync(
   path.join(repoRoot, "extension/manifest.json"), "utf8"));
-assert.strictEqual(extManifest.version, "2.3.1", "extension version in sync");
-console.log("v2.3.1 camera QR + preview + topbar tests passed.");
+assert.strictEqual(extManifest.version, "2.4.0", "extension version in sync");
+console.log("v2.4.0 camera QR + preview + topbar tests passed.");
 
 // QR genuine/scam verdict wording + camera destination check
 assert(appSrc.includes("Is this QR genuine or a scam?"), "clear QR heading");
 assert(appSrc.includes("Open camera & scan QR"), "clear camera QR button");
-assert(appSrc.includes("finishQr("), "uploaded QR gets verdict");
-assert(appSrc.includes("finishQr("), "camera QR gets verdict");
+assert(appSrc.includes("finishQr(value)"), "uploaded QR gets verdict");
+assert(appSrc.includes("finishQr(value)"), "camera QR gets verdict");
 assert(appSrc.includes("qrBad") && appSrc.includes("qrText"), "QR scam/non-link verdicts");
 console.log("QR genuine/scam verdict tests passed.");
 
