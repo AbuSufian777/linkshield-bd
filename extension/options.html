@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatLink Guard — Options</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; max-width: 560px; margin: 40px auto; padding: 0 18px; color: #2b0a10; }
+  h1 { font-size: 24px; } h1 span { color: #e01b1b; }
+  .card { border: 1.5px solid #ffd3d3; border-radius: 14px; padding: 16px 18px; margin: 16px 0; background: #fff7f7; }
+  button { border: 0; cursor: pointer; border-radius: 999px; padding: 8px 18px; font-weight: 800; background: #e01b1b; color: #fff; }
+  button.off { background: #eee; color: #555; }
+  a { color: #c00; font-weight: 700; }
+  li { margin: 5px 0; line-height: 1.5; }
+body.text-rtl p,body.text-rtl label{direction:rtl;text-align:right;unicode-bidi:plaintext}
+</style>
+</head>
+<body>
+<h1>LINK<span>SHIELD</span> BD — Options</h1>
+
+<div class="card">
+  <h2>Language / ভাষা</h2>
+  <p>Popup language (8 languages). / পপআপের ভাষা (৮ ভাষা)।</p>
+  <select id="langSelect" aria-label="Language">
+    <option value="en">English</option><option value="bn">বাংলা</option>
+    <option value="hi">हिन्दी</option><option value="ar">العربية</option>
+    <option value="zh">中文</option><option value="ja">日本語</option>
+    <option value="ru">Русский</option><option value="fr">Français</option>
+  </select>
+</div>
+
+<div class="card">
+  <h2>What this extension can see</h2>
+  <ul>
+    <li><b>activeTab</b> — the address of the tab you are on, only when you click the shield or the right-click menu.</li>
+    <li><b>contextMenus</b> — adds “Check with CatLink Guard” when you right-click a link.</li>
+    <li><b>storage</b> — remembers your language and the last link you checked, on this device only.</li>
+  </ul>
+  <p>No tracking, no account, no password access. Links are checked on your device and never sent anywhere.</p>
+</div>
+
+<div class="card">
+  <h2>Full toolkit</h2>
+  <p>Password checker, scam SMS analyzer, QR check and more live on the website:</p>
+  <p><a href="https://abusufian777.github.io/linkshield-bd/" target="_blank" rel="noopener">abusufian777.github.io/linkshield-bd ↗</a></p>
+</div>
+
+<script src="options.js"></script>
+</body>
+</html>

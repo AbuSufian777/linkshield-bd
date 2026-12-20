@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatLink Guard</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="icons/icon-48.png" alt="" width="34" height="34">
+  <div>
+    <h1>LINK<span>SHIELD</span> BD</h1>
+    <p id="tagline">Check a link before you tap it.</p>
+  </div>
+  <select id="langSelect" title="Language" aria-label="Language">
+    <option value="en">English</option><option value="bn">বাংলা</option>
+    <option value="hi">हिन्दी</option><option value="ar">العربية</option>
+    <option value="zh">中文</option><option value="ja">日本語</option>
+    <option value="ru">Русский</option><option value="fr">Français</option>
+  </select>
+</header>
+
+<button id="tabBtn" type="button" class="big">🛡️ <span id="tabBtnText">Check current tab</span></button>
+<p id="tabUrl" class="taburl"></p>
+
+<label id="pasteLabel" for="urlInput">Or paste a link</label>
+<div class="row">
+  <input id="urlInput" type="text" placeholder="bkash-bonus-free.xyz/claim" autocomplete="off" spellcheck="false">
+  <button id="checkBtn" type="button">Check</button>
+</div>
+
+<section id="result" hidden>
+  <p id="verdict"></p>
+  <div class="bar"><div id="barFill"></div></div>
+  <p id="defanged" class="mono"></p>
+  <ul id="reasons"></ul>
+  <button id="copyBtn" type="button" class="ghost">Copy report</button>
+</section>
+
+<footer>
+  <a href="https://abusufian777.github.io/linkshield-bd/" target="_blank" rel="noopener" id="siteLink">Full toolkit on the website ↗</a>
+  <a href="#" id="optionsLink">Options</a>
+</footer>
+<script src="detector.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
