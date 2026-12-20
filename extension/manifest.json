@@ -7,7 +7,7 @@
       "48": "icons/icon-48.png"
     },
     "default_popup": "popup.html",
-    "default_title": "Check this page with LinkShield BD"
+    "default_title": "Check this page with CatLink Guard"
   },
   "background": {
     "service_worker": "background.js"
@@ -20,12 +20,12 @@
     "48": "icons/icon-48.png"
   },
   "manifest_version": 3,
-  "name": "LinkShield BD",
+  "name": "CatLink Guard",
   "options_page": "options.html",
   "permissions": [
     "activeTab",
     "contextMenus",
     "storage"
   ],
-  "version": "2.3.1"
+  "version": "2.4.0"
 }
