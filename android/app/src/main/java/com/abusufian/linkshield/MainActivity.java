@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT); s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setUserAgentString(s.getUserAgentString() + " LinkShieldBD-Android/2.3.1");
+        s.setUserAgentString(s.getUserAgentString() + " LinkShieldBD-Android/2.4.0");
         android.webkit.CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -163,7 +163,7 @@ public class MainActivity extends Activity {
                 p.edit().putString("version", live).apply();
                 if (!seen.isEmpty() && !seen.equals(live)) {
                     runOnUiThread(() -> {
-                        Toast.makeText(this, "LinkShield নতুন version " + live + " — update হচ্ছে", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "CatLink Guard নতুন version " + live + " — update হচ্ছে", Toast.LENGTH_LONG).show();
                         web.clearCache(true); web.loadUrl(LIVE);
                     });
                 }
