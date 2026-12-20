@@ -1,7 +1,7 @@
 // CatLink Guard service worker — offline app shell for Android, iPhone, Windows, macOS and Linux.
 const VERSION = "2.4.0"; // keep in sync with APP_VERSION in app.js
-const CACHE = "linkshield-bd-v21"; // bump on every release so old caches are dropped
-const ASSETS = ["./", "./index.html", "./app.js", "./qr-decoder.js", "./manifest.webmanifest",
+const CACHE = "linkshield-bd-v22"; // bump on every release so old caches are dropped
+const ASSETS = ["./", "./index.html", "./app.js?v=22", "./qr-decoder.js", "./manifest.webmanifest",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", event => {
