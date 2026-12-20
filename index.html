@@ -733,6 +733,13 @@ body.light .footer-btn-primary{color:#fff;background:linear-gradient(165deg,rgba
 body.light .chat-head svg{background:linear-gradient(150deg,#ff5a3c,#c4001d);border-radius:10px;padding:4px;box-sizing:border-box;filter:drop-shadow(0 4px 12px rgba(196,0,29,.45))}
 body.light .chat-head p,body.light .chat-share{color:#6b3a42}
 @media(max-width:760px){.card,section,footer,.hero{scroll-margin-top:92px}}
+:root{color-scheme:dark}
+body.light{color-scheme:light}
+select option,select optgroup{background-color:#1c050c;color:#fff5f2}
+select option:checked{background-color:#8f0f22;color:#ffffff}
+body.light select option,body.light select optgroup{background-color:#ffffff;color:#2b060d}
+body.light select option:checked{background-color:#ffd9d4;color:#2b060d}
+select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -770,7 +777,7 @@ body.light .chat-head p,body.light .chat-share{color:#6b3a42}
   </div>
 
   <header class="hero">
-    <div class="ghost" aria-hidden="true">Link<span>Shield</span></div>
+    <div class="ghost" aria-hidden="true">CatLink<span>Guard</span></div>
     <svg class="hero-cat" viewBox="0 0 300 360" aria-hidden="true" focusable="false">
       <defs>
         <pattern id="catDots" width="8" height="8" patternUnits="userSpaceOnUse">
