@@ -1,7 +1,7 @@
 {
   "name": "CatLink Guard",
   "short_name": "CatLink Guard",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "id": "./",
   "description": "Check a link before you tap. Phishing, scam SMS, Telegram bot, QR, password and decode toolkit in 8 languages.",
   "start_url": "./",

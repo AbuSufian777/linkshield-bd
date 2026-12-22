@@ -8,6 +8,8 @@
 <meta name="keywords" content="phishing checker Bangladesh, fake bKash link, Nagad scam, QR code checker, password checker, Bangla, CatLink Guard">
 <meta name="author" content="Abu Sufian">
 <meta name="robots" content="index,follow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="theme-color" content="#ff2233">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -505,12 +507,9 @@ body.light .chat-privacy{color:#7a454d}
 .chat-msg.me{align-self:flex-end;color:#fff;border-bottom-right-radius:5px;
   background:linear-gradient(92deg,var(--red),var(--red2));box-shadow:0 8px 22px rgba(255,34,51,.4)}
 .chat-msg.typing{opacity:.65;letter-spacing:.2em}
-.chat-chips{flex:0 0 auto;display:grid;grid-template-rows:auto auto;grid-auto-columns:max-content;justify-content:start;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 14px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chat-chips button{grid-row:2}
-.chat-chips button:nth-child(6){grid-row:1;grid-column:1}
-.chat-chips button:nth-child(7){grid-row:1;grid-column:2}
+.chat-chips{flex:0 0 auto;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 14px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chat-chips::-webkit-scrollbar{display:none}
-.chat-chip{width:auto;white-space:nowrap;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;
+.chat-chip{width:auto;flex:0 0 auto;white-space:nowrap;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;
   background:transparent;border:1px solid rgba(255,90,60,.6);color:var(--paper);box-shadow:none}
 .chat-chip:hover{background:rgba(255,34,51,.18)}
 .chat-chip-fun{background:linear-gradient(135deg,#ffd166,#ff7b54);color:#2b060d;border-color:#ffd166;box-shadow:0 0 14px rgba(255,183,77,.55)}
@@ -518,7 +517,7 @@ body.light .chat-privacy{color:#7a454d}
 .chat-share{flex:0 0 auto;display:flex;gap:9px;align-items:center;padding:0 14px 8px;font-size:11px;color:var(--muted);line-height:1.45}
 .chat-share button{flex:0 0 auto}
 body.light .chat-share{color:#7a454d}
-.chat-row{flex:0 0 auto;display:flex;gap:8px;padding:10px 14px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.chat-row{flex:0 0 auto;display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 .chat-row input{flex:1 1 auto;min-width:0;width:auto}
 .chat-send{width:auto;flex:0 0 auto}
 body.light .chat-panel{background:linear-gradient(165deg,#fffdfc,#fff1ec);border-color:rgba(143,15,34,.3)}
@@ -528,7 +527,7 @@ body.light .chat-chip{color:#2b060d}
 body.light .chat-close{color:#2b060d;background:rgba(255,255,255,.8)}
 @media(max-width:760px){
   .chat-fab{right:12px;bottom:12px;padding:12px 16px;font-size:14px}
-  .chat-panel{right:12px;bottom:calc(72px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 24px));height:min(640px,calc(100dvh - 84px - env(safe-area-inset-bottom)));max-height:min(640px,calc(100dvh - 84px - env(safe-area-inset-bottom)))}
+  .chat-panel{right:12px;bottom:72px;width:min(360px,calc(100vw - 24px));height:min(640px,calc(100dvh - 84px));max-height:min(640px,calc(100dvh - 84px))}
   .chat-msgs{min-height:0;padding:11px}
   .chat-msg{font-size:14px;padding:9px 12px}
   .chat-head{padding:11px 14px}
@@ -565,7 +564,7 @@ body.light .install-dialog{background:#fff8f5;color:#2b060d}
 body.light .install-box p,body.light .install-box li{color:#6b3a42}
 body.light .install-box b{color:#2b060d}
 
-/* ---------- liquid glass refresh (v2.4.0) ----------
+/* ---------- liquid glass refresh (v2.5.0) ----------
    Frosted translucent panels over the dark red backdrop: backdrop blur
    + saturate, a bright specular top edge, soft inner glow and depth
    shadows. CSS only — no new images, libraries or layout changes. */
@@ -695,7 +694,7 @@ body.light .update-banner,body.light .install-dialog{background:linear-gradient(
   body.light .topbar,body.light .card,body.light .stat-box,body.light .rules li,body.light .chat-panel,body.light .update-banner,body.light .install-dialog{background:#fff6f2}
 }
 
-/* ---------- v2.4.0 Calm Mode contrast fixes (audit) ---------- */
+/* ---------- v2.5.0 Calm Mode contrast fixes (audit) ---------- */
 .card,section,footer,.hero{scroll-margin-top:104px}
 html[lang="bn"] h1{line-height:1.22}
 .chat-row{gap:10px;padding:12px 14px 14px}
@@ -733,13 +732,6 @@ body.light .footer-btn-primary{color:#fff;background:linear-gradient(165deg,rgba
 body.light .chat-head svg{background:linear-gradient(150deg,#ff5a3c,#c4001d);border-radius:10px;padding:4px;box-sizing:border-box;filter:drop-shadow(0 4px 12px rgba(196,0,29,.45))}
 body.light .chat-head p,body.light .chat-share{color:#6b3a42}
 @media(max-width:760px){.card,section,footer,.hero{scroll-margin-top:92px}}
-:root{color-scheme:dark}
-body.light{color-scheme:light}
-select option,select optgroup{background-color:#1c050c;color:#fff5f2}
-select option:checked{background-color:#8f0f22;color:#ffffff}
-body.light select option,body.light select optgroup{background-color:#ffffff;color:#2b060d}
-body.light select option:checked{background-color:#ffd9d4;color:#2b060d}
-select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -772,12 +764,12 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
   <div class="meta">
     <span><b>CatLink Guard</b> <span class="dot">●</span> <span data-i18n="tagline">Safety toolkit</span></span>
-    <span>Dhaka, Bangladesh</span>
+    <span>Open source</span>
     <span>Free · Offline · No tracking</span>
   </div>
 
   <header class="hero">
-    <div class="ghost" aria-hidden="true">CatLink<span>Guard</span></div>
+    <div class="ghost" aria-hidden="true">CatLink <span>Guard</span></div>
     <svg class="hero-cat" viewBox="0 0 300 360" aria-hidden="true" focusable="false">
       <defs>
         <pattern id="catDots" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -917,7 +909,7 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <h1><span data-i18n="heroA">Check a link</span><br><span class="stroke" data-i18n="heroB">before</span> <span class="red" data-i18n="heroC">you tap.</span></h1>
     <p class="lede" data-i18n="lede">Made for students who keep getting “free bonus” and “scholarship” links on Messenger and WhatsApp. Paste the link here first — ten seconds can save your account.</p>
     <div class="pills">
-      <span class="pill hot" data-i18n="pill1">6 tools · 1 page</span>
+      <span class="pill hot" data-i18n="pill1">7 tools · 1 page</span>
       <span class="pill" data-i18n="pill2">Fake bKash / Nagad detector</span>
       <span class="pill" data-i18n="pill3">8 languages</span>
       <span class="pill" data-i18n="pill4">Works offline</span>
@@ -1062,8 +1054,32 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       </ul>
     </section>
 
-    <section class="card wide" aria-labelledby="statsH">
+    
+    <section class="card wide" id="wifiCard">
       <div class="num">06</div>
+      <p class="tag">Wi-Fi Security Check</p>
+      <h2>Is your Wi-Fi safe? / আপনার Wi-Fi কি নিরাপদ?</h2>
+      <p>Honest note: a web page cannot scan your Wi-Fi or router. Answer these 6 questions from your router settings and get a score with exact fixes. Nothing is sent anywhere.</p>
+      <label class="field" for="wifiEnc">Encryption / এনক্রিপশন</label>
+      <select id="wifiEnc">
+        <option value="wpa3">WPA3</option>
+        <option value="wpa2" selected>WPA2</option>
+        <option value="wep">WEP</option>
+        <option value="open">Open (no password)</option>
+      </select>
+      <ul class="rules">
+        <li><label><input type="checkbox" id="wifiPw"> Wi-Fi password is 12+ characters and unique</label></li>
+        <li><label><input type="checkbox" id="wifiWps"> WPS is turned OFF</label></li>
+        <li><label><input type="checkbox" id="wifiAdmin"> Router admin password changed from default</label></li>
+        <li><label><input type="checkbox" id="wifiFw"> Router firmware is up to date</label></li>
+        <li><label><input type="checkbox" id="wifiGuest"> Guests / smart devices use a separate guest network</label></li>
+      </ul>
+      <div class="row"><button id="wifiBtn" type="button">Check Wi-Fi security →</button></div>
+      <div id="wifiResult" class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card wide" aria-labelledby="statsH">
+      <div class="num">07</div>
       <p class="tag" data-i18n="statsTag">Community totals · public</p>
       <h2 id="statsH" data-i18n="statsH">Used by people like you</h2>
       <p data-i18n="statsP">Everyone sees the same three totals. No name, account, device ID or fingerprint is sent — just +1 counts. “Users” means first-time browsers/devices, so it is approximate.</p>
@@ -1088,7 +1104,7 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     </nav>
 
     <div class="footer-update">
-      <span id="appVersion" class="app-version">CatLink Guard v2.4.0</span>
+      <span id="appVersion" class="app-version">CatLink Guard v2.5.0</span>
       <button id="checkUpdateBtn" type="button" class="check-update" data-i18n="checkUpdate">↻ Check for updates</button>
       <button id="notifyBtn" type="button" class="check-update" data-i18n="notifyBtn">🔔 Enable update notifications</button>
       <span id="updateStatus" class="update-status" aria-live="polite"></span>
@@ -1143,6 +1159,6 @@ select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   </div>
 </section>
 <script src="qr-decoder.js"></script>
-<script src="app.js?v=22"></script>
+<script src="app.js"></script>
 </body>
 </html>
