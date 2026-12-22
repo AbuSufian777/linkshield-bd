@@ -16,7 +16,7 @@ account, no password access, nothing sent to a server.
 
 ## Install (not on the Web Store yet)
 
-1. Download `LinkShield-BD-extension.zip` from the repo root and unzip it.
+1. Download `CatLink-Guard-extension.zip` from the repo root and unzip it.
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode** (top-right).
 4. **Load unpacked** → pick this folder (the one with `manifest.json`).

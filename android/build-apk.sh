@@ -36,6 +36,6 @@ if [ ! -f debug.keystore ]; then
     -dname "CN=CatLink Guard, O=Abu Sufian, C=BD"
 fi
 "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
-  --out LinkShield-BD.apk "$OUT/aligned.apk"
-"$BT/apksigner" verify --print-certs LinkShield-BD.apk
-ls -lh LinkShield-BD.apk
+  --out CatLink-Guard.apk "$OUT/aligned.apk"
+"$BT/apksigner" verify --print-certs CatLink-Guard.apk
+ls -lh CatLink-Guard.apk

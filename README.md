@@ -134,7 +134,7 @@ downloaded/installed, it disappears, so nobody downloads twice.
 
 - **Android (parents/murubbi-friendly):** tap **⬇ Download APK** at
   the top. It downloads the real app file
-  ([LinkShield-BD.apk](https://github.com/AbuSufian777/linkshield-bd/releases/latest/download/LinkShield-BD.apk)
+  ([CatLink-Guard.apk](https://github.com/AbuSufian777/linkshield-bd/releases/latest/download/CatLink-Guard.apk)
   from the GitHub Release). Open the downloaded file and allow
   *install from this source* once — after that it is a normal app icon,
   no browser needed. The app checks for new versions in the
@@ -170,7 +170,7 @@ no password access.
 
 It is not on the Chrome Web Store yet, so install it by hand (2 minutes):
 
-1. Download **LinkShield-BD-extension.zip** from this repo and unzip it.
+1. Download **CatLink-Guard-extension.zip** from this repo and unzip it.
    (Or clone the repo and use the `extension/` folder as it is.)
 2. Open `chrome://extensions` in Chrome.
 3. Turn on **Developer mode** (top-right switch).
@@ -330,7 +330,7 @@ exact layout to capture for the repo page.
       in the chat and it is checked with the same detector (no external API)
 - [x] One top download button — Android APK from GitHub Release (hides after download/install) + PWA install on iPhone/desktop
 - [x] In-app updates — update banner, version display, check-for-updates button (Bangla/English)
-- [x] Browser extension version — Chrome extension in `extension/` + `LinkShield-BD-extension.zip`
+- [x] Browser extension version — Chrome extension in `extension/` + `CatLink-Guard-extension.zip`
 
 ## Author
 

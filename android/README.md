@@ -3,7 +3,7 @@
 Real installable Android app for parents/elders: one tap on the home screen,
 no browser, no zip, no Play Store account needed.
 
-- **Download:** `LinkShield-BD.apk` from the GitHub Release / this folder.
+- **Download:** `CatLink-Guard.apk` from the GitHub Release / this folder.
 - **Install:** tap the APK → Android asks "Allow install from this source?"
   once → Install. That permission is only for installing this file.
 - **Auto-update:** the app loads the live CatLink Guard from GitHub Pages and
@@ -24,5 +24,5 @@ Needs JDK 17 + Android SDK build-tools 34 + platform android-34:
 
 ```bash
 export JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk
-./build-apk.sh   # produces LinkShield-BD.apk
+./build-apk.sh   # produces CatLink-Guard.apk
 ```

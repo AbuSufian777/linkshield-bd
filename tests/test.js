@@ -246,7 +246,7 @@ assert(htmlSrc.includes('id="installDialog"'), "install help dialog");
 const appSrc = fs.readFileSync(path.join(repoRoot, "app.js"), "utf8");
 assert(!htmlSrc.includes('id="installAppBtn"'), "only ONE top download option");
 assert.strictEqual((htmlSrc.match(/id="downloadAppBtn"/g) || []).length, 1, "one download button");
-assert(htmlSrc.includes("releases/latest/download/LinkShield-BD.apk"), "APK release link");
+assert(htmlSrc.includes("releases/latest/download/CatLink-Guard.apk"), "APK release link");
 for (const needle of ["linkshield-apk-downloaded", "LinkShieldBD-Android", "shouldHideDownload",
                       "isAndroidApp", "btn.hidden = shouldHideDownload()"])
   assert(appSrc.includes(needle), "hide-after-download: " + needle);
