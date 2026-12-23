@@ -2,7 +2,7 @@ const APP_VERSION='2.5.0',BRAND_DOMAINS={'bkash':['bkash.com'],'nagad':['nagad.c
 
 // ---- Bot guard for public counters: automated/AI browsers must not inflate totals ----
 // Redeclared so hoisting applies it to the counter call above as well.
-function shouldCountStats(o){o=o||{};var ua=String(o.userAgent||(typeof navigator!=="undefined"?navigator.userAgent:"")||"");var webdriver=o.webdriver!==undefined?o.webdriver:(typeof navigator!=="undefined"&&navigator.webdriver);if(webdriver)return false;if(/bot|crawl|spider|slurp|headless|phantom|selenium|playwright|puppeteer|gptbot|chatgpt|oai-searchbot|claudebot|anthropic|ccbot|bytespider|perplexitybot|facebookexternalhit|linkpreview|preview/i.test(ua))return false;return o.protocol==="https:"&&!o.doNotTrack&&!o.globalPrivacyControl;}
+function shouldCountStats(o){o=o||{};var ua=String(o.userAgent||(typeof navigator!=="undefined"?navigator.userAgent:"")||"");var webdriver=o.webdriver!==undefined?o.webdriver:(typeof navigator!=="undefined"&&navigator.webdriver);if(webdriver)return false;if(/bot|crawl|spider|slurp|headless|phantom|selenium|playwright|puppeteer|gptbot|chatgpt|oai-searchbot|claudebot|anthropic|ccbot|bytespider|perplexitybot|facebookexternalhit|linkpreview|preview/i.test(ua))return false;return o.protocol==="https:"&&!o.optedOut&&!o.doNotTrack&&!o.globalPrivacyControl;}
 // ---- Wi-Fi Security Check (honest checklist; browsers cannot scan Wi-Fi) ----
 function wifiSecurityScore(o) {
   o = o || {};
